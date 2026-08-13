@@ -1,0 +1,323 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:open_fridge_manager/data/db/app_database.dart';
+import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
+
+import 'test_database.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = openTestDatabase());
+  tearDown(() => db.close());
+
+  group('locations', () {
+    test('refuses to soft delete a built-in location', () async {
+      final deleted = await db.locationsDao.softDelete(
+        BuiltInLocationIds.fridge,
+        deviceId: 'device-a',
+        now: testNow,
+      );
+
+      expect(deleted, isFalse);
+      expect(
+        await db.locationsDao.findById(BuiltInLocationIds.fridge),
+        isNotNull,
+      );
+    });
+
+    test('soft deletes a user-created location', () async {
+      await db.locationsDao.insertLocation(
+        LocationsCompanion.insert(
+          id: 'loc_garage',
+          name: 'Garage',
+          updatedAt: testNow,
+          sourceDeviceId: 'device-a',
+        ),
+        deviceId: 'device-a',
+        now: testNow,
+      );
+
+      final deleted = await db.locationsDao.softDelete(
+        'loc_garage',
+        deviceId: 'device-a',
+        now: testNow,
+      );
+
+      expect(deleted, isTrue);
+      expect(await db.locationsDao.findById('loc_garage'), isNull);
+      expect(await db.locationsDao.getAllIncludingDeleted(), hasLength(5));
+    });
+
+    test('increments syncVersion when renamed', () async {
+      await db.locationsDao.updateLocation(
+        BuiltInLocationIds.pantry,
+        const LocationsCompanion(name: Value('Larder')),
+        deviceId: 'device-b',
+        now: testNow,
+      );
+
+      final pantry = await db.locationsDao.findById(BuiltInLocationIds.pantry);
+      expect(pantry!.name, 'Larder');
+      expect(pantry.syncVersion, 2);
+      expect(pantry.sourceDeviceId, 'device-b');
+    });
+
+    test('counts the products stored in a location', () async {
+      await db.productItemsDao.insertItem(
+        productFixture(id: 'p1'),
+        deviceId: 'device-a',
+        now: testNow,
+      );
+      await db.productItemsDao.insertItem(
+        productFixture(id: 'p2'),
+        deviceId: 'device-a',
+        now: testNow,
+      );
+      await db.productItemsDao.softDelete(
+        'p2',
+        deviceId: 'device-a',
+        now: testNow,
+      );
+
+      expect(
+        await db.locationsDao.countProductsIn(BuiltInLocationIds.fridge),
+        1,
+        reason: 'soft deleted products must not be counted',
+      );
+    });
+
+    test('orders locations by sortOrder', () async {
+      final locations = await db.locationsDao.getAll();
+      expect(locations.map((l) => l.id).toList(), [
+        BuiltInLocationIds.fridge,
+        BuiltInLocationIds.freezer,
+        BuiltInLocationIds.pantry,
+        BuiltInLocationIds.cellar,
+      ]);
+    });
+  });
+
+  group('categories', () {
+    test('resolves a category from its OFF tag', () async {
+      final dairy = await db.categoriesDao.findByOffTag('en:dairies');
+      expect(dairy, isNotNull);
+      expect(dairy!.id, BuiltInCategoryIds.dairy);
+    });
+
+    test('returns null for an unknown OFF tag', () async {
+      expect(await db.categoriesDao.findByOffTag('en:unknown'), isNull);
+    });
+
+    test('refuses to soft delete a built-in category', () async {
+      final deleted = await db.categoriesDao.softDelete(
+        BuiltInCategoryIds.dairy,
+        deviceId: 'device-a',
+        now: testNow,
+      );
+      expect(deleted, isFalse);
+    });
+
+    test(
+      'a soft deleted category is excluded from the OFF tag lookup',
+      () async {
+        await db.categoriesDao.insertCategory(
+          CategoriesCompanion.insert(
+            id: 'cat_custom',
+            name: 'Custom',
+            offTag: const Value('en:custom'),
+            updatedAt: testNow,
+            sourceDeviceId: 'device-a',
+          ),
+          deviceId: 'device-a',
+          now: testNow,
+        );
+
+        expect(await db.categoriesDao.findByOffTag('en:custom'), isNotNull);
+
+        await db.categoriesDao.softDelete(
+          'cat_custom',
+          deviceId: 'device-a',
+          now: testNow,
+        );
+
+        expect(await db.categoriesDao.findByOffTag('en:custom'), isNull);
+      },
+    );
+  });
+
+  group('status rules', () {
+    test('updates the expiring threshold', () async {
+      final updated = await db.statusRulesDao.updateExpiringThreshold(
+        7,
+        deviceId: 'device-a',
+        now: testNow,
+      );
+
+      expect(updated, isTrue);
+      final rule = await db.statusRulesDao.findByStatusKey('expiring');
+      expect(rule!.thresholdDays, 7);
+      expect(rule.syncVersion, 2);
+    });
+
+    test('status keys are unique', () async {
+      await expectLater(
+        db.customStatement(
+          'INSERT INTO status_rules '
+          '(id, status_key, name, updated_at, source_device_id) '
+          "VALUES ('dup', 'fresh', 'Dup', 0, 'device-a')",
+        ),
+        throwsA(isA<Exception>()),
+      );
+    });
+  });
+
+  group('off product cache', () {
+    test('upserts and reads a cached product', () async {
+      await db.offProductCacheDao.upsert(
+        OffProductCacheCompanion.insert(
+          barcode: '123',
+          name: 'Yogurt',
+          fetchedAt: testNow,
+        ),
+      );
+
+      final entry = await db.offProductCacheDao.findByBarcode('123');
+      expect(entry, isNotNull);
+      expect(entry!.name, 'Yogurt');
+    });
+
+    test('replaces an existing entry rather than duplicating it', () async {
+      await db.offProductCacheDao.upsert(
+        OffProductCacheCompanion.insert(
+          barcode: '123',
+          name: 'Old name',
+          fetchedAt: testNow,
+        ),
+      );
+      await db.offProductCacheDao.upsert(
+        OffProductCacheCompanion.insert(
+          barcode: '123',
+          name: 'New name',
+          fetchedAt: testNow,
+        ),
+      );
+
+      final entry = await db.offProductCacheDao.findByBarcode('123');
+      expect(entry!.name, 'New name');
+    });
+
+    test('treats an entry older than the TTL as stale', () async {
+      await db.offProductCacheDao.upsert(
+        OffProductCacheCompanion.insert(
+          barcode: '123',
+          name: 'Yogurt',
+          fetchedAt: testNow.subtract(const Duration(days: 40)),
+        ),
+      );
+
+      expect(
+        await db.offProductCacheDao.findFresh('123', now: testNow),
+        isNull,
+      );
+      expect(
+        await db.offProductCacheDao.findByBarcode('123'),
+        isNotNull,
+        reason: 'a stale entry is still readable as an offline fallback',
+      );
+    });
+
+    test('evicts entries older than a cutoff', () async {
+      await db.offProductCacheDao.upsert(
+        OffProductCacheCompanion.insert(
+          barcode: 'old',
+          name: 'Old',
+          fetchedAt: DateTime.utc(2026),
+        ),
+      );
+      await db.offProductCacheDao.upsert(
+        OffProductCacheCompanion.insert(
+          barcode: 'new',
+          name: 'New',
+          fetchedAt: testNow,
+        ),
+      );
+
+      final evicted = await db.offProductCacheDao.evictOlderThan(
+        DateTime.utc(2026, 6),
+      );
+
+      expect(evicted, 1);
+      expect(await db.offProductCacheDao.findByBarcode('new'), isNotNull);
+    });
+
+    test('the cache is independent from the inventory', () async {
+      await db.offProductCacheDao.upsert(
+        OffProductCacheCompanion.insert(
+          barcode: '123',
+          name: 'Yogurt',
+          fetchedAt: testNow,
+        ),
+      );
+      await db.productItemsDao.insertItem(
+        productFixture(id: 'p1').copyWith(barcode: const Value('123')),
+        deviceId: 'device-a',
+        now: testNow,
+      );
+
+      // Consuming the last item must not remove the catalog entry.
+      await db.productItemsDao.softDelete(
+        'p1',
+        deviceId: 'device-a',
+        now: testNow,
+      );
+      await db.productItemsDao.purgeDeletedBefore(
+        testNow.add(const Duration(days: 1)),
+      );
+
+      expect(await db.offProductCacheDao.findByBarcode('123'), isNotNull);
+    });
+  });
+
+  group('app settings', () {
+    test('ensureSettings is stable across calls', () async {
+      final first = await db.appSettingsDao.ensureSettings();
+      final second = await db.appSettingsDao.ensureSettings();
+
+      expect(second.deviceId, first.deviceId);
+    });
+
+    test('never changes the device id on update', () async {
+      final original = await db.appSettingsDao.deviceId();
+
+      await db.appSettingsDao.updateSettings(
+        const AppSettingsCompanion(deviceId: Value('forged-device')),
+      );
+
+      expect(await db.appSettingsDao.deviceId(), original);
+    });
+
+    test('updates the individual settings', () async {
+      await db.appSettingsDao.setExpiringThresholdDays(10);
+      await db.appSettingsDao.setDriveAccount('user@example.com');
+      await db.appSettingsDao.setAutoBackup(enabled: true);
+      await db.appSettingsDao.setContributeToOff(enabled: true);
+      await db.appSettingsDao.setLastBackupAt(testNow);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.expiringThresholdDays, 10);
+      expect(settings.driveAccountEmail, 'user@example.com');
+      expect(settings.autoBackup, isTrue);
+      expect(settings.contributeToOff, isTrue);
+      expect(settings.lastBackupAt, testNow);
+    });
+
+    test('clears the drive account', () async {
+      await db.appSettingsDao.setDriveAccount('user@example.com');
+      await db.appSettingsDao.setDriveAccount(null);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.driveAccountEmail, isNull);
+    });
+  });
+}

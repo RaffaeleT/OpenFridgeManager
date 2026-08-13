@@ -63,6 +63,9 @@ dev_dependencies:
   build_runner: ^2.16.0
   drift_dev: ^2.34.5
   riverpod_generator: ^4.0.8
+  # Used by the DAO tests to run drift against NativeDatabase.memory() and to
+  # assert on the SqliteException raised by constraint violations.
+  sqlite3: ^3.5.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

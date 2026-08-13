@@ -1,4 +1,4 @@
-# ADR-YYYYMMDD-slug: [Decision Title]
+# ADR-NN: [Decision Title]
 
 **Date**: YYYY-MM-DD
 **Status**: proposed | accepted | deprecated | superseded

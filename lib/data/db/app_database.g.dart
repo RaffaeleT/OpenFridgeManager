@@ -1,0 +1,6229 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $CategoriesTable extends Categories
+    with TableInfo<$CategoriesTable, Category> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncVersionMeta = const VerificationMeta(
+    'syncVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncVersion = GeneratedColumn<int>(
+    'sync_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _offTagMeta = const VerificationMeta('offTag');
+  @override
+  late final GeneratedColumn<String> offTag = GeneratedColumn<String>(
+    'off_tag',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isBuiltInMeta = const VerificationMeta(
+    'isBuiltIn',
+  );
+  @override
+  late final GeneratedColumn<bool> isBuiltIn = GeneratedColumn<bool>(
+    'is_built_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_built_in" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    offTag,
+    isBuiltIn,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Category> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_version')) {
+      context.handle(
+        _syncVersionMeta,
+        syncVersion.isAcceptableOrUnknown(
+          data['sync_version']!,
+          _syncVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceDeviceIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('off_tag')) {
+      context.handle(
+        _offTagMeta,
+        offTag.isAcceptableOrUnknown(data['off_tag']!, _offTagMeta),
+      );
+    }
+    if (data.containsKey('is_built_in')) {
+      context.handle(
+        _isBuiltInMeta,
+        isBuiltIn.isAcceptableOrUnknown(data['is_built_in']!, _isBuiltInMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Category(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_version'],
+      )!,
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      offTag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}off_tag'],
+      ),
+      isBuiltIn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_built_in'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $CategoriesTable createAlias(String alias) {
+    return $CategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class Category extends DataClass implements Insertable<Category> {
+  /// Timestamp of the last local mutation of this row.
+  final DateTime updatedAt;
+
+  /// Soft delete tombstone: non-null means the row is deleted for all
+  /// user-facing purposes, but still exists so the deletion can be synced.
+  final DateTime? deletedAt;
+
+  /// Per-record monotonic counter, incremented on every local mutation.
+  final int syncVersion;
+
+  /// Identifier of the device that performed the last mutation.
+  final String sourceDeviceId;
+
+  /// Stable identifier. Deterministic for built-in rows, uuid for user rows.
+  final String id;
+
+  /// Display name, editable by the user.
+  final String name;
+
+  /// Canonical Open Food Facts category tag, e.g. `en:dairies`.
+  ///
+  /// Nullable because a user-created category has no OFF counterpart. Not
+  /// declared unique: two local categories mapping to the same OFF tag is a
+  /// user-resolvable annoyance, whereas a UNIQUE violation during a sync merge
+  /// would abort the whole transaction.
+  final String? offTag;
+
+  /// Whether this row was created by the built-in seed.
+  final bool isBuiltIn;
+
+  /// Manual ordering position for list views.
+  final int sortOrder;
+  const Category({
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncVersion,
+    required this.sourceDeviceId,
+    required this.id,
+    required this.name,
+    this.offTag,
+    required this.isBuiltIn,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_version'] = Variable<int>(syncVersion);
+    map['source_device_id'] = Variable<String>(sourceDeviceId);
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || offTag != null) {
+      map['off_tag'] = Variable<String>(offTag);
+    }
+    map['is_built_in'] = Variable<bool>(isBuiltIn);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncVersion: Value(syncVersion),
+      sourceDeviceId: Value(sourceDeviceId),
+      id: Value(id),
+      name: Value(name),
+      offTag: offTag == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offTag),
+      isBuiltIn: Value(isBuiltIn),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory Category.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Category(
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncVersion: serializer.fromJson<int>(json['syncVersion']),
+      sourceDeviceId: serializer.fromJson<String>(json['sourceDeviceId']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      offTag: serializer.fromJson<String?>(json['offTag']),
+      isBuiltIn: serializer.fromJson<bool>(json['isBuiltIn']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncVersion': serializer.toJson<int>(syncVersion),
+      'sourceDeviceId': serializer.toJson<String>(sourceDeviceId),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'offTag': serializer.toJson<String?>(offTag),
+      'isBuiltIn': serializer.toJson<bool>(isBuiltIn),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  Category copyWith({
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? syncVersion,
+    String? sourceDeviceId,
+    String? id,
+    String? name,
+    Value<String?> offTag = const Value.absent(),
+    bool? isBuiltIn,
+    int? sortOrder,
+  }) => Category(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncVersion: syncVersion ?? this.syncVersion,
+    sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    offTag: offTag.present ? offTag.value : this.offTag,
+    isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  Category copyWithCompanion(CategoriesCompanion data) {
+    return Category(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncVersion: data.syncVersion.present
+          ? data.syncVersion.value
+          : this.syncVersion,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      offTag: data.offTag.present ? data.offTag.value : this.offTag,
+      isBuiltIn: data.isBuiltIn.present ? data.isBuiltIn.value : this.isBuiltIn,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Category(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('offTag: $offTag, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    offTag,
+    isBuiltIn,
+    sortOrder,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Category &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncVersion == this.syncVersion &&
+          other.sourceDeviceId == this.sourceDeviceId &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.offTag == this.offTag &&
+          other.isBuiltIn == this.isBuiltIn &&
+          other.sortOrder == this.sortOrder);
+}
+
+class CategoriesCompanion extends UpdateCompanion<Category> {
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> syncVersion;
+  final Value<String> sourceDeviceId;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> offTag;
+  final Value<bool> isBuiltIn;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const CategoriesCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.offTag = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    required String sourceDeviceId,
+    required String id,
+    required String name,
+    this.offTag = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : updatedAt = Value(updatedAt),
+       sourceDeviceId = Value(sourceDeviceId),
+       id = Value(id),
+       name = Value(name);
+  static Insertable<Category> custom({
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? syncVersion,
+    Expression<String>? sourceDeviceId,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? offTag,
+    Expression<bool>? isBuiltIn,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncVersion != null) 'sync_version': syncVersion,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (offTag != null) 'off_tag': offTag,
+      if (isBuiltIn != null) 'is_built_in': isBuiltIn,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? syncVersion,
+    Value<String>? sourceDeviceId,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? offTag,
+    Value<bool>? isBuiltIn,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return CategoriesCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncVersion: syncVersion ?? this.syncVersion,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      offTag: offTag ?? this.offTag,
+      isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncVersion.present) {
+      map['sync_version'] = Variable<int>(syncVersion.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (offTag.present) {
+      map['off_tag'] = Variable<String>(offTag.value);
+    }
+    if (isBuiltIn.present) {
+      map['is_built_in'] = Variable<bool>(isBuiltIn.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('offTag: $offTag, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocationsTable extends Locations
+    with TableInfo<$LocationsTable, Location> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncVersionMeta = const VerificationMeta(
+    'syncVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncVersion = GeneratedColumn<int>(
+    'sync_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorKeyMeta = const VerificationMeta(
+    'colorKey',
+  );
+  @override
+  late final GeneratedColumn<String> colorKey = GeneratedColumn<String>(
+    'color_key',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isBuiltInMeta = const VerificationMeta(
+    'isBuiltIn',
+  );
+  @override
+  late final GeneratedColumn<bool> isBuiltIn = GeneratedColumn<bool>(
+    'is_built_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_built_in" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    colorKey,
+    isBuiltIn,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'locations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Location> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_version')) {
+      context.handle(
+        _syncVersionMeta,
+        syncVersion.isAcceptableOrUnknown(
+          data['sync_version']!,
+          _syncVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceDeviceIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('color_key')) {
+      context.handle(
+        _colorKeyMeta,
+        colorKey.isAcceptableOrUnknown(data['color_key']!, _colorKeyMeta),
+      );
+    }
+    if (data.containsKey('is_built_in')) {
+      context.handle(
+        _isBuiltInMeta,
+        isBuiltIn.isAcceptableOrUnknown(data['is_built_in']!, _isBuiltInMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Location map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Location(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_version'],
+      )!,
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      colorKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_key'],
+      ),
+      isBuiltIn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_built_in'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $LocationsTable createAlias(String alias) {
+    return $LocationsTable(attachedDatabase, alias);
+  }
+}
+
+class Location extends DataClass implements Insertable<Location> {
+  /// Timestamp of the last local mutation of this row.
+  final DateTime updatedAt;
+
+  /// Soft delete tombstone: non-null means the row is deleted for all
+  /// user-facing purposes, but still exists so the deletion can be synced.
+  final DateTime? deletedAt;
+
+  /// Per-record monotonic counter, incremented on every local mutation.
+  final int syncVersion;
+
+  /// Identifier of the device that performed the last mutation.
+  final String sourceDeviceId;
+
+  /// Stable identifier. Deterministic for built-in rows, uuid for user rows.
+  final String id;
+
+  /// Display name. Editable by the user, even for built-in rows.
+  final String name;
+
+  /// Machine-readable key for built-in rows (`fridge`, `freezer`, `pantry`,
+  /// `cellar`), used to map a row onto its `SemanticColors` entry. Null for
+  /// user-created locations, which fall back to a neutral color.
+  final String? colorKey;
+
+  /// Whether this row was created by the built-in seed. Built-in rows can be
+  /// renamed but not deleted, so that product foreign keys never dangle.
+  final bool isBuiltIn;
+
+  /// Manual ordering position for list views.
+  final int sortOrder;
+  const Location({
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncVersion,
+    required this.sourceDeviceId,
+    required this.id,
+    required this.name,
+    this.colorKey,
+    required this.isBuiltIn,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_version'] = Variable<int>(syncVersion);
+    map['source_device_id'] = Variable<String>(sourceDeviceId);
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || colorKey != null) {
+      map['color_key'] = Variable<String>(colorKey);
+    }
+    map['is_built_in'] = Variable<bool>(isBuiltIn);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  LocationsCompanion toCompanion(bool nullToAbsent) {
+    return LocationsCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncVersion: Value(syncVersion),
+      sourceDeviceId: Value(sourceDeviceId),
+      id: Value(id),
+      name: Value(name),
+      colorKey: colorKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorKey),
+      isBuiltIn: Value(isBuiltIn),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory Location.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Location(
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncVersion: serializer.fromJson<int>(json['syncVersion']),
+      sourceDeviceId: serializer.fromJson<String>(json['sourceDeviceId']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      colorKey: serializer.fromJson<String?>(json['colorKey']),
+      isBuiltIn: serializer.fromJson<bool>(json['isBuiltIn']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncVersion': serializer.toJson<int>(syncVersion),
+      'sourceDeviceId': serializer.toJson<String>(sourceDeviceId),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'colorKey': serializer.toJson<String?>(colorKey),
+      'isBuiltIn': serializer.toJson<bool>(isBuiltIn),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  Location copyWith({
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? syncVersion,
+    String? sourceDeviceId,
+    String? id,
+    String? name,
+    Value<String?> colorKey = const Value.absent(),
+    bool? isBuiltIn,
+    int? sortOrder,
+  }) => Location(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncVersion: syncVersion ?? this.syncVersion,
+    sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    colorKey: colorKey.present ? colorKey.value : this.colorKey,
+    isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  Location copyWithCompanion(LocationsCompanion data) {
+    return Location(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncVersion: data.syncVersion.present
+          ? data.syncVersion.value
+          : this.syncVersion,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      colorKey: data.colorKey.present ? data.colorKey.value : this.colorKey,
+      isBuiltIn: data.isBuiltIn.present ? data.isBuiltIn.value : this.isBuiltIn,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Location(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('colorKey: $colorKey, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    colorKey,
+    isBuiltIn,
+    sortOrder,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Location &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncVersion == this.syncVersion &&
+          other.sourceDeviceId == this.sourceDeviceId &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.colorKey == this.colorKey &&
+          other.isBuiltIn == this.isBuiltIn &&
+          other.sortOrder == this.sortOrder);
+}
+
+class LocationsCompanion extends UpdateCompanion<Location> {
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> syncVersion;
+  final Value<String> sourceDeviceId;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> colorKey;
+  final Value<bool> isBuiltIn;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const LocationsCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.colorKey = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocationsCompanion.insert({
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    required String sourceDeviceId,
+    required String id,
+    required String name,
+    this.colorKey = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : updatedAt = Value(updatedAt),
+       sourceDeviceId = Value(sourceDeviceId),
+       id = Value(id),
+       name = Value(name);
+  static Insertable<Location> custom({
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? syncVersion,
+    Expression<String>? sourceDeviceId,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? colorKey,
+    Expression<bool>? isBuiltIn,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncVersion != null) 'sync_version': syncVersion,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (colorKey != null) 'color_key': colorKey,
+      if (isBuiltIn != null) 'is_built_in': isBuiltIn,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocationsCompanion copyWith({
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? syncVersion,
+    Value<String>? sourceDeviceId,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? colorKey,
+    Value<bool>? isBuiltIn,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return LocationsCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncVersion: syncVersion ?? this.syncVersion,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      colorKey: colorKey ?? this.colorKey,
+      isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncVersion.present) {
+      map['sync_version'] = Variable<int>(syncVersion.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (colorKey.present) {
+      map['color_key'] = Variable<String>(colorKey.value);
+    }
+    if (isBuiltIn.present) {
+      map['is_built_in'] = Variable<bool>(isBuiltIn.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocationsCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('colorKey: $colorKey, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductItemsTable extends ProductItems
+    with TableInfo<$ProductItemsTable, ProductItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncVersionMeta = const VerificationMeta(
+    'syncVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncVersion = GeneratedColumn<int>(
+    'sync_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 200,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _brandMeta = const VerificationMeta('brand');
+  @override
+  late final GeneratedColumn<String> brand = GeneratedColumn<String>(
+    'brand',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 200),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _barcodeMeta = const VerificationMeta(
+    'barcode',
+  );
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+    'barcode',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 64),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categories (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _locationIdMeta = const VerificationMeta(
+    'locationId',
+  );
+  @override
+  late final GeneratedColumn<String> locationId = GeneratedColumn<String>(
+    'location_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES locations (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 20,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pcs'),
+  );
+  static const VerificationMeta _expiryDateMeta = const VerificationMeta(
+    'expiryDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiryDate = GeneratedColumn<DateTime>(
+    'expiry_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 2000),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    brand,
+    barcode,
+    categoryId,
+    locationId,
+    quantity,
+    unit,
+    expiryDate,
+    addedAt,
+    imagePath,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_version')) {
+      context.handle(
+        _syncVersionMeta,
+        syncVersion.isAcceptableOrUnknown(
+          data['sync_version']!,
+          _syncVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceDeviceIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('brand')) {
+      context.handle(
+        _brandMeta,
+        brand.isAcceptableOrUnknown(data['brand']!, _brandMeta),
+      );
+    }
+    if (data.containsKey('barcode')) {
+      context.handle(
+        _barcodeMeta,
+        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('location_id')) {
+      context.handle(
+        _locationIdMeta,
+        locationId.isAcceptableOrUnknown(data['location_id']!, _locationIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_locationIdMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('expiry_date')) {
+      context.handle(
+        _expiryDateMeta,
+        expiryDate.isAcceptableOrUnknown(data['expiry_date']!, _expiryDateMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductItem(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_version'],
+      )!,
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      brand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brand'],
+      ),
+      barcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}barcode'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      locationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location_id'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantity'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
+      expiryDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expiry_date'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $ProductItemsTable createAlias(String alias) {
+    return $ProductItemsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductItem extends DataClass implements Insertable<ProductItem> {
+  /// Timestamp of the last local mutation of this row.
+  final DateTime updatedAt;
+
+  /// Soft delete tombstone: non-null means the row is deleted for all
+  /// user-facing purposes, but still exists so the deletion can be synced.
+  final DateTime? deletedAt;
+
+  /// Per-record monotonic counter, incremented on every local mutation.
+  final int syncVersion;
+
+  /// Identifier of the device that performed the last mutation.
+  final String sourceDeviceId;
+
+  /// Random uuid v4, generated on the device that creates the item.
+  final String id;
+
+  /// Product name, either from Open Food Facts or typed by the user.
+  final String name;
+
+  /// Brand, when known.
+  final String? brand;
+
+  /// EAN/UPC barcode. Not unique: the user can legitimately own several
+  /// identical items (two of the same yogurt with different expiry dates).
+  final String? barcode;
+
+  /// Category this item belongs to.
+  ///
+  /// `onDelete: restrict` — a category that is still referenced cannot be hard
+  /// deleted. Settings performs a *soft* delete on taxonomy rows, so this
+  /// constraint only fires on programming errors, which is exactly when we want
+  /// it to fail loudly rather than cascade product loss.
+  final String categoryId;
+
+  /// Storage location of this item.
+  final String locationId;
+
+  /// How many units of this product are stored.
+  final double quantity;
+
+  /// Unit of [quantity] (`pcs`, `g`, `ml`, ...).
+  final String unit;
+
+  /// Expiry date. Nullable: not every product carries one, and an item without
+  /// an expiry date is always considered fresh.
+  final DateTime? expiryDate;
+
+  /// When the item was added to the inventory.
+  final DateTime addedAt;
+
+  /// Local filesystem path of the product photo, if any.
+  ///
+  /// Stored as a path rather than a blob to keep the database small and the
+  /// Drive sync payload manageable; the image itself is not synced in v1.
+  final String? imagePath;
+
+  /// Free-form user notes.
+  final String? notes;
+  const ProductItem({
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncVersion,
+    required this.sourceDeviceId,
+    required this.id,
+    required this.name,
+    this.brand,
+    this.barcode,
+    required this.categoryId,
+    required this.locationId,
+    required this.quantity,
+    required this.unit,
+    this.expiryDate,
+    required this.addedAt,
+    this.imagePath,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_version'] = Variable<int>(syncVersion);
+    map['source_device_id'] = Variable<String>(sourceDeviceId);
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || brand != null) {
+      map['brand'] = Variable<String>(brand);
+    }
+    if (!nullToAbsent || barcode != null) {
+      map['barcode'] = Variable<String>(barcode);
+    }
+    map['category_id'] = Variable<String>(categoryId);
+    map['location_id'] = Variable<String>(locationId);
+    map['quantity'] = Variable<double>(quantity);
+    map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || expiryDate != null) {
+      map['expiry_date'] = Variable<DateTime>(expiryDate);
+    }
+    map['added_at'] = Variable<DateTime>(addedAt);
+    if (!nullToAbsent || imagePath != null) {
+      map['image_path'] = Variable<String>(imagePath);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  ProductItemsCompanion toCompanion(bool nullToAbsent) {
+    return ProductItemsCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncVersion: Value(syncVersion),
+      sourceDeviceId: Value(sourceDeviceId),
+      id: Value(id),
+      name: Value(name),
+      brand: brand == null && nullToAbsent
+          ? const Value.absent()
+          : Value(brand),
+      barcode: barcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barcode),
+      categoryId: Value(categoryId),
+      locationId: Value(locationId),
+      quantity: Value(quantity),
+      unit: Value(unit),
+      expiryDate: expiryDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiryDate),
+      addedAt: Value(addedAt),
+      imagePath: imagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagePath),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory ProductItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductItem(
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncVersion: serializer.fromJson<int>(json['syncVersion']),
+      sourceDeviceId: serializer.fromJson<String>(json['sourceDeviceId']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      brand: serializer.fromJson<String?>(json['brand']),
+      barcode: serializer.fromJson<String?>(json['barcode']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      locationId: serializer.fromJson<String>(json['locationId']),
+      quantity: serializer.fromJson<double>(json['quantity']),
+      unit: serializer.fromJson<String>(json['unit']),
+      expiryDate: serializer.fromJson<DateTime?>(json['expiryDate']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      imagePath: serializer.fromJson<String?>(json['imagePath']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncVersion': serializer.toJson<int>(syncVersion),
+      'sourceDeviceId': serializer.toJson<String>(sourceDeviceId),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'brand': serializer.toJson<String?>(brand),
+      'barcode': serializer.toJson<String?>(barcode),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'locationId': serializer.toJson<String>(locationId),
+      'quantity': serializer.toJson<double>(quantity),
+      'unit': serializer.toJson<String>(unit),
+      'expiryDate': serializer.toJson<DateTime?>(expiryDate),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'imagePath': serializer.toJson<String?>(imagePath),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  ProductItem copyWith({
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? syncVersion,
+    String? sourceDeviceId,
+    String? id,
+    String? name,
+    Value<String?> brand = const Value.absent(),
+    Value<String?> barcode = const Value.absent(),
+    String? categoryId,
+    String? locationId,
+    double? quantity,
+    String? unit,
+    Value<DateTime?> expiryDate = const Value.absent(),
+    DateTime? addedAt,
+    Value<String?> imagePath = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => ProductItem(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncVersion: syncVersion ?? this.syncVersion,
+    sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    brand: brand.present ? brand.value : this.brand,
+    barcode: barcode.present ? barcode.value : this.barcode,
+    categoryId: categoryId ?? this.categoryId,
+    locationId: locationId ?? this.locationId,
+    quantity: quantity ?? this.quantity,
+    unit: unit ?? this.unit,
+    expiryDate: expiryDate.present ? expiryDate.value : this.expiryDate,
+    addedAt: addedAt ?? this.addedAt,
+    imagePath: imagePath.present ? imagePath.value : this.imagePath,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  ProductItem copyWithCompanion(ProductItemsCompanion data) {
+    return ProductItem(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncVersion: data.syncVersion.present
+          ? data.syncVersion.value
+          : this.syncVersion,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      brand: data.brand.present ? data.brand.value : this.brand,
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      locationId: data.locationId.present
+          ? data.locationId.value
+          : this.locationId,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      expiryDate: data.expiryDate.present
+          ? data.expiryDate.value
+          : this.expiryDate,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductItem(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('brand: $brand, ')
+          ..write('barcode: $barcode, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('locationId: $locationId, ')
+          ..write('quantity: $quantity, ')
+          ..write('unit: $unit, ')
+          ..write('expiryDate: $expiryDate, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    brand,
+    barcode,
+    categoryId,
+    locationId,
+    quantity,
+    unit,
+    expiryDate,
+    addedAt,
+    imagePath,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductItem &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncVersion == this.syncVersion &&
+          other.sourceDeviceId == this.sourceDeviceId &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.brand == this.brand &&
+          other.barcode == this.barcode &&
+          other.categoryId == this.categoryId &&
+          other.locationId == this.locationId &&
+          other.quantity == this.quantity &&
+          other.unit == this.unit &&
+          other.expiryDate == this.expiryDate &&
+          other.addedAt == this.addedAt &&
+          other.imagePath == this.imagePath &&
+          other.notes == this.notes);
+}
+
+class ProductItemsCompanion extends UpdateCompanion<ProductItem> {
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> syncVersion;
+  final Value<String> sourceDeviceId;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> brand;
+  final Value<String?> barcode;
+  final Value<String> categoryId;
+  final Value<String> locationId;
+  final Value<double> quantity;
+  final Value<String> unit;
+  final Value<DateTime?> expiryDate;
+  final Value<DateTime> addedAt;
+  final Value<String?> imagePath;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const ProductItemsCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.barcode = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.locationId = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.expiryDate = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductItemsCompanion.insert({
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    required String sourceDeviceId,
+    required String id,
+    required String name,
+    this.brand = const Value.absent(),
+    this.barcode = const Value.absent(),
+    required String categoryId,
+    required String locationId,
+    this.quantity = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.expiryDate = const Value.absent(),
+    required DateTime addedAt,
+    this.imagePath = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : updatedAt = Value(updatedAt),
+       sourceDeviceId = Value(sourceDeviceId),
+       id = Value(id),
+       name = Value(name),
+       categoryId = Value(categoryId),
+       locationId = Value(locationId),
+       addedAt = Value(addedAt);
+  static Insertable<ProductItem> custom({
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? syncVersion,
+    Expression<String>? sourceDeviceId,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? brand,
+    Expression<String>? barcode,
+    Expression<String>? categoryId,
+    Expression<String>? locationId,
+    Expression<double>? quantity,
+    Expression<String>? unit,
+    Expression<DateTime>? expiryDate,
+    Expression<DateTime>? addedAt,
+    Expression<String>? imagePath,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncVersion != null) 'sync_version': syncVersion,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (brand != null) 'brand': brand,
+      if (barcode != null) 'barcode': barcode,
+      if (categoryId != null) 'category_id': categoryId,
+      if (locationId != null) 'location_id': locationId,
+      if (quantity != null) 'quantity': quantity,
+      if (unit != null) 'unit': unit,
+      if (expiryDate != null) 'expiry_date': expiryDate,
+      if (addedAt != null) 'added_at': addedAt,
+      if (imagePath != null) 'image_path': imagePath,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductItemsCompanion copyWith({
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? syncVersion,
+    Value<String>? sourceDeviceId,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? brand,
+    Value<String?>? barcode,
+    Value<String>? categoryId,
+    Value<String>? locationId,
+    Value<double>? quantity,
+    Value<String>? unit,
+    Value<DateTime?>? expiryDate,
+    Value<DateTime>? addedAt,
+    Value<String?>? imagePath,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return ProductItemsCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncVersion: syncVersion ?? this.syncVersion,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      brand: brand ?? this.brand,
+      barcode: barcode ?? this.barcode,
+      categoryId: categoryId ?? this.categoryId,
+      locationId: locationId ?? this.locationId,
+      quantity: quantity ?? this.quantity,
+      unit: unit ?? this.unit,
+      expiryDate: expiryDate ?? this.expiryDate,
+      addedAt: addedAt ?? this.addedAt,
+      imagePath: imagePath ?? this.imagePath,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncVersion.present) {
+      map['sync_version'] = Variable<int>(syncVersion.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (brand.present) {
+      map['brand'] = Variable<String>(brand.value);
+    }
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (locationId.present) {
+      map['location_id'] = Variable<String>(locationId.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<double>(quantity.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (expiryDate.present) {
+      map['expiry_date'] = Variable<DateTime>(expiryDate.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductItemsCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('brand: $brand, ')
+          ..write('barcode: $barcode, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('locationId: $locationId, ')
+          ..write('quantity: $quantity, ')
+          ..write('unit: $unit, ')
+          ..write('expiryDate: $expiryDate, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StatusRulesTable extends StatusRules
+    with TableInfo<$StatusRulesTable, StatusRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StatusRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncVersionMeta = const VerificationMeta(
+    'syncVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncVersion = GeneratedColumn<int>(
+    'sync_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusKeyMeta = const VerificationMeta(
+    'statusKey',
+  );
+  @override
+  late final GeneratedColumn<String> statusKey = GeneratedColumn<String>(
+    'status_key',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _thresholdDaysMeta = const VerificationMeta(
+    'thresholdDays',
+  );
+  @override
+  late final GeneratedColumn<int> thresholdDays = GeneratedColumn<int>(
+    'threshold_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isBuiltInMeta = const VerificationMeta(
+    'isBuiltIn',
+  );
+  @override
+  late final GeneratedColumn<bool> isBuiltIn = GeneratedColumn<bool>(
+    'is_built_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_built_in" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    statusKey,
+    name,
+    thresholdDays,
+    isBuiltIn,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'status_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StatusRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_version')) {
+      context.handle(
+        _syncVersionMeta,
+        syncVersion.isAcceptableOrUnknown(
+          data['sync_version']!,
+          _syncVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceDeviceIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('status_key')) {
+      context.handle(
+        _statusKeyMeta,
+        statusKey.isAcceptableOrUnknown(data['status_key']!, _statusKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusKeyMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('threshold_days')) {
+      context.handle(
+        _thresholdDaysMeta,
+        thresholdDays.isAcceptableOrUnknown(
+          data['threshold_days']!,
+          _thresholdDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_built_in')) {
+      context.handle(
+        _isBuiltInMeta,
+        isBuiltIn.isAcceptableOrUnknown(data['is_built_in']!, _isBuiltInMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {statusKey},
+  ];
+  @override
+  StatusRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StatusRule(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_version'],
+      )!,
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      statusKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_key'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      thresholdDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}threshold_days'],
+      )!,
+      isBuiltIn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_built_in'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $StatusRulesTable createAlias(String alias) {
+    return $StatusRulesTable(attachedDatabase, alias);
+  }
+}
+
+class StatusRule extends DataClass implements Insertable<StatusRule> {
+  /// Timestamp of the last local mutation of this row.
+  final DateTime updatedAt;
+
+  /// Soft delete tombstone: non-null means the row is deleted for all
+  /// user-facing purposes, but still exists so the deletion can be synced.
+  final DateTime? deletedAt;
+
+  /// Per-record monotonic counter, incremented on every local mutation.
+  final int syncVersion;
+
+  /// Identifier of the device that performed the last mutation.
+  final String sourceDeviceId;
+
+  /// Stable identifier. Deterministic for the three built-in rules.
+  final String id;
+
+  /// Machine-readable key (`fresh`, `expiring`, `expired`) used to map the rule
+  /// onto the [ProductStatus] enum and onto `SemanticColors`.
+  ///
+  /// Unique, because the status resolution logic looks rules up by key and two
+  /// rows claiming the same key would make the outcome order-dependent.
+  final String statusKey;
+
+  /// Display name, editable by the user.
+  final String name;
+
+  /// Threshold in days before the expiry date at which the rule starts to
+  /// apply.
+  ///
+  /// Only meaningful for the `expiring` rule (default 3): an item is
+  /// "expiring" when it expires within this many days. `expired` uses 0 (the
+  /// date is in the past) and `fresh` is the fallback when no other rule
+  /// matches, so both keep 0 here.
+  final int thresholdDays;
+
+  /// Whether this row was created by the built-in seed. The three built-in
+  /// rules cannot be deleted: the status resolution depends on all of them
+  /// being present.
+  final bool isBuiltIn;
+
+  /// Manual ordering position for list views.
+  final int sortOrder;
+  const StatusRule({
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncVersion,
+    required this.sourceDeviceId,
+    required this.id,
+    required this.statusKey,
+    required this.name,
+    required this.thresholdDays,
+    required this.isBuiltIn,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_version'] = Variable<int>(syncVersion);
+    map['source_device_id'] = Variable<String>(sourceDeviceId);
+    map['id'] = Variable<String>(id);
+    map['status_key'] = Variable<String>(statusKey);
+    map['name'] = Variable<String>(name);
+    map['threshold_days'] = Variable<int>(thresholdDays);
+    map['is_built_in'] = Variable<bool>(isBuiltIn);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  StatusRulesCompanion toCompanion(bool nullToAbsent) {
+    return StatusRulesCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncVersion: Value(syncVersion),
+      sourceDeviceId: Value(sourceDeviceId),
+      id: Value(id),
+      statusKey: Value(statusKey),
+      name: Value(name),
+      thresholdDays: Value(thresholdDays),
+      isBuiltIn: Value(isBuiltIn),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory StatusRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StatusRule(
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncVersion: serializer.fromJson<int>(json['syncVersion']),
+      sourceDeviceId: serializer.fromJson<String>(json['sourceDeviceId']),
+      id: serializer.fromJson<String>(json['id']),
+      statusKey: serializer.fromJson<String>(json['statusKey']),
+      name: serializer.fromJson<String>(json['name']),
+      thresholdDays: serializer.fromJson<int>(json['thresholdDays']),
+      isBuiltIn: serializer.fromJson<bool>(json['isBuiltIn']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncVersion': serializer.toJson<int>(syncVersion),
+      'sourceDeviceId': serializer.toJson<String>(sourceDeviceId),
+      'id': serializer.toJson<String>(id),
+      'statusKey': serializer.toJson<String>(statusKey),
+      'name': serializer.toJson<String>(name),
+      'thresholdDays': serializer.toJson<int>(thresholdDays),
+      'isBuiltIn': serializer.toJson<bool>(isBuiltIn),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  StatusRule copyWith({
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? syncVersion,
+    String? sourceDeviceId,
+    String? id,
+    String? statusKey,
+    String? name,
+    int? thresholdDays,
+    bool? isBuiltIn,
+    int? sortOrder,
+  }) => StatusRule(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncVersion: syncVersion ?? this.syncVersion,
+    sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+    id: id ?? this.id,
+    statusKey: statusKey ?? this.statusKey,
+    name: name ?? this.name,
+    thresholdDays: thresholdDays ?? this.thresholdDays,
+    isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  StatusRule copyWithCompanion(StatusRulesCompanion data) {
+    return StatusRule(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncVersion: data.syncVersion.present
+          ? data.syncVersion.value
+          : this.syncVersion,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
+      id: data.id.present ? data.id.value : this.id,
+      statusKey: data.statusKey.present ? data.statusKey.value : this.statusKey,
+      name: data.name.present ? data.name.value : this.name,
+      thresholdDays: data.thresholdDays.present
+          ? data.thresholdDays.value
+          : this.thresholdDays,
+      isBuiltIn: data.isBuiltIn.present ? data.isBuiltIn.value : this.isBuiltIn,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StatusRule(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('statusKey: $statusKey, ')
+          ..write('name: $name, ')
+          ..write('thresholdDays: $thresholdDays, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    statusKey,
+    name,
+    thresholdDays,
+    isBuiltIn,
+    sortOrder,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StatusRule &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncVersion == this.syncVersion &&
+          other.sourceDeviceId == this.sourceDeviceId &&
+          other.id == this.id &&
+          other.statusKey == this.statusKey &&
+          other.name == this.name &&
+          other.thresholdDays == this.thresholdDays &&
+          other.isBuiltIn == this.isBuiltIn &&
+          other.sortOrder == this.sortOrder);
+}
+
+class StatusRulesCompanion extends UpdateCompanion<StatusRule> {
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> syncVersion;
+  final Value<String> sourceDeviceId;
+  final Value<String> id;
+  final Value<String> statusKey;
+  final Value<String> name;
+  final Value<int> thresholdDays;
+  final Value<bool> isBuiltIn;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const StatusRulesCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.statusKey = const Value.absent(),
+    this.name = const Value.absent(),
+    this.thresholdDays = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StatusRulesCompanion.insert({
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    required String sourceDeviceId,
+    required String id,
+    required String statusKey,
+    required String name,
+    this.thresholdDays = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : updatedAt = Value(updatedAt),
+       sourceDeviceId = Value(sourceDeviceId),
+       id = Value(id),
+       statusKey = Value(statusKey),
+       name = Value(name);
+  static Insertable<StatusRule> custom({
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? syncVersion,
+    Expression<String>? sourceDeviceId,
+    Expression<String>? id,
+    Expression<String>? statusKey,
+    Expression<String>? name,
+    Expression<int>? thresholdDays,
+    Expression<bool>? isBuiltIn,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncVersion != null) 'sync_version': syncVersion,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
+      if (id != null) 'id': id,
+      if (statusKey != null) 'status_key': statusKey,
+      if (name != null) 'name': name,
+      if (thresholdDays != null) 'threshold_days': thresholdDays,
+      if (isBuiltIn != null) 'is_built_in': isBuiltIn,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StatusRulesCompanion copyWith({
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? syncVersion,
+    Value<String>? sourceDeviceId,
+    Value<String>? id,
+    Value<String>? statusKey,
+    Value<String>? name,
+    Value<int>? thresholdDays,
+    Value<bool>? isBuiltIn,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return StatusRulesCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncVersion: syncVersion ?? this.syncVersion,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+      id: id ?? this.id,
+      statusKey: statusKey ?? this.statusKey,
+      name: name ?? this.name,
+      thresholdDays: thresholdDays ?? this.thresholdDays,
+      isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncVersion.present) {
+      map['sync_version'] = Variable<int>(syncVersion.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (statusKey.present) {
+      map['status_key'] = Variable<String>(statusKey.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (thresholdDays.present) {
+      map['threshold_days'] = Variable<int>(thresholdDays.value);
+    }
+    if (isBuiltIn.present) {
+      map['is_built_in'] = Variable<bool>(isBuiltIn.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StatusRulesCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('statusKey: $statusKey, ')
+          ..write('name: $name, ')
+          ..write('thresholdDays: $thresholdDays, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OffProductCacheTable extends OffProductCache
+    with TableInfo<$OffProductCacheTable, OffProductCacheData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OffProductCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _barcodeMeta = const VerificationMeta(
+    'barcode',
+  );
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+    'barcode',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 200,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _brandMeta = const VerificationMeta('brand');
+  @override
+  late final GeneratedColumn<String> brand = GeneratedColumn<String>(
+    'brand',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 200),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _offCategoryTagMeta = const VerificationMeta(
+    'offCategoryTag',
+  );
+  @override
+  late final GeneratedColumn<String> offCategoryTag = GeneratedColumn<String>(
+    'off_category_tag',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 120),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<String> quantity = GeneratedColumn<String>(
+    'quantity',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
+    'imageUrl',
+  );
+  @override
+  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
+    'image_url',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rawJsonMeta = const VerificationMeta(
+    'rawJson',
+  );
+  @override
+  late final GeneratedColumn<String> rawJson = GeneratedColumn<String>(
+    'raw_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    barcode,
+    name,
+    brand,
+    offCategoryTag,
+    quantity,
+    imageUrl,
+    rawJson,
+    fetchedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'off_product_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OffProductCacheData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('barcode')) {
+      context.handle(
+        _barcodeMeta,
+        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_barcodeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('brand')) {
+      context.handle(
+        _brandMeta,
+        brand.isAcceptableOrUnknown(data['brand']!, _brandMeta),
+      );
+    }
+    if (data.containsKey('off_category_tag')) {
+      context.handle(
+        _offCategoryTagMeta,
+        offCategoryTag.isAcceptableOrUnknown(
+          data['off_category_tag']!,
+          _offCategoryTagMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    }
+    if (data.containsKey('image_url')) {
+      context.handle(
+        _imageUrlMeta,
+        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+      );
+    }
+    if (data.containsKey('raw_json')) {
+      context.handle(
+        _rawJsonMeta,
+        rawJson.isAcceptableOrUnknown(data['raw_json']!, _rawJsonMeta),
+      );
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {barcode};
+  @override
+  OffProductCacheData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OffProductCacheData(
+      barcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}barcode'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      brand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brand'],
+      ),
+      offCategoryTag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}off_category_tag'],
+      ),
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quantity'],
+      ),
+      imageUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_url'],
+      ),
+      rawJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_json'],
+      ),
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OffProductCacheTable createAlias(String alias) {
+    return $OffProductCacheTable(attachedDatabase, alias);
+  }
+}
+
+class OffProductCacheData extends DataClass
+    implements Insertable<OffProductCacheData> {
+  /// EAN/UPC barcode, the natural key of the OFF catalog.
+  final String barcode;
+
+  /// Product name as reported by OFF.
+  final String name;
+
+  /// Brand as reported by OFF.
+  final String? brand;
+
+  /// Canonical OFF category tag, e.g. `en:dairies`.
+  final String? offCategoryTag;
+
+  /// Quantity string as reported by OFF (e.g. `500 g`).
+  final String? quantity;
+
+  /// Remote URL of the product image.
+  final String? imageUrl;
+
+  /// Raw JSON payload, kept so that new fields can be read later without
+  /// re-fetching every cached product.
+  final String? rawJson;
+
+  /// When this entry was fetched. Combined with the TTL to decide staleness.
+  final DateTime fetchedAt;
+  const OffProductCacheData({
+    required this.barcode,
+    required this.name,
+    this.brand,
+    this.offCategoryTag,
+    this.quantity,
+    this.imageUrl,
+    this.rawJson,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['barcode'] = Variable<String>(barcode);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || brand != null) {
+      map['brand'] = Variable<String>(brand);
+    }
+    if (!nullToAbsent || offCategoryTag != null) {
+      map['off_category_tag'] = Variable<String>(offCategoryTag);
+    }
+    if (!nullToAbsent || quantity != null) {
+      map['quantity'] = Variable<String>(quantity);
+    }
+    if (!nullToAbsent || imageUrl != null) {
+      map['image_url'] = Variable<String>(imageUrl);
+    }
+    if (!nullToAbsent || rawJson != null) {
+      map['raw_json'] = Variable<String>(rawJson);
+    }
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    return map;
+  }
+
+  OffProductCacheCompanion toCompanion(bool nullToAbsent) {
+    return OffProductCacheCompanion(
+      barcode: Value(barcode),
+      name: Value(name),
+      brand: brand == null && nullToAbsent
+          ? const Value.absent()
+          : Value(brand),
+      offCategoryTag: offCategoryTag == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offCategoryTag),
+      quantity: quantity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quantity),
+      imageUrl: imageUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageUrl),
+      rawJson: rawJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rawJson),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory OffProductCacheData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OffProductCacheData(
+      barcode: serializer.fromJson<String>(json['barcode']),
+      name: serializer.fromJson<String>(json['name']),
+      brand: serializer.fromJson<String?>(json['brand']),
+      offCategoryTag: serializer.fromJson<String?>(json['offCategoryTag']),
+      quantity: serializer.fromJson<String?>(json['quantity']),
+      imageUrl: serializer.fromJson<String?>(json['imageUrl']),
+      rawJson: serializer.fromJson<String?>(json['rawJson']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'barcode': serializer.toJson<String>(barcode),
+      'name': serializer.toJson<String>(name),
+      'brand': serializer.toJson<String?>(brand),
+      'offCategoryTag': serializer.toJson<String?>(offCategoryTag),
+      'quantity': serializer.toJson<String?>(quantity),
+      'imageUrl': serializer.toJson<String?>(imageUrl),
+      'rawJson': serializer.toJson<String?>(rawJson),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  OffProductCacheData copyWith({
+    String? barcode,
+    String? name,
+    Value<String?> brand = const Value.absent(),
+    Value<String?> offCategoryTag = const Value.absent(),
+    Value<String?> quantity = const Value.absent(),
+    Value<String?> imageUrl = const Value.absent(),
+    Value<String?> rawJson = const Value.absent(),
+    DateTime? fetchedAt,
+  }) => OffProductCacheData(
+    barcode: barcode ?? this.barcode,
+    name: name ?? this.name,
+    brand: brand.present ? brand.value : this.brand,
+    offCategoryTag: offCategoryTag.present
+        ? offCategoryTag.value
+        : this.offCategoryTag,
+    quantity: quantity.present ? quantity.value : this.quantity,
+    imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    rawJson: rawJson.present ? rawJson.value : this.rawJson,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  OffProductCacheData copyWithCompanion(OffProductCacheCompanion data) {
+    return OffProductCacheData(
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
+      name: data.name.present ? data.name.value : this.name,
+      brand: data.brand.present ? data.brand.value : this.brand,
+      offCategoryTag: data.offCategoryTag.present
+          ? data.offCategoryTag.value
+          : this.offCategoryTag,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      rawJson: data.rawJson.present ? data.rawJson.value : this.rawJson,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OffProductCacheData(')
+          ..write('barcode: $barcode, ')
+          ..write('name: $name, ')
+          ..write('brand: $brand, ')
+          ..write('offCategoryTag: $offCategoryTag, ')
+          ..write('quantity: $quantity, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('rawJson: $rawJson, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    barcode,
+    name,
+    brand,
+    offCategoryTag,
+    quantity,
+    imageUrl,
+    rawJson,
+    fetchedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OffProductCacheData &&
+          other.barcode == this.barcode &&
+          other.name == this.name &&
+          other.brand == this.brand &&
+          other.offCategoryTag == this.offCategoryTag &&
+          other.quantity == this.quantity &&
+          other.imageUrl == this.imageUrl &&
+          other.rawJson == this.rawJson &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class OffProductCacheCompanion extends UpdateCompanion<OffProductCacheData> {
+  final Value<String> barcode;
+  final Value<String> name;
+  final Value<String?> brand;
+  final Value<String?> offCategoryTag;
+  final Value<String?> quantity;
+  final Value<String?> imageUrl;
+  final Value<String?> rawJson;
+  final Value<DateTime> fetchedAt;
+  final Value<int> rowid;
+  const OffProductCacheCompanion({
+    this.barcode = const Value.absent(),
+    this.name = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.offCategoryTag = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.rawJson = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OffProductCacheCompanion.insert({
+    required String barcode,
+    required String name,
+    this.brand = const Value.absent(),
+    this.offCategoryTag = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.rawJson = const Value.absent(),
+    required DateTime fetchedAt,
+    this.rowid = const Value.absent(),
+  }) : barcode = Value(barcode),
+       name = Value(name),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<OffProductCacheData> custom({
+    Expression<String>? barcode,
+    Expression<String>? name,
+    Expression<String>? brand,
+    Expression<String>? offCategoryTag,
+    Expression<String>? quantity,
+    Expression<String>? imageUrl,
+    Expression<String>? rawJson,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (barcode != null) 'barcode': barcode,
+      if (name != null) 'name': name,
+      if (brand != null) 'brand': brand,
+      if (offCategoryTag != null) 'off_category_tag': offCategoryTag,
+      if (quantity != null) 'quantity': quantity,
+      if (imageUrl != null) 'image_url': imageUrl,
+      if (rawJson != null) 'raw_json': rawJson,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OffProductCacheCompanion copyWith({
+    Value<String>? barcode,
+    Value<String>? name,
+    Value<String?>? brand,
+    Value<String?>? offCategoryTag,
+    Value<String?>? quantity,
+    Value<String?>? imageUrl,
+    Value<String?>? rawJson,
+    Value<DateTime>? fetchedAt,
+    Value<int>? rowid,
+  }) {
+    return OffProductCacheCompanion(
+      barcode: barcode ?? this.barcode,
+      name: name ?? this.name,
+      brand: brand ?? this.brand,
+      offCategoryTag: offCategoryTag ?? this.offCategoryTag,
+      quantity: quantity ?? this.quantity,
+      imageUrl: imageUrl ?? this.imageUrl,
+      rawJson: rawJson ?? this.rawJson,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (brand.present) {
+      map['brand'] = Variable<String>(brand.value);
+    }
+    if (offCategoryTag.present) {
+      map['off_category_tag'] = Variable<String>(offCategoryTag.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<String>(quantity.value);
+    }
+    if (imageUrl.present) {
+      map['image_url'] = Variable<String>(imageUrl.value);
+    }
+    if (rawJson.present) {
+      map['raw_json'] = Variable<String>(rawJson.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OffProductCacheCompanion(')
+          ..write('barcode: $barcode, ')
+          ..write('name: $name, ')
+          ..write('brand: $brand, ')
+          ..write('offCategoryTag: $offCategoryTag, ')
+          ..write('quantity: $quantity, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('rawJson: $rawJson, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AppSettingsTable extends AppSettings
+    with TableInfo<$AppSettingsTable, AppSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1 CHECK (id = 1)',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _expiringThresholdDaysMeta =
+      const VerificationMeta('expiringThresholdDays');
+  @override
+  late final GeneratedColumn<int> expiringThresholdDays = GeneratedColumn<int>(
+    'expiring_threshold_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3),
+  );
+  static const VerificationMeta _driveAccountEmailMeta = const VerificationMeta(
+    'driveAccountEmail',
+  );
+  @override
+  late final GeneratedColumn<String> driveAccountEmail =
+      GeneratedColumn<String>(
+        'drive_account_email',
+        aliasedName,
+        true,
+        additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 320),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _autoBackupMeta = const VerificationMeta(
+    'autoBackup',
+  );
+  @override
+  late final GeneratedColumn<bool> autoBackup = GeneratedColumn<bool>(
+    'auto_backup',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("auto_backup" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _lastBackupAtMeta = const VerificationMeta(
+    'lastBackupAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastBackupAt = GeneratedColumn<DateTime>(
+    'last_backup_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contributeToOffMeta = const VerificationMeta(
+    'contributeToOff',
+  );
+  @override
+  late final GeneratedColumn<bool> contributeToOff = GeneratedColumn<bool>(
+    'contribute_to_off',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("contribute_to_off" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    expiringThresholdDays,
+    driveAccountEmail,
+    autoBackup,
+    lastBackupAt,
+    contributeToOff,
+    deviceId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('expiring_threshold_days')) {
+      context.handle(
+        _expiringThresholdDaysMeta,
+        expiringThresholdDays.isAcceptableOrUnknown(
+          data['expiring_threshold_days']!,
+          _expiringThresholdDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('drive_account_email')) {
+      context.handle(
+        _driveAccountEmailMeta,
+        driveAccountEmail.isAcceptableOrUnknown(
+          data['drive_account_email']!,
+          _driveAccountEmailMeta,
+        ),
+      );
+    }
+    if (data.containsKey('auto_backup')) {
+      context.handle(
+        _autoBackupMeta,
+        autoBackup.isAcceptableOrUnknown(data['auto_backup']!, _autoBackupMeta),
+      );
+    }
+    if (data.containsKey('last_backup_at')) {
+      context.handle(
+        _lastBackupAtMeta,
+        lastBackupAt.isAcceptableOrUnknown(
+          data['last_backup_at']!,
+          _lastBackupAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contribute_to_off')) {
+      context.handle(
+        _contributeToOffMeta,
+        contributeToOff.isAcceptableOrUnknown(
+          data['contribute_to_off']!,
+          _contributeToOffMeta,
+        ),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppSetting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      expiringThresholdDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expiring_threshold_days'],
+      )!,
+      driveAccountEmail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}drive_account_email'],
+      ),
+      autoBackup: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}auto_backup'],
+      )!,
+      lastBackupAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_backup_at'],
+      ),
+      contributeToOff: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}contribute_to_off'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+    );
+  }
+
+  @override
+  $AppSettingsTable createAlias(String alias) {
+    return $AppSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class AppSetting extends DataClass implements Insertable<AppSetting> {
+  /// Primary key, pinned to [singletonId] by a check constraint.
+  ///
+  /// The constraint is declared as raw SQL rather than via `.check()` because
+  /// the Dart DSL cannot reference a column from inside its own definition.
+  /// The `DEFAULT` is part of the same custom constraint on purpose: a
+  /// `customConstraint()` replaces every drift-generated constraint on the
+  /// column, so a separate `withDefault()` would be silently dropped from the
+  /// emitted SQL.
+  final int id;
+
+  /// Number of days before the expiry date at which an item starts being shown
+  /// as "expiring".
+  ///
+  /// Mirrors the `expiring` status rule threshold and is the value Settings
+  /// actually edits; the status rule row keeps it for taxonomy completeness.
+  final int expiringThresholdDays;
+
+  /// Email of the connected Google Drive account, when signed in.
+  final String? driveAccountEmail;
+
+  /// Whether automatic backup to Drive is enabled.
+  final bool autoBackup;
+
+  /// Timestamp of the last successful backup.
+  final DateTime? lastBackupAt;
+
+  /// Whether newly added products may be contributed back to Open Food Facts.
+  ///
+  /// Defaults to `false`: contributing user data to a public database is
+  /// opt-in, never opt-out.
+  final bool contributeToOff;
+
+  /// Stable identifier of this installation.
+  ///
+  /// Generated once, on first database creation, and never changed afterwards:
+  /// it is written into `sourceDeviceId` on every mutation, so regenerating it
+  /// would make this device look like a brand new peer to the sync merge and
+  /// break last-writer-wins tiebreaking for all previously written rows.
+  final String deviceId;
+  const AppSetting({
+    required this.id,
+    required this.expiringThresholdDays,
+    this.driveAccountEmail,
+    required this.autoBackup,
+    this.lastBackupAt,
+    required this.contributeToOff,
+    required this.deviceId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['expiring_threshold_days'] = Variable<int>(expiringThresholdDays);
+    if (!nullToAbsent || driveAccountEmail != null) {
+      map['drive_account_email'] = Variable<String>(driveAccountEmail);
+    }
+    map['auto_backup'] = Variable<bool>(autoBackup);
+    if (!nullToAbsent || lastBackupAt != null) {
+      map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
+    }
+    map['contribute_to_off'] = Variable<bool>(contributeToOff);
+    map['device_id'] = Variable<String>(deviceId);
+    return map;
+  }
+
+  AppSettingsCompanion toCompanion(bool nullToAbsent) {
+    return AppSettingsCompanion(
+      id: Value(id),
+      expiringThresholdDays: Value(expiringThresholdDays),
+      driveAccountEmail: driveAccountEmail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(driveAccountEmail),
+      autoBackup: Value(autoBackup),
+      lastBackupAt: lastBackupAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastBackupAt),
+      contributeToOff: Value(contributeToOff),
+      deviceId: Value(deviceId),
+    );
+  }
+
+  factory AppSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppSetting(
+      id: serializer.fromJson<int>(json['id']),
+      expiringThresholdDays: serializer.fromJson<int>(
+        json['expiringThresholdDays'],
+      ),
+      driveAccountEmail: serializer.fromJson<String?>(
+        json['driveAccountEmail'],
+      ),
+      autoBackup: serializer.fromJson<bool>(json['autoBackup']),
+      lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
+      contributeToOff: serializer.fromJson<bool>(json['contributeToOff']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'expiringThresholdDays': serializer.toJson<int>(expiringThresholdDays),
+      'driveAccountEmail': serializer.toJson<String?>(driveAccountEmail),
+      'autoBackup': serializer.toJson<bool>(autoBackup),
+      'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
+      'contributeToOff': serializer.toJson<bool>(contributeToOff),
+      'deviceId': serializer.toJson<String>(deviceId),
+    };
+  }
+
+  AppSetting copyWith({
+    int? id,
+    int? expiringThresholdDays,
+    Value<String?> driveAccountEmail = const Value.absent(),
+    bool? autoBackup,
+    Value<DateTime?> lastBackupAt = const Value.absent(),
+    bool? contributeToOff,
+    String? deviceId,
+  }) => AppSetting(
+    id: id ?? this.id,
+    expiringThresholdDays: expiringThresholdDays ?? this.expiringThresholdDays,
+    driveAccountEmail: driveAccountEmail.present
+        ? driveAccountEmail.value
+        : this.driveAccountEmail,
+    autoBackup: autoBackup ?? this.autoBackup,
+    lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
+    contributeToOff: contributeToOff ?? this.contributeToOff,
+    deviceId: deviceId ?? this.deviceId,
+  );
+  AppSetting copyWithCompanion(AppSettingsCompanion data) {
+    return AppSetting(
+      id: data.id.present ? data.id.value : this.id,
+      expiringThresholdDays: data.expiringThresholdDays.present
+          ? data.expiringThresholdDays.value
+          : this.expiringThresholdDays,
+      driveAccountEmail: data.driveAccountEmail.present
+          ? data.driveAccountEmail.value
+          : this.driveAccountEmail,
+      autoBackup: data.autoBackup.present
+          ? data.autoBackup.value
+          : this.autoBackup,
+      lastBackupAt: data.lastBackupAt.present
+          ? data.lastBackupAt.value
+          : this.lastBackupAt,
+      contributeToOff: data.contributeToOff.present
+          ? data.contributeToOff.value
+          : this.contributeToOff,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSetting(')
+          ..write('id: $id, ')
+          ..write('expiringThresholdDays: $expiringThresholdDays, ')
+          ..write('driveAccountEmail: $driveAccountEmail, ')
+          ..write('autoBackup: $autoBackup, ')
+          ..write('lastBackupAt: $lastBackupAt, ')
+          ..write('contributeToOff: $contributeToOff, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    expiringThresholdDays,
+    driveAccountEmail,
+    autoBackup,
+    lastBackupAt,
+    contributeToOff,
+    deviceId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppSetting &&
+          other.id == this.id &&
+          other.expiringThresholdDays == this.expiringThresholdDays &&
+          other.driveAccountEmail == this.driveAccountEmail &&
+          other.autoBackup == this.autoBackup &&
+          other.lastBackupAt == this.lastBackupAt &&
+          other.contributeToOff == this.contributeToOff &&
+          other.deviceId == this.deviceId);
+}
+
+class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
+  final Value<int> id;
+  final Value<int> expiringThresholdDays;
+  final Value<String?> driveAccountEmail;
+  final Value<bool> autoBackup;
+  final Value<DateTime?> lastBackupAt;
+  final Value<bool> contributeToOff;
+  final Value<String> deviceId;
+  const AppSettingsCompanion({
+    this.id = const Value.absent(),
+    this.expiringThresholdDays = const Value.absent(),
+    this.driveAccountEmail = const Value.absent(),
+    this.autoBackup = const Value.absent(),
+    this.lastBackupAt = const Value.absent(),
+    this.contributeToOff = const Value.absent(),
+    this.deviceId = const Value.absent(),
+  });
+  AppSettingsCompanion.insert({
+    this.id = const Value.absent(),
+    this.expiringThresholdDays = const Value.absent(),
+    this.driveAccountEmail = const Value.absent(),
+    this.autoBackup = const Value.absent(),
+    this.lastBackupAt = const Value.absent(),
+    this.contributeToOff = const Value.absent(),
+    required String deviceId,
+  }) : deviceId = Value(deviceId);
+  static Insertable<AppSetting> custom({
+    Expression<int>? id,
+    Expression<int>? expiringThresholdDays,
+    Expression<String>? driveAccountEmail,
+    Expression<bool>? autoBackup,
+    Expression<DateTime>? lastBackupAt,
+    Expression<bool>? contributeToOff,
+    Expression<String>? deviceId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (expiringThresholdDays != null)
+        'expiring_threshold_days': expiringThresholdDays,
+      if (driveAccountEmail != null) 'drive_account_email': driveAccountEmail,
+      if (autoBackup != null) 'auto_backup': autoBackup,
+      if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
+      if (contributeToOff != null) 'contribute_to_off': contributeToOff,
+      if (deviceId != null) 'device_id': deviceId,
+    });
+  }
+
+  AppSettingsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? expiringThresholdDays,
+    Value<String?>? driveAccountEmail,
+    Value<bool>? autoBackup,
+    Value<DateTime?>? lastBackupAt,
+    Value<bool>? contributeToOff,
+    Value<String>? deviceId,
+  }) {
+    return AppSettingsCompanion(
+      id: id ?? this.id,
+      expiringThresholdDays:
+          expiringThresholdDays ?? this.expiringThresholdDays,
+      driveAccountEmail: driveAccountEmail ?? this.driveAccountEmail,
+      autoBackup: autoBackup ?? this.autoBackup,
+      lastBackupAt: lastBackupAt ?? this.lastBackupAt,
+      contributeToOff: contributeToOff ?? this.contributeToOff,
+      deviceId: deviceId ?? this.deviceId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (expiringThresholdDays.present) {
+      map['expiring_threshold_days'] = Variable<int>(
+        expiringThresholdDays.value,
+      );
+    }
+    if (driveAccountEmail.present) {
+      map['drive_account_email'] = Variable<String>(driveAccountEmail.value);
+    }
+    if (autoBackup.present) {
+      map['auto_backup'] = Variable<bool>(autoBackup.value);
+    }
+    if (lastBackupAt.present) {
+      map['last_backup_at'] = Variable<DateTime>(lastBackupAt.value);
+    }
+    if (contributeToOff.present) {
+      map['contribute_to_off'] = Variable<bool>(contributeToOff.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('expiringThresholdDays: $expiringThresholdDays, ')
+          ..write('driveAccountEmail: $driveAccountEmail, ')
+          ..write('autoBackup: $autoBackup, ')
+          ..write('lastBackupAt: $lastBackupAt, ')
+          ..write('contributeToOff: $contributeToOff, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $CategoriesTable categories = $CategoriesTable(this);
+  late final $LocationsTable locations = $LocationsTable(this);
+  late final $ProductItemsTable productItems = $ProductItemsTable(this);
+  late final $StatusRulesTable statusRules = $StatusRulesTable(this);
+  late final $OffProductCacheTable offProductCache = $OffProductCacheTable(
+    this,
+  );
+  late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final Index idxProductItemsExpiry = Index(
+    'idx_product_items_expiry',
+    'CREATE INDEX idx_product_items_expiry ON product_items (expiry_date) WHERE deleted_at IS NULL',
+  );
+  late final Index idxProductItemsLocation = Index(
+    'idx_product_items_location',
+    'CREATE INDEX idx_product_items_location ON product_items (location_id) WHERE deleted_at IS NULL',
+  );
+  late final Index idxProductItemsCategory = Index(
+    'idx_product_items_category',
+    'CREATE INDEX idx_product_items_category ON product_items (category_id) WHERE deleted_at IS NULL',
+  );
+  late final Index idxProductItemsBarcode = Index(
+    'idx_product_items_barcode',
+    'CREATE INDEX idx_product_items_barcode ON product_items (barcode)',
+  );
+  late final Index idxProductItemsDeletedAt = Index(
+    'idx_product_items_deleted_at',
+    'CREATE INDEX idx_product_items_deleted_at ON product_items (deleted_at)',
+  );
+  late final Index idxLocationsDeletedAt = Index(
+    'idx_locations_deleted_at',
+    'CREATE INDEX idx_locations_deleted_at ON locations (deleted_at)',
+  );
+  late final Index idxCategoriesOffTag = Index(
+    'idx_categories_off_tag',
+    'CREATE INDEX idx_categories_off_tag ON categories (off_tag)',
+  );
+  late final Index idxCategoriesDeletedAt = Index(
+    'idx_categories_deleted_at',
+    'CREATE INDEX idx_categories_deleted_at ON categories (deleted_at)',
+  );
+  late final Index idxStatusRulesDeletedAt = Index(
+    'idx_status_rules_deleted_at',
+    'CREATE INDEX idx_status_rules_deleted_at ON status_rules (deleted_at)',
+  );
+  late final Index idxOffCacheFetchedAt = Index(
+    'idx_off_cache_fetched_at',
+    'CREATE INDEX idx_off_cache_fetched_at ON off_product_cache (fetched_at)',
+  );
+  late final ProductItemsDao productItemsDao = ProductItemsDao(
+    this as AppDatabase,
+  );
+  late final LocationsDao locationsDao = LocationsDao(this as AppDatabase);
+  late final CategoriesDao categoriesDao = CategoriesDao(this as AppDatabase);
+  late final StatusRulesDao statusRulesDao = StatusRulesDao(
+    this as AppDatabase,
+  );
+  late final OffProductCacheDao offProductCacheDao = OffProductCacheDao(
+    this as AppDatabase,
+  );
+  late final AppSettingsDao appSettingsDao = AppSettingsDao(
+    this as AppDatabase,
+  );
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    categories,
+    locations,
+    productItems,
+    statusRules,
+    offProductCache,
+    appSettings,
+    idxProductItemsExpiry,
+    idxProductItemsLocation,
+    idxProductItemsCategory,
+    idxProductItemsBarcode,
+    idxProductItemsDeletedAt,
+    idxLocationsDeletedAt,
+    idxCategoriesOffTag,
+    idxCategoriesDeletedAt,
+    idxStatusRulesDeletedAt,
+    idxOffCacheFetchedAt,
+  ];
+}
+
+typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> syncVersion,
+  required String sourceDeviceId,
+  required String id,
+  required String name,
+  Value<String?> offTag,
+  Value<bool> isBuiltIn,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> syncVersion,
+  Value<String> sourceDeviceId,
+  Value<String> id,
+  Value<String> name,
+  Value<String?> offTag,
+  Value<bool> isBuiltIn,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+
+final class $$CategoriesTableReferences
+    extends BaseReferences<_$AppDatabase, $CategoriesTable, Category> {
+  $$CategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ProductItemsTable, List<ProductItem>>
+  _productItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productItems,
+    aliasName: 'categories__id__product_items__category_id',
+  );
+
+  $$ProductItemsTableProcessedTableManager get productItemsRefs {
+    final manager = $$ProductItemsTableTableManager(
+      $_db,
+      $_db.productItems,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_productItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offTag => $composableBuilder(
+    column: $table.offTag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> productItemsRefs(
+    Expression<bool> Function($$ProductItemsTableFilterComposer f) f,
+  ) {
+    final $$ProductItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productItems,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.productItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offTag => $composableBuilder(
+    column: $table.offTag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get offTag =>
+      $composableBuilder(column: $table.offTag, builder: (column) => column);
+
+  GeneratedColumn<bool> get isBuiltIn =>
+      $composableBuilder(column: $table.isBuiltIn, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  Expression<T> productItemsRefs<T extends Object>(
+    Expression<T> Function($$ProductItemsTableAnnotationComposer a) f,
+  ) {
+    final $$ProductItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productItems,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoriesTable,
+          Category,
+          $$CategoriesTableFilterComposer,
+          $$CategoriesTableOrderingComposer,
+          $$CategoriesTableAnnotationComposer,
+          $$CategoriesTableCreateCompanionBuilder,
+          $$CategoriesTableUpdateCompanionBuilder,
+          (Category, $$CategoriesTableReferences),
+          Category,
+          PrefetchHooks Function({bool productItemsRefs})
+        > {
+  $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                Value<String> sourceDeviceId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> offTag = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                offTag: offTag,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                required String sourceDeviceId,
+                required String id,
+                required String name,
+                Value<String?> offTag = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                offTag: offTag,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (productItemsRefs) db.productItems],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (productItemsRefs)
+                    await $_getPrefetchedData<
+                      Category,
+                      $CategoriesTable,
+                      ProductItem
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CategoriesTableReferences
+                          ._productItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).productItemsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.categoryId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoriesTable,
+      Category,
+      $$CategoriesTableFilterComposer,
+      $$CategoriesTableOrderingComposer,
+      $$CategoriesTableAnnotationComposer,
+      $$CategoriesTableCreateCompanionBuilder,
+      $$CategoriesTableUpdateCompanionBuilder,
+      (Category, $$CategoriesTableReferences),
+      Category,
+      PrefetchHooks Function({bool productItemsRefs})
+    >;
+typedef $$LocationsTableCreateCompanionBuilder = LocationsCompanion Function({
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> syncVersion,
+  required String sourceDeviceId,
+  required String id,
+  required String name,
+  Value<String?> colorKey,
+  Value<bool> isBuiltIn,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+typedef $$LocationsTableUpdateCompanionBuilder = LocationsCompanion Function({
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> syncVersion,
+  Value<String> sourceDeviceId,
+  Value<String> id,
+  Value<String> name,
+  Value<String?> colorKey,
+  Value<bool> isBuiltIn,
+  Value<int> sortOrder,
+  Value<int> rowid,
+});
+
+final class $$LocationsTableReferences
+    extends BaseReferences<_$AppDatabase, $LocationsTable, Location> {
+  $$LocationsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ProductItemsTable, List<ProductItem>>
+  _productItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productItems,
+    aliasName: 'locations__id__product_items__location_id',
+  );
+
+  $$ProductItemsTableProcessedTableManager get productItemsRefs {
+    final manager = $$ProductItemsTableTableManager(
+      $_db,
+      $_db.productItems,
+    ).filter((f) => f.locationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_productItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$LocationsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocationsTable> {
+  $$LocationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorKey => $composableBuilder(
+    column: $table.colorKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> productItemsRefs(
+    Expression<bool> Function($$ProductItemsTableFilterComposer f) f,
+  ) {
+    final $$ProductItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productItems,
+      getReferencedColumn: (t) => t.locationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.productItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LocationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocationsTable> {
+  $$LocationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorKey => $composableBuilder(
+    column: $table.colorKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocationsTable> {
+  $$LocationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get colorKey =>
+      $composableBuilder(column: $table.colorKey, builder: (column) => column);
+
+  GeneratedColumn<bool> get isBuiltIn =>
+      $composableBuilder(column: $table.isBuiltIn, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  Expression<T> productItemsRefs<T extends Object>(
+    Expression<T> Function($$ProductItemsTableAnnotationComposer a) f,
+  ) {
+    final $$ProductItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productItems,
+      getReferencedColumn: (t) => t.locationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LocationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocationsTable,
+          Location,
+          $$LocationsTableFilterComposer,
+          $$LocationsTableOrderingComposer,
+          $$LocationsTableAnnotationComposer,
+          $$LocationsTableCreateCompanionBuilder,
+          $$LocationsTableUpdateCompanionBuilder,
+          (Location, $$LocationsTableReferences),
+          Location,
+          PrefetchHooks Function({bool productItemsRefs})
+        > {
+  $$LocationsTableTableManager(_$AppDatabase db, $LocationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                Value<String> sourceDeviceId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> colorKey = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocationsCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                colorKey: colorKey,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                required String sourceDeviceId,
+                required String id,
+                required String name,
+                Value<String?> colorKey = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocationsCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                colorKey: colorKey,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$LocationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (productItemsRefs) db.productItems],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (productItemsRefs)
+                    await $_getPrefetchedData<
+                      Location,
+                      $LocationsTable,
+                      ProductItem
+                    >(
+                      currentTable: table,
+                      referencedTable: $$LocationsTableReferences
+                          ._productItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$LocationsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).productItemsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.locationId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LocationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocationsTable,
+      Location,
+      $$LocationsTableFilterComposer,
+      $$LocationsTableOrderingComposer,
+      $$LocationsTableAnnotationComposer,
+      $$LocationsTableCreateCompanionBuilder,
+      $$LocationsTableUpdateCompanionBuilder,
+      (Location, $$LocationsTableReferences),
+      Location,
+      PrefetchHooks Function({bool productItemsRefs})
+    >;
+typedef $$ProductItemsTableCreateCompanionBuilder =
+    ProductItemsCompanion Function({
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> syncVersion,
+      required String sourceDeviceId,
+      required String id,
+      required String name,
+      Value<String?> brand,
+      Value<String?> barcode,
+      required String categoryId,
+      required String locationId,
+      Value<double> quantity,
+      Value<String> unit,
+      Value<DateTime?> expiryDate,
+      required DateTime addedAt,
+      Value<String?> imagePath,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$ProductItemsTableUpdateCompanionBuilder =
+    ProductItemsCompanion Function({
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> syncVersion,
+      Value<String> sourceDeviceId,
+      Value<String> id,
+      Value<String> name,
+      Value<String?> brand,
+      Value<String?> barcode,
+      Value<String> categoryId,
+      Value<String> locationId,
+      Value<double> quantity,
+      Value<String> unit,
+      Value<DateTime?> expiryDate,
+      Value<DateTime> addedAt,
+      Value<String?> imagePath,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$ProductItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $ProductItemsTable, ProductItem> {
+  $$ProductItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.categories.createAlias('product_items__category_id__categories__id');
+
+  $$CategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<String>('category_id')!;
+
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LocationsTable _locationIdTable(_$AppDatabase db) =>
+      db.locations.createAlias('product_items__location_id__locations__id');
+
+  $$LocationsTableProcessedTableManager get locationId {
+    final $_column = $_itemColumn<String>('location_id')!;
+
+    final manager = $$LocationsTableTableManager(
+      $_db,
+      $_db.locations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_locationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProductItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductItemsTable> {
+  $$ProductItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CategoriesTableFilterComposer get categoryId {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LocationsTableFilterComposer get locationId {
+    final $$LocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.locationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductItemsTable> {
+  $$ProductItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CategoriesTableOrderingComposer get categoryId {
+    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LocationsTableOrderingComposer get locationId {
+    final $$LocationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.locationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductItemsTable> {
+  $$ProductItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get brand =>
+      $composableBuilder(column: $table.brand, builder: (column) => column);
+
+  GeneratedColumn<String> get barcode =>
+      $composableBuilder(column: $table.barcode, builder: (column) => column);
+
+  GeneratedColumn<double> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$CategoriesTableAnnotationComposer get categoryId {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LocationsTableAnnotationComposer get locationId {
+    final $$LocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.locationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductItemsTable,
+          ProductItem,
+          $$ProductItemsTableFilterComposer,
+          $$ProductItemsTableOrderingComposer,
+          $$ProductItemsTableAnnotationComposer,
+          $$ProductItemsTableCreateCompanionBuilder,
+          $$ProductItemsTableUpdateCompanionBuilder,
+          (ProductItem, $$ProductItemsTableReferences),
+          ProductItem,
+          PrefetchHooks Function({bool categoryId, bool locationId})
+        > {
+  $$ProductItemsTableTableManager(_$AppDatabase db, $ProductItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                Value<String> sourceDeviceId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> brand = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<String> locationId = const Value.absent(),
+                Value<double> quantity = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<DateTime?> expiryDate = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductItemsCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                brand: brand,
+                barcode: barcode,
+                categoryId: categoryId,
+                locationId: locationId,
+                quantity: quantity,
+                unit: unit,
+                expiryDate: expiryDate,
+                addedAt: addedAt,
+                imagePath: imagePath,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                required String sourceDeviceId,
+                required String id,
+                required String name,
+                Value<String?> brand = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
+                required String categoryId,
+                required String locationId,
+                Value<double> quantity = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<DateTime?> expiryDate = const Value.absent(),
+                required DateTime addedAt,
+                Value<String?> imagePath = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductItemsCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                brand: brand,
+                barcode: barcode,
+                categoryId: categoryId,
+                locationId: locationId,
+                quantity: quantity,
+                unit: unit,
+                expiryDate: expiryDate,
+                addedAt: addedAt,
+                imagePath: imagePath,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ProductItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({categoryId = false, locationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$ProductItemsTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$ProductItemsTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (locationId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.locationId,
+                        referencedTable: $$ProductItemsTableReferences
+                            ._locationIdTable(db),
+                        referencedColumn: $$ProductItemsTableReferences
+                            ._locationIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProductItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductItemsTable,
+      ProductItem,
+      $$ProductItemsTableFilterComposer,
+      $$ProductItemsTableOrderingComposer,
+      $$ProductItemsTableAnnotationComposer,
+      $$ProductItemsTableCreateCompanionBuilder,
+      $$ProductItemsTableUpdateCompanionBuilder,
+      (ProductItem, $$ProductItemsTableReferences),
+      ProductItem,
+      PrefetchHooks Function({bool categoryId, bool locationId})
+    >;
+typedef $$StatusRulesTableCreateCompanionBuilder =
+    StatusRulesCompanion Function({
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> syncVersion,
+      required String sourceDeviceId,
+      required String id,
+      required String statusKey,
+      required String name,
+      Value<int> thresholdDays,
+      Value<bool> isBuiltIn,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+typedef $$StatusRulesTableUpdateCompanionBuilder =
+    StatusRulesCompanion Function({
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> syncVersion,
+      Value<String> sourceDeviceId,
+      Value<String> id,
+      Value<String> statusKey,
+      Value<String> name,
+      Value<int> thresholdDays,
+      Value<bool> isBuiltIn,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+
+class $$StatusRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $StatusRulesTable> {
+  $$StatusRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statusKey => $composableBuilder(
+    column: $table.statusKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get thresholdDays => $composableBuilder(
+    column: $table.thresholdDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StatusRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StatusRulesTable> {
+  $$StatusRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get statusKey => $composableBuilder(
+    column: $table.statusKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get thresholdDays => $composableBuilder(
+    column: $table.thresholdDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StatusRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StatusRulesTable> {
+  $$StatusRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get statusKey =>
+      $composableBuilder(column: $table.statusKey, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get thresholdDays => $composableBuilder(
+    column: $table.thresholdDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isBuiltIn =>
+      $composableBuilder(column: $table.isBuiltIn, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$StatusRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StatusRulesTable,
+          StatusRule,
+          $$StatusRulesTableFilterComposer,
+          $$StatusRulesTableOrderingComposer,
+          $$StatusRulesTableAnnotationComposer,
+          $$StatusRulesTableCreateCompanionBuilder,
+          $$StatusRulesTableUpdateCompanionBuilder,
+          (
+            StatusRule,
+            BaseReferences<_$AppDatabase, $StatusRulesTable, StatusRule>,
+          ),
+          StatusRule,
+          PrefetchHooks Function()
+        > {
+  $$StatusRulesTableTableManager(_$AppDatabase db, $StatusRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StatusRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StatusRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StatusRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                Value<String> sourceDeviceId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> statusKey = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> thresholdDays = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StatusRulesCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                statusKey: statusKey,
+                name: name,
+                thresholdDays: thresholdDays,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                required String sourceDeviceId,
+                required String id,
+                required String statusKey,
+                required String name,
+                Value<int> thresholdDays = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StatusRulesCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                statusKey: statusKey,
+                name: name,
+                thresholdDays: thresholdDays,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StatusRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StatusRulesTable,
+      StatusRule,
+      $$StatusRulesTableFilterComposer,
+      $$StatusRulesTableOrderingComposer,
+      $$StatusRulesTableAnnotationComposer,
+      $$StatusRulesTableCreateCompanionBuilder,
+      $$StatusRulesTableUpdateCompanionBuilder,
+      (
+        StatusRule,
+        BaseReferences<_$AppDatabase, $StatusRulesTable, StatusRule>,
+      ),
+      StatusRule,
+      PrefetchHooks Function()
+    >;
+typedef $$OffProductCacheTableCreateCompanionBuilder =
+    OffProductCacheCompanion Function({
+      required String barcode,
+      required String name,
+      Value<String?> brand,
+      Value<String?> offCategoryTag,
+      Value<String?> quantity,
+      Value<String?> imageUrl,
+      Value<String?> rawJson,
+      required DateTime fetchedAt,
+      Value<int> rowid,
+    });
+typedef $$OffProductCacheTableUpdateCompanionBuilder =
+    OffProductCacheCompanion Function({
+      Value<String> barcode,
+      Value<String> name,
+      Value<String?> brand,
+      Value<String?> offCategoryTag,
+      Value<String?> quantity,
+      Value<String?> imageUrl,
+      Value<String?> rawJson,
+      Value<DateTime> fetchedAt,
+      Value<int> rowid,
+    });
+
+class $$OffProductCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $OffProductCacheTable> {
+  $$OffProductCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offCategoryTag => $composableBuilder(
+    column: $table.offCategoryTag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rawJson => $composableBuilder(
+    column: $table.rawJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OffProductCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $OffProductCacheTable> {
+  $$OffProductCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offCategoryTag => $composableBuilder(
+    column: $table.offCategoryTag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rawJson => $composableBuilder(
+    column: $table.rawJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OffProductCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OffProductCacheTable> {
+  $$OffProductCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get barcode =>
+      $composableBuilder(column: $table.barcode, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get brand =>
+      $composableBuilder(column: $table.brand, builder: (column) => column);
+
+  GeneratedColumn<String> get offCategoryTag => $composableBuilder(
+    column: $table.offCategoryTag,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<String> get imageUrl =>
+      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get rawJson =>
+      $composableBuilder(column: $table.rawJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$OffProductCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OffProductCacheTable,
+          OffProductCacheData,
+          $$OffProductCacheTableFilterComposer,
+          $$OffProductCacheTableOrderingComposer,
+          $$OffProductCacheTableAnnotationComposer,
+          $$OffProductCacheTableCreateCompanionBuilder,
+          $$OffProductCacheTableUpdateCompanionBuilder,
+          (
+            OffProductCacheData,
+            BaseReferences<
+              _$AppDatabase,
+              $OffProductCacheTable,
+              OffProductCacheData
+            >,
+          ),
+          OffProductCacheData,
+          PrefetchHooks Function()
+        > {
+  $$OffProductCacheTableTableManager(
+    _$AppDatabase db,
+    $OffProductCacheTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OffProductCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OffProductCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OffProductCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> barcode = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> brand = const Value.absent(),
+                Value<String?> offCategoryTag = const Value.absent(),
+                Value<String?> quantity = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<String?> rawJson = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OffProductCacheCompanion(
+                barcode: barcode,
+                name: name,
+                brand: brand,
+                offCategoryTag: offCategoryTag,
+                quantity: quantity,
+                imageUrl: imageUrl,
+                rawJson: rawJson,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String barcode,
+                required String name,
+                Value<String?> brand = const Value.absent(),
+                Value<String?> offCategoryTag = const Value.absent(),
+                Value<String?> quantity = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<String?> rawJson = const Value.absent(),
+                required DateTime fetchedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OffProductCacheCompanion.insert(
+                barcode: barcode,
+                name: name,
+                brand: brand,
+                offCategoryTag: offCategoryTag,
+                quantity: quantity,
+                imageUrl: imageUrl,
+                rawJson: rawJson,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OffProductCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OffProductCacheTable,
+      OffProductCacheData,
+      $$OffProductCacheTableFilterComposer,
+      $$OffProductCacheTableOrderingComposer,
+      $$OffProductCacheTableAnnotationComposer,
+      $$OffProductCacheTableCreateCompanionBuilder,
+      $$OffProductCacheTableUpdateCompanionBuilder,
+      (
+        OffProductCacheData,
+        BaseReferences<
+          _$AppDatabase,
+          $OffProductCacheTable,
+          OffProductCacheData
+        >,
+      ),
+      OffProductCacheData,
+      PrefetchHooks Function()
+    >;
+typedef $$AppSettingsTableCreateCompanionBuilder =
+    AppSettingsCompanion Function({
+      Value<int> id,
+      Value<int> expiringThresholdDays,
+      Value<String?> driveAccountEmail,
+      Value<bool> autoBackup,
+      Value<DateTime?> lastBackupAt,
+      Value<bool> contributeToOff,
+      required String deviceId,
+    });
+typedef $$AppSettingsTableUpdateCompanionBuilder =
+    AppSettingsCompanion Function({
+      Value<int> id,
+      Value<int> expiringThresholdDays,
+      Value<String?> driveAccountEmail,
+      Value<bool> autoBackup,
+      Value<DateTime?> lastBackupAt,
+      Value<bool> contributeToOff,
+      Value<String> deviceId,
+    });
+
+class $$AppSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expiringThresholdDays => $composableBuilder(
+    column: $table.expiringThresholdDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get driveAccountEmail => $composableBuilder(
+    column: $table.driveAccountEmail,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autoBackup => $composableBuilder(
+    column: $table.autoBackup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastBackupAt => $composableBuilder(
+    column: $table.lastBackupAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get contributeToOff => $composableBuilder(
+    column: $table.contributeToOff,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AppSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expiringThresholdDays => $composableBuilder(
+    column: $table.expiringThresholdDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get driveAccountEmail => $composableBuilder(
+    column: $table.driveAccountEmail,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get autoBackup => $composableBuilder(
+    column: $table.autoBackup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastBackupAt => $composableBuilder(
+    column: $table.lastBackupAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get contributeToOff => $composableBuilder(
+    column: $table.contributeToOff,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get expiringThresholdDays => $composableBuilder(
+    column: $table.expiringThresholdDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get driveAccountEmail => $composableBuilder(
+    column: $table.driveAccountEmail,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get autoBackup => $composableBuilder(
+    column: $table.autoBackup,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastBackupAt => $composableBuilder(
+    column: $table.lastBackupAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get contributeToOff => $composableBuilder(
+    column: $table.contributeToOff,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+}
+
+class $$AppSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppSettingsTable,
+          AppSetting,
+          $$AppSettingsTableFilterComposer,
+          $$AppSettingsTableOrderingComposer,
+          $$AppSettingsTableAnnotationComposer,
+          $$AppSettingsTableCreateCompanionBuilder,
+          $$AppSettingsTableUpdateCompanionBuilder,
+          (
+            AppSetting,
+            BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
+          ),
+          AppSetting,
+          PrefetchHooks Function()
+        > {
+  $$AppSettingsTableTableManager(_$AppDatabase db, $AppSettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> expiringThresholdDays = const Value.absent(),
+                Value<String?> driveAccountEmail = const Value.absent(),
+                Value<bool> autoBackup = const Value.absent(),
+                Value<DateTime?> lastBackupAt = const Value.absent(),
+                Value<bool> contributeToOff = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+              }) => AppSettingsCompanion(
+                id: id,
+                expiringThresholdDays: expiringThresholdDays,
+                driveAccountEmail: driveAccountEmail,
+                autoBackup: autoBackup,
+                lastBackupAt: lastBackupAt,
+                contributeToOff: contributeToOff,
+                deviceId: deviceId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> expiringThresholdDays = const Value.absent(),
+                Value<String?> driveAccountEmail = const Value.absent(),
+                Value<bool> autoBackup = const Value.absent(),
+                Value<DateTime?> lastBackupAt = const Value.absent(),
+                Value<bool> contributeToOff = const Value.absent(),
+                required String deviceId,
+              }) => AppSettingsCompanion.insert(
+                id: id,
+                expiringThresholdDays: expiringThresholdDays,
+                driveAccountEmail: driveAccountEmail,
+                autoBackup: autoBackup,
+                lastBackupAt: lastBackupAt,
+                contributeToOff: contributeToOff,
+                deviceId: deviceId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppSettingsTable,
+      AppSetting,
+      $$AppSettingsTableFilterComposer,
+      $$AppSettingsTableOrderingComposer,
+      $$AppSettingsTableAnnotationComposer,
+      $$AppSettingsTableCreateCompanionBuilder,
+      $$AppSettingsTableUpdateCompanionBuilder,
+      (
+        AppSetting,
+        BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
+      ),
+      AppSetting,
+      PrefetchHooks Function()
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$CategoriesTableTableManager get categories =>
+      $$CategoriesTableTableManager(_db, _db.categories);
+  $$LocationsTableTableManager get locations =>
+      $$LocationsTableTableManager(_db, _db.locations);
+  $$ProductItemsTableTableManager get productItems =>
+      $$ProductItemsTableTableManager(_db, _db.productItems);
+  $$StatusRulesTableTableManager get statusRules =>
+      $$StatusRulesTableTableManager(_db, _db.statusRules);
+  $$OffProductCacheTableTableManager get offProductCache =>
+      $$OffProductCacheTableTableManager(_db, _db.offProductCache);
+  $$AppSettingsTableTableManager get appSettings =>
+      $$AppSettingsTableTableManager(_db, _db.appSettings);
+}
