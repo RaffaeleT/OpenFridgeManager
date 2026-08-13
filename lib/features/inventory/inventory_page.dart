@@ -1,20 +1,205 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../domain/entities/entities.dart';
+import '../../domain/services/inventory_query_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/widgets/product_list_tile.dart';
+import '../settings/settings_providers.dart';
+import 'inventory_filter.dart';
 
-/// Inventory page: filterable list of all products.
+/// Inventory page: the full product list, filterable by location, status and
+/// category.
 ///
-/// This is a placeholder for T4 (app shell & navigation); the real list and
-/// filters are built in T5.
-class InventoryPage extends StatelessWidget {
+/// The active filter lives in [inventoryFilterProvider], shared with
+/// the Overview screen: tapping an Overview tile sets this provider before
+/// navigating here, so Inventory opens with the corresponding filter already
+/// applied.
+class InventoryPage extends ConsumerWidget {
   const InventoryPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final filter = ref.watch(inventoryFilterProvider);
+    final inventoryAsync = ref.watch(watchInventoryProvider);
+    final locationsAsync = ref.watch(watchLocationsProvider);
+    final categoriesAsync = ref.watch(watchCategoriesProvider);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navInventory)),
-      body: Center(child: Text(l10n.navInventory)),
+      body: inventoryAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) =>
+            Center(child: Text(l10n.inventoryErrorLoading)),
+        data: (entries) {
+          final locations = locationsAsync.value ?? const <StorageLocation>[];
+          final categories = categoriesAsync.value ?? const <ProductCategory>[];
+          final locationsById = {for (final loc in locations) loc.id: loc};
+
+          final filtered =
+              entries.where((entry) {
+                if (filter.locationId != null &&
+                    entry.item.locationId != filter.locationId) {
+                  return false;
+                }
+                if (filter.categoryId != null &&
+                    entry.item.categoryId != filter.categoryId) {
+                  return false;
+                }
+                if (filter.status != null && entry.status != filter.status) {
+                  return false;
+                }
+                return true;
+              }).toList()..sort((a, b) {
+                final aDays = a.daysUntilExpiry;
+                final bDays = b.daysUntilExpiry;
+                if (aDays == null && bDays == null) return 0;
+                if (aDays == null) return 1;
+                if (bDays == null) return -1;
+                return aDays.compareTo(bDays);
+              });
+
+          return Column(
+            children: [
+              _FilterBar(
+                filter: filter,
+                locations: locations,
+                categories: categories,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.inventoryResultCount(filtered.length),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: filtered.isEmpty
+                    ? Center(child: Text(l10n.inventoryEmptyTitle))
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final entry = filtered[index];
+                          final location = locationsById[entry.item.locationId];
+                          if (location == null) {
+                            return const SizedBox.shrink();
+                          }
+                          return ProductListTile(
+                            key: Key('inventory_item_${entry.item.id}'),
+                            entry: entry,
+                            location: location,
+                            onTap: () => context.push('item/${entry.item.id}'),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
+}
+
+/// The filter row: location / status / category dropdowns, plus a button to
+/// clear every dimension at once.
+class _FilterBar extends ConsumerWidget {
+  const _FilterBar({
+    required this.filter,
+    required this.locations,
+    required this.categories,
+  });
+
+  final InventoryFilter filter;
+  final List<StorageLocation> locations;
+  final List<ProductCategory> categories;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final notifier = ref.read(inventoryFilterProvider.notifier);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          DropdownButton<String?>(
+            key: const Key('inventory_filter_location'),
+            value: filter.locationId,
+            hint: Text(l10n.inventoryFilterLocation),
+            items: [
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text(l10n.inventoryFilterAll),
+              ),
+              for (final location in locations)
+                DropdownMenuItem<String?>(
+                  value: location.id,
+                  child: Text(location.name),
+                ),
+            ],
+            onChanged: (value) => notifier.setLocation(value),
+          ),
+          DropdownButton<ProductStatus?>(
+            key: const Key('inventory_filter_status'),
+            value: filter.status,
+            hint: Text(l10n.inventoryFilterStatus),
+            items: [
+              DropdownMenuItem<ProductStatus?>(
+                value: null,
+                child: Text(l10n.inventoryFilterAll),
+              ),
+              for (final status in ProductStatus.values)
+                DropdownMenuItem<ProductStatus?>(
+                  value: status,
+                  child: Text(_statusLabel(l10n, status)),
+                ),
+            ],
+            onChanged: (value) => notifier.setStatus(value),
+          ),
+          DropdownButton<String?>(
+            key: const Key('inventory_filter_category'),
+            value: filter.categoryId,
+            hint: Text(l10n.inventoryFilterCategory),
+            items: [
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text(l10n.inventoryFilterAll),
+              ),
+              for (final category in categories)
+                DropdownMenuItem<String?>(
+                  value: category.id,
+                  child: Text(category.name),
+                ),
+            ],
+            onChanged: (value) => notifier.setCategory(value),
+          ),
+          if (!filter.isEmpty)
+            TextButton(
+              key: const Key('inventory_clear_filters'),
+              onPressed: notifier.clear,
+              child: Text(l10n.inventoryClearFilters),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _statusLabel(AppLocalizations l10n, ProductStatus status) =>
+      switch (status) {
+        ProductStatus.fresh => l10n.statusFresh,
+        ProductStatus.expiring => l10n.statusExpiring,
+        ProductStatus.expired => l10n.statusExpired,
+      };
 }
