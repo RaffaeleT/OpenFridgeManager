@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/result.dart';
 import '../../../data/repositories/repository_providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../drive_account_controller.dart';
 import '../settings_providers.dart';
+import 'drive_restore_dialog.dart';
 
 /// Settings section: Google Drive account status, connect/disconnect,
 /// automatic backup toggle, and last backup timestamp.
@@ -85,13 +87,75 @@ class DriveAccountSection extends ConsumerWidget {
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(
-              key: const Key('settings_backup_now'),
-              onPressed: connected ? () => controller.backupNow() : null,
-              child: Text(l10n.settingsBackupNow),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                TextButton(
+                  key: const Key('settings_backup_now'),
+                  onPressed: connected
+                      ? () => _backupNow(context, controller)
+                      : null,
+                  child: Text(l10n.settingsBackupNow),
+                ),
+                TextButton(
+                  key: const Key('settings_drive_restore'),
+                  onPressed: connected
+                      ? () => _restore(context, controller)
+                      : null,
+                  child: Text(l10n.driveRestoreAction),
+                ),
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _backupNow(
+    BuildContext context,
+    DriveAccountController controller,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await controller.backupNow();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (result) {
+          Success<void>() => l10n.driveBackupSucceeded,
+          FailureResult<void>(:final failure) => driveFailureMessage(
+            l10n,
+            failure,
+          ),
+        }),
+      ),
+    );
+  }
+
+  Future<void> _restore(
+    BuildContext context,
+    DriveAccountController controller,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await showDriveRestoreFlow(
+      context: context,
+      controller: controller,
+    );
+    // `null` means the user backed out of the picker or the confirmation;
+    // saying nothing is the right feedback for a deliberate cancellation.
+    if (result == null) {
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (result) {
+          Success<void>() => l10n.driveRestoreSucceeded,
+          FailureResult<void>(:final failure) => driveFailureMessage(
+            l10n,
+            failure,
+          ),
+        }),
       ),
     );
   }

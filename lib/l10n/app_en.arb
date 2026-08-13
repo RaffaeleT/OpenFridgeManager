@@ -275,5 +275,391 @@
   "settingsOffCredentialsClear": "Clear credentials",
   "@settingsOffCredentialsClear": {
     "description": "Settings: button to remove stored OFF credentials"
+  },
+
+  "homeEmptyTitle": "Nothing expiring soon",
+  "@homeEmptyTitle": {
+    "description": "Home: message shown when no product is expiring or expired"
+  },
+  "homeErrorLoading": "Could not load your inventory.",
+  "@homeErrorLoading": {
+    "description": "Home: message shown when the expiring-soon list fails to load"
+  },
+  "homeDaysUntilExpiry": "{days, plural, =0{Expires today} one{Expires in 1 day} other{Expires in {days} days}}",
+  "@homeDaysUntilExpiry": {
+    "description": "Home/Detail: relative days-until-expiry subtitle for a non-expired product",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "homeDaysSinceExpiry": "{days, plural, =1{Expired 1 day ago} other{Expired {days} days ago}}",
+  "@homeDaysSinceExpiry": {
+    "description": "Home/Detail: relative days-since-expiry subtitle for an already expired product",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+
+  "overviewByLocation": "By location",
+  "@overviewByLocation": {
+    "description": "Overview: section header for the per-location summary tiles"
+  },
+  "overviewByStatus": "By status",
+  "@overviewByStatus": {
+    "description": "Overview: section header for the per-status summary tiles"
+  },
+  "overviewErrorLoading": "Could not load the inventory summary.",
+  "@overviewErrorLoading": {
+    "description": "Overview: message shown when the summary counts fail to load"
+  },
+
+  "inventoryFilterLocation": "Location",
+  "@inventoryFilterLocation": {
+    "description": "Inventory: label for the location filter chip/dropdown"
+  },
+  "inventoryFilterStatus": "Status",
+  "@inventoryFilterStatus": {
+    "description": "Inventory: label for the status filter chip/dropdown"
+  },
+  "inventoryFilterCategory": "Category",
+  "@inventoryFilterCategory": {
+    "description": "Inventory: label for the category filter chip/dropdown"
+  },
+  "inventoryFilterAll": "All",
+  "@inventoryFilterAll": {
+    "description": "Inventory: option meaning \"no constraint\" for a filter dimension"
+  },
+  "inventoryClearFilters": "Clear filters",
+  "@inventoryClearFilters": {
+    "description": "Inventory: button to reset every filter"
+  },
+  "inventoryResultCount": "{count, plural, =0{No products} one{1 product} other{{count} products}}",
+  "@inventoryResultCount": {
+    "description": "Inventory: count of products matching the current filters",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "inventoryEmptyTitle": "No products match these filters",
+  "@inventoryEmptyTitle": {
+    "description": "Inventory: message shown when the filtered list is empty"
+  },
+  "inventoryErrorLoading": "Could not load the inventory.",
+  "@inventoryErrorLoading": {
+    "description": "Inventory: message shown when the product list fails to load"
+  },
+
+  "detailFieldBrand": "Brand",
+  "@detailFieldBrand": {
+    "description": "Detail: label for the brand field"
+  },
+  "detailFieldCategory": "Category",
+  "@detailFieldCategory": {
+    "description": "Detail: label for the category field"
+  },
+  "detailFieldLocation": "Location",
+  "@detailFieldLocation": {
+    "description": "Detail: label for the storage location field"
+  },
+  "detailFieldQuantity": "Quantity",
+  "@detailFieldQuantity": {
+    "description": "Detail: label for the quantity/unit field"
+  },
+  "detailFieldExpiryDate": "Expiry date",
+  "@detailFieldExpiryDate": {
+    "description": "Detail: label for the expiry date field"
+  },
+  "detailFieldNoExpiryDate": "No expiry date",
+  "@detailFieldNoExpiryDate": {
+    "description": "Detail: shown in place of the expiry date when the product has none"
+  },
+  "detailFieldNotes": "Notes",
+  "@detailFieldNotes": {
+    "description": "Detail: label for the free-form notes field"
+  },
+  "detailFieldBarcode": "Barcode",
+  "@detailFieldBarcode": {
+    "description": "Detail: label for the barcode field"
+  },
+  "detailEditTitle": "Edit product",
+  "@detailEditTitle": {
+    "description": "Detail: title of the edit dialog/screen"
+  },
+  "detailRemove": "Remove",
+  "@detailRemove": {
+    "description": "Detail: button to remove the product"
+  },
+  "detailRemoved": "\"{name}\" was removed.",
+  "@detailRemoved": {
+    "description": "Detail: snackbar message shown after removing a product",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Milk"
+      }
+    }
+  },
+  "detailUndo": "Undo",
+  "@detailUndo": {
+    "description": "Detail: snackbar action to undo a removal"
+  },
+  "detailNotFound": "This product no longer exists.",
+  "@detailNotFound": {
+    "description": "Detail: message shown when the requested product id does not exist or was removed"
+  },
+  "detailSaveFailed": "Could not save changes.",
+  "@detailSaveFailed": {
+    "description": "Detail: message shown when saving an edit fails"
+  },
+  "detailRemoveFailed": "Could not remove this product.",
+  "@detailRemoveFailed": {
+    "description": "Detail: message shown when removing the product fails"
+  },
+  "detailRestoreFailed": "Could not undo the removal.",
+  "@detailRestoreFailed": {
+    "description": "Detail: message shown when undoing a removal fails"
+  },
+  "detailSaved": "Changes saved.",
+  "@detailSaved": {
+    "description": "Detail: snackbar message shown after successfully saving an edit"
+  },
+
+  "scanFocusHint": "Point the camera at a barcode",
+  "@scanFocusHint": {
+    "description": "Scan: hint shown near the focus rectangle while looking for a barcode"
+  },
+  "scanCameraStarting": "Starting camera…",
+  "@scanCameraStarting": {
+    "description": "Scan: shown while the camera is initializing"
+  },
+  "scanCameraPermissionDenied": "Camera access was denied. Allow camera access to scan a barcode.",
+  "@scanCameraPermissionDenied": {
+    "description": "Scan: shown when the camera permission was denied"
+  },
+  "scanCameraPermissionPermanentlyDenied": "Camera access is blocked. Enable it from the system settings to scan a barcode.",
+  "@scanCameraPermissionPermanentlyDenied": {
+    "description": "Scan: shown when the camera permission was permanently denied"
+  },
+  "scanCameraUnavailable": "No camera is available on this device.",
+  "@scanCameraUnavailable": {
+    "description": "Scan: shown when no camera hardware is available (e.g. an emulator)"
+  },
+  "scanCameraError": "The camera could not be started.",
+  "@scanCameraError": {
+    "description": "Scan: shown for an unspecified camera failure"
+  },
+  "scanRetryCamera": "Try again",
+  "@scanRetryCamera": {
+    "description": "Scan: button to retry starting the camera after a failure"
+  },
+
+  "scanProductCardTitle": "Product",
+  "@scanProductCardTitle": {
+    "description": "Scan: title of the product description/category card"
+  },
+  "scanExpiryCardTitle": "Expiry date",
+  "@scanExpiryCardTitle": {
+    "description": "Scan: title of the expiry date card"
+  },
+  "scanTapToEdit": "Tap to edit",
+  "@scanTapToEdit": {
+    "description": "Scan: hint shown on a locked (recognized-product) card"
+  },
+  "scanNameLabel": "Name",
+  "@scanNameLabel": {
+    "description": "Scan: label for the product name text field"
+  },
+  "scanNameRequired": "Enter a product name.",
+  "@scanNameRequired": {
+    "description": "Scan: validation error when the product name field is empty"
+  },
+  "scanBrandLabel": "Brand (optional)",
+  "@scanBrandLabel": {
+    "description": "Scan: label for the brand text field"
+  },
+  "scanCategoryLabel": "Category",
+  "@scanCategoryLabel": {
+    "description": "Scan: label for the category dropdown"
+  },
+  "scanLocationLabel": "Location",
+  "@scanLocationLabel": {
+    "description": "Scan: label for the storage location dropdown"
+  },
+  "scanQuantityLabel": "Quantity",
+  "@scanQuantityLabel": {
+    "description": "Scan: label for the quantity text field"
+  },
+  "scanQuantityInvalid": "Enter a quantity greater than zero.",
+  "@scanQuantityInvalid": {
+    "description": "Scan: validation error for the quantity field"
+  },
+  "scanUnitLabel": "Unit",
+  "@scanUnitLabel": {
+    "description": "Scan: label for the unit text field"
+  },
+  "scanUnitRequired": "Enter a unit.",
+  "@scanUnitRequired": {
+    "description": "Scan: validation error when the unit field is empty"
+  },
+  "scanExpiryDateLabel": "Expiry date",
+  "@scanExpiryDateLabel": {
+    "description": "Scan: label for the expiry date picker field"
+  },
+  "scanExpiryDateNotSet": "Not set",
+  "@scanExpiryDateNotSet": {
+    "description": "Scan: shown when no expiry date has been picked yet"
+  },
+  "scanPickDate": "Pick date",
+  "@scanPickDate": {
+    "description": "Scan: button to open the expiry date picker"
+  },
+  "scanClearDate": "Clear date",
+  "@scanClearDate": {
+    "description": "Scan: button to clear the picked expiry date"
+  },
+
+  "scanBarcodeLabel": "Barcode: {barcode}",
+  "@scanBarcodeLabel": {
+    "description": "Scan: shows the scanned barcode next to the manually-edited product",
+    "placeholders": {
+      "barcode": {
+        "type": "String",
+        "example": "8001505005707"
+      }
+    }
+  },
+  "scanNotFound": "This product is not in Open Food Facts yet. Fill in the details manually.",
+  "@scanNotFound": {
+    "description": "Scan: shown when the barcode lookup returns \"not found\""
+  },
+  "scanStaleData": "Showing locally saved data; could not confirm it is up to date.",
+  "@scanStaleData": {
+    "description": "Scan: shown when the recognized product data comes from a stale cache entry"
+  },
+  "scanOfflineNoCache": "No internet connection and no saved data for this product. Fill in the details manually.",
+  "@scanOfflineNoCache": {
+    "description": "Scan: shown when offline/timeout and there is no cached product to fall back to"
+  },
+  "scanLookupFailed": "Could not look up this product. Fill in the details manually.",
+  "@scanLookupFailed": {
+    "description": "Scan: shown for a lookup failure other than not-found/offline/timeout (e.g. server error)"
+  },
+
+  "scanSaveAction": "Save",
+  "@scanSaveAction": {
+    "description": "Scan: button to save the scanned product to the inventory"
+  },
+  "scanSaveSuccess": "\"{name}\" was added to the inventory.",
+  "@scanSaveSuccess": {
+    "description": "Scan: confirmation shown after a product was saved",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Whole milk"
+      }
+    }
+  },
+  "scanSaveFailed": "Could not save this product: {message}",
+  "@scanSaveFailed": {
+    "description": "Scan: error shown when saving the product fails",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Product name must not be empty."
+      }
+    }
+  },
+  "driveRestoreTitle": "Restore from backup",
+  "@driveRestoreTitle": {
+    "description": "Settings/Drive: title of the restore snapshot picker"
+  },
+  "driveRestoreAction": "Restore",
+  "@driveRestoreAction": {
+    "description": "Settings/Drive: button label opening the restore picker, and confirming the restore"
+  },
+  "driveRestoreEmpty": "No backups found in your Google Drive.",
+  "@driveRestoreEmpty": {
+    "description": "Settings/Drive: shown when the appDataFolder holds no snapshot"
+  },
+  "driveRestoreLoadFailed": "Could not list your backups.",
+  "@driveRestoreLoadFailed": {
+    "description": "Settings/Drive: shown when listing snapshots fails"
+  },
+  "driveRestoreSnapshotSubtitle": "{size} · schema v{schemaVersion} · device {deviceId}",
+  "@driveRestoreSnapshotSubtitle": {
+    "description": "Settings/Drive: secondary line of a snapshot entry in the restore picker",
+    "placeholders": {
+      "size": { "type": "String", "example": "2.4 MB" },
+      "schemaVersion": { "type": "String", "example": "1" },
+      "deviceId": { "type": "String", "example": "3f2a9c1b" }
+    }
+  },
+  "driveRestoreConfirmTitle": "Replace all local data?",
+  "@driveRestoreConfirmTitle": {
+    "description": "Settings/Drive: title of the destructive restore confirmation dialog"
+  },
+  "driveRestoreConfirmBody": "The backup from {createdAt} will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.",
+  "@driveRestoreConfirmBody": {
+    "description": "Settings/Drive: body of the destructive restore confirmation, stating exactly what is lost",
+    "placeholders": {
+      "createdAt": { "type": "String", "example": "13 Aug 2026, 09:15" }
+    }
+  },
+  "driveRestoreInProgress": "Restoring backup…",
+  "@driveRestoreInProgress": {
+    "description": "Settings/Drive: progress message while the restore runs"
+  },
+  "driveRestoreSucceeded": "Backup restored.",
+  "@driveRestoreSucceeded": {
+    "description": "Settings/Drive: confirmation after a successful restore"
+  },
+  "driveBackupSucceeded": "Backup uploaded.",
+  "@driveBackupSucceeded": {
+    "description": "Settings/Drive: confirmation after a successful manual backup"
+  },
+  "driveErrorNotAuthenticated": "Connect a Google account first.",
+  "@driveErrorNotAuthenticated": {
+    "description": "Settings/Drive: no account connected, or the session expired"
+  },
+  "driveErrorNotAuthorized": "Open Fridge Manager needs permission to use your Drive backup folder.",
+  "@driveErrorNotAuthorized": {
+    "description": "Settings/Drive: the drive.appdata scope was not granted"
+  },
+  "driveErrorNetwork": "No connection to Google Drive.",
+  "@driveErrorNetwork": {
+    "description": "Settings/Drive: the device is offline"
+  },
+  "driveErrorQuota": "Your Google Drive is full, or the app hit a usage limit.",
+  "@driveErrorQuota": {
+    "description": "Settings/Drive: storage or API quota exhausted"
+  },
+  "driveErrorCorruptedSnapshot": "This backup is damaged and cannot be restored. Your data has not been changed.",
+  "@driveErrorCorruptedSnapshot": {
+    "description": "Settings/Drive: the downloaded snapshot failed validation"
+  },
+  "driveErrorIncompatibleSchema": "This backup was made by a newer version of the app. Update Open Fridge Manager before restoring it.",
+  "@driveErrorIncompatibleSchema": {
+    "description": "Settings/Drive: the snapshot schema is newer than this build supports"
+  },
+  "driveErrorIo": "Could not read or write the database file on this device.",
+  "@driveErrorIo": {
+    "description": "Settings/Drive: local filesystem failure"
+  },
+  "driveErrorSnapshotNotFound": "This backup no longer exists.",
+  "@driveErrorSnapshotNotFound": {
+    "description": "Settings/Drive: the chosen snapshot was deleted before it could be restored"
+  },
+  "driveErrorUnexpected": "Google Drive returned an unexpected error.",
+  "@driveErrorUnexpected": {
+    "description": "Settings/Drive: unclassified Drive failure"
   }
 }

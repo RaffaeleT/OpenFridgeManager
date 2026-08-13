@@ -445,6 +445,502 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear credentials'**
   String get settingsOffCredentialsClear;
+
+  /// Home: message shown when no product is expiring or expired
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing expiring soon'**
+  String get homeEmptyTitle;
+
+  /// Home: message shown when the expiring-soon list fails to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your inventory.'**
+  String get homeErrorLoading;
+
+  /// Home/Detail: relative days-until-expiry subtitle for a non-expired product
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} one{Expires in 1 day} other{Expires in {days} days}}'**
+  String homeDaysUntilExpiry(int days);
+
+  /// Home/Detail: relative days-since-expiry subtitle for an already expired product
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Expired 1 day ago} other{Expired {days} days ago}}'**
+  String homeDaysSinceExpiry(int days);
+
+  /// Overview: section header for the per-location summary tiles
+  ///
+  /// In en, this message translates to:
+  /// **'By location'**
+  String get overviewByLocation;
+
+  /// Overview: section header for the per-status summary tiles
+  ///
+  /// In en, this message translates to:
+  /// **'By status'**
+  String get overviewByStatus;
+
+  /// Overview: message shown when the summary counts fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the inventory summary.'**
+  String get overviewErrorLoading;
+
+  /// Inventory: label for the location filter chip/dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get inventoryFilterLocation;
+
+  /// Inventory: label for the status filter chip/dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get inventoryFilterStatus;
+
+  /// Inventory: label for the category filter chip/dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get inventoryFilterCategory;
+
+  /// Inventory: option meaning "no constraint" for a filter dimension
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inventoryFilterAll;
+
+  /// Inventory: button to reset every filter
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get inventoryClearFilters;
+
+  /// Inventory: count of products matching the current filters
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No products} one{1 product} other{{count} products}}'**
+  String inventoryResultCount(int count);
+
+  /// Inventory: message shown when the filtered list is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No products match these filters'**
+  String get inventoryEmptyTitle;
+
+  /// Inventory: message shown when the product list fails to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the inventory.'**
+  String get inventoryErrorLoading;
+
+  /// Detail: label for the brand field
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get detailFieldBrand;
+
+  /// Detail: label for the category field
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get detailFieldCategory;
+
+  /// Detail: label for the storage location field
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get detailFieldLocation;
+
+  /// Detail: label for the quantity/unit field
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get detailFieldQuantity;
+
+  /// Detail: label for the expiry date field
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get detailFieldExpiryDate;
+
+  /// Detail: shown in place of the expiry date when the product has none
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry date'**
+  String get detailFieldNoExpiryDate;
+
+  /// Detail: label for the free-form notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get detailFieldNotes;
+
+  /// Detail: label for the barcode field
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get detailFieldBarcode;
+
+  /// Detail: title of the edit dialog/screen
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get detailEditTitle;
+
+  /// Detail: button to remove the product
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get detailRemove;
+
+  /// Detail: snackbar message shown after removing a product
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" was removed.'**
+  String detailRemoved(String name);
+
+  /// Detail: snackbar action to undo a removal
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get detailUndo;
+
+  /// Detail: message shown when the requested product id does not exist or was removed
+  ///
+  /// In en, this message translates to:
+  /// **'This product no longer exists.'**
+  String get detailNotFound;
+
+  /// Detail: message shown when saving an edit fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save changes.'**
+  String get detailSaveFailed;
+
+  /// Detail: message shown when removing the product fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove this product.'**
+  String get detailRemoveFailed;
+
+  /// Detail: message shown when undoing a removal fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the removal.'**
+  String get detailRestoreFailed;
+
+  /// Detail: snackbar message shown after successfully saving an edit
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get detailSaved;
+
+  /// Scan: hint shown near the focus rectangle while looking for a barcode
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a barcode'**
+  String get scanFocusHint;
+
+  /// Scan: shown while the camera is initializing
+  ///
+  /// In en, this message translates to:
+  /// **'Starting camera…'**
+  String get scanCameraStarting;
+
+  /// Scan: shown when the camera permission was denied
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access was denied. Allow camera access to scan a barcode.'**
+  String get scanCameraPermissionDenied;
+
+  /// Scan: shown when the camera permission was permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is blocked. Enable it from the system settings to scan a barcode.'**
+  String get scanCameraPermissionPermanentlyDenied;
+
+  /// Scan: shown when no camera hardware is available (e.g. an emulator)
+  ///
+  /// In en, this message translates to:
+  /// **'No camera is available on this device.'**
+  String get scanCameraUnavailable;
+
+  /// Scan: shown for an unspecified camera failure
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be started.'**
+  String get scanCameraError;
+
+  /// Scan: button to retry starting the camera after a failure
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get scanRetryCamera;
+
+  /// Scan: title of the product description/category card
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get scanProductCardTitle;
+
+  /// Scan: title of the expiry date card
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get scanExpiryCardTitle;
+
+  /// Scan: hint shown on a locked (recognized-product) card
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit'**
+  String get scanTapToEdit;
+
+  /// Scan: label for the product name text field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get scanNameLabel;
+
+  /// Scan: validation error when the product name field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a product name.'**
+  String get scanNameRequired;
+
+  /// Scan: label for the brand text field
+  ///
+  /// In en, this message translates to:
+  /// **'Brand (optional)'**
+  String get scanBrandLabel;
+
+  /// Scan: label for the category dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get scanCategoryLabel;
+
+  /// Scan: label for the storage location dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get scanLocationLabel;
+
+  /// Scan: label for the quantity text field
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get scanQuantityLabel;
+
+  /// Scan: validation error for the quantity field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity greater than zero.'**
+  String get scanQuantityInvalid;
+
+  /// Scan: label for the unit text field
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get scanUnitLabel;
+
+  /// Scan: validation error when the unit field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a unit.'**
+  String get scanUnitRequired;
+
+  /// Scan: label for the expiry date picker field
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get scanExpiryDateLabel;
+
+  /// Scan: shown when no expiry date has been picked yet
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get scanExpiryDateNotSet;
+
+  /// Scan: button to open the expiry date picker
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get scanPickDate;
+
+  /// Scan: button to clear the picked expiry date
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get scanClearDate;
+
+  /// Scan: shows the scanned barcode next to the manually-edited product
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode: {barcode}'**
+  String scanBarcodeLabel(String barcode);
+
+  /// Scan: shown when the barcode lookup returns "not found"
+  ///
+  /// In en, this message translates to:
+  /// **'This product is not in Open Food Facts yet. Fill in the details manually.'**
+  String get scanNotFound;
+
+  /// Scan: shown when the recognized product data comes from a stale cache entry
+  ///
+  /// In en, this message translates to:
+  /// **'Showing locally saved data; could not confirm it is up to date.'**
+  String get scanStaleData;
+
+  /// Scan: shown when offline/timeout and there is no cached product to fall back to
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection and no saved data for this product. Fill in the details manually.'**
+  String get scanOfflineNoCache;
+
+  /// Scan: shown for a lookup failure other than not-found/offline/timeout (e.g. server error)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not look up this product. Fill in the details manually.'**
+  String get scanLookupFailed;
+
+  /// Scan: button to save the scanned product to the inventory
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get scanSaveAction;
+
+  /// Scan: confirmation shown after a product was saved
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" was added to the inventory.'**
+  String scanSaveSuccess(String name);
+
+  /// Scan: error shown when saving the product fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this product: {message}'**
+  String scanSaveFailed(String message);
+
+  /// Settings/Drive: title of the restore snapshot picker
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get driveRestoreTitle;
+
+  /// Settings/Drive: button label opening the restore picker, and confirming the restore
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get driveRestoreAction;
+
+  /// Settings/Drive: shown when the appDataFolder holds no snapshot
+  ///
+  /// In en, this message translates to:
+  /// **'No backups found in your Google Drive.'**
+  String get driveRestoreEmpty;
+
+  /// Settings/Drive: shown when listing snapshots fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not list your backups.'**
+  String get driveRestoreLoadFailed;
+
+  /// Settings/Drive: secondary line of a snapshot entry in the restore picker
+  ///
+  /// In en, this message translates to:
+  /// **'{size} · schema v{schemaVersion} · device {deviceId}'**
+  String driveRestoreSnapshotSubtitle(
+    String size,
+    String schemaVersion,
+    String deviceId,
+  );
+
+  /// Settings/Drive: title of the destructive restore confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all local data?'**
+  String get driveRestoreConfirmTitle;
+
+  /// Settings/Drive: body of the destructive restore confirmation, stating exactly what is lost
+  ///
+  /// In en, this message translates to:
+  /// **'The backup from {createdAt} will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.'**
+  String driveRestoreConfirmBody(String createdAt);
+
+  /// Settings/Drive: progress message while the restore runs
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring backup…'**
+  String get driveRestoreInProgress;
+
+  /// Settings/Drive: confirmation after a successful restore
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored.'**
+  String get driveRestoreSucceeded;
+
+  /// Settings/Drive: confirmation after a successful manual backup
+  ///
+  /// In en, this message translates to:
+  /// **'Backup uploaded.'**
+  String get driveBackupSucceeded;
+
+  /// Settings/Drive: no account connected, or the session expired
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a Google account first.'**
+  String get driveErrorNotAuthenticated;
+
+  /// Settings/Drive: the drive.appdata scope was not granted
+  ///
+  /// In en, this message translates to:
+  /// **'Open Fridge Manager needs permission to use your Drive backup folder.'**
+  String get driveErrorNotAuthorized;
+
+  /// Settings/Drive: the device is offline
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to Google Drive.'**
+  String get driveErrorNetwork;
+
+  /// Settings/Drive: storage or API quota exhausted
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google Drive is full, or the app hit a usage limit.'**
+  String get driveErrorQuota;
+
+  /// Settings/Drive: the downloaded snapshot failed validation
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is damaged and cannot be restored. Your data has not been changed.'**
+  String get driveErrorCorruptedSnapshot;
+
+  /// Settings/Drive: the snapshot schema is newer than this build supports
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of the app. Update Open Fridge Manager before restoring it.'**
+  String get driveErrorIncompatibleSchema;
+
+  /// Settings/Drive: local filesystem failure
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read or write the database file on this device.'**
+  String get driveErrorIo;
+
+  /// Settings/Drive: the chosen snapshot was deleted before it could be restored
+  ///
+  /// In en, this message translates to:
+  /// **'This backup no longer exists.'**
+  String get driveErrorSnapshotNotFound;
+
+  /// Settings/Drive: unclassified Drive failure
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive returned an unexpected error.'**
+  String get driveErrorUnexpected;
 }
 
 class _AppLocalizationsDelegate

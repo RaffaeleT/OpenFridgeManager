@@ -197,4 +197,307 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsOffCredentialsClear => 'Cancella credenziali';
+
+  @override
+  String get homeEmptyTitle => 'Nessun prodotto in scadenza';
+
+  @override
+  String get homeErrorLoading => 'Impossibile caricare l\'inventario.';
+
+  @override
+  String homeDaysUntilExpiry(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Scade tra $days giorni',
+      one: 'Scade tra 1 giorno',
+      zero: 'Scade oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDaysSinceExpiry(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Scaduto da $days giorni',
+      one: 'Scaduto da 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewByLocation => 'Per posizione';
+
+  @override
+  String get overviewByStatus => 'Per stato';
+
+  @override
+  String get overviewErrorLoading =>
+      'Impossibile caricare il riepilogo dell\'inventario.';
+
+  @override
+  String get inventoryFilterLocation => 'Posizione';
+
+  @override
+  String get inventoryFilterStatus => 'Stato';
+
+  @override
+  String get inventoryFilterCategory => 'Categoria';
+
+  @override
+  String get inventoryFilterAll => 'Tutti';
+
+  @override
+  String get inventoryClearFilters => 'Azzera filtri';
+
+  @override
+  String inventoryResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prodotti',
+      one: '1 prodotto',
+      zero: 'Nessun prodotto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inventoryEmptyTitle =>
+      'Nessun prodotto corrisponde a questi filtri';
+
+  @override
+  String get inventoryErrorLoading => 'Impossibile caricare l\'inventario.';
+
+  @override
+  String get detailFieldBrand => 'Marca';
+
+  @override
+  String get detailFieldCategory => 'Categoria';
+
+  @override
+  String get detailFieldLocation => 'Posizione';
+
+  @override
+  String get detailFieldQuantity => 'Quantità';
+
+  @override
+  String get detailFieldExpiryDate => 'Data di scadenza';
+
+  @override
+  String get detailFieldNoExpiryDate => 'Nessuna data di scadenza';
+
+  @override
+  String get detailFieldNotes => 'Note';
+
+  @override
+  String get detailFieldBarcode => 'Codice a barre';
+
+  @override
+  String get detailEditTitle => 'Modifica prodotto';
+
+  @override
+  String get detailRemove => 'Rimuovi';
+
+  @override
+  String detailRemoved(String name) {
+    return '\"$name\" è stato rimosso.';
+  }
+
+  @override
+  String get detailUndo => 'Annulla';
+
+  @override
+  String get detailNotFound => 'Questo prodotto non esiste più.';
+
+  @override
+  String get detailSaveFailed => 'Impossibile salvare le modifiche.';
+
+  @override
+  String get detailRemoveFailed => 'Impossibile rimuovere questo prodotto.';
+
+  @override
+  String get detailRestoreFailed => 'Impossibile annullare la rimozione.';
+
+  @override
+  String get detailSaved => 'Modifiche salvate.';
+
+  @override
+  String get scanFocusHint => 'Inquadra un codice a barre';
+
+  @override
+  String get scanCameraStarting => 'Avvio della fotocamera…';
+
+  @override
+  String get scanCameraPermissionDenied =>
+      'Accesso alla fotocamera negato. Consenti l\'accesso alla fotocamera per scansionare un codice a barre.';
+
+  @override
+  String get scanCameraPermissionPermanentlyDenied =>
+      'L\'accesso alla fotocamera è bloccato. Abilitalo dalle impostazioni di sistema per scansionare un codice a barre.';
+
+  @override
+  String get scanCameraUnavailable =>
+      'Nessuna fotocamera disponibile su questo dispositivo.';
+
+  @override
+  String get scanCameraError => 'Impossibile avviare la fotocamera.';
+
+  @override
+  String get scanRetryCamera => 'Riprova';
+
+  @override
+  String get scanProductCardTitle => 'Prodotto';
+
+  @override
+  String get scanExpiryCardTitle => 'Data di scadenza';
+
+  @override
+  String get scanTapToEdit => 'Tocca per modificare';
+
+  @override
+  String get scanNameLabel => 'Nome';
+
+  @override
+  String get scanNameRequired => 'Inserisci il nome del prodotto.';
+
+  @override
+  String get scanBrandLabel => 'Marca (opzionale)';
+
+  @override
+  String get scanCategoryLabel => 'Categoria';
+
+  @override
+  String get scanLocationLabel => 'Posizione';
+
+  @override
+  String get scanQuantityLabel => 'Quantità';
+
+  @override
+  String get scanQuantityInvalid => 'Inserisci una quantità maggiore di zero.';
+
+  @override
+  String get scanUnitLabel => 'Unità';
+
+  @override
+  String get scanUnitRequired => 'Inserisci un\'unità.';
+
+  @override
+  String get scanExpiryDateLabel => 'Data di scadenza';
+
+  @override
+  String get scanExpiryDateNotSet => 'Non impostata';
+
+  @override
+  String get scanPickDate => 'Scegli data';
+
+  @override
+  String get scanClearDate => 'Cancella data';
+
+  @override
+  String scanBarcodeLabel(String barcode) {
+    return 'Codice a barre: $barcode';
+  }
+
+  @override
+  String get scanNotFound =>
+      'Questo prodotto non è ancora presente su Open Food Facts. Compila i dettagli manualmente.';
+
+  @override
+  String get scanStaleData =>
+      'Vengono mostrati dati salvati localmente; non è stato possibile confermare che siano aggiornati.';
+
+  @override
+  String get scanOfflineNoCache =>
+      'Nessuna connessione internet e nessun dato salvato per questo prodotto. Compila i dettagli manualmente.';
+
+  @override
+  String get scanLookupFailed =>
+      'Impossibile cercare questo prodotto. Compila i dettagli manualmente.';
+
+  @override
+  String get scanSaveAction => 'Salva';
+
+  @override
+  String scanSaveSuccess(String name) {
+    return '\"$name\" è stato aggiunto all\'inventario.';
+  }
+
+  @override
+  String scanSaveFailed(String message) {
+    return 'Impossibile salvare questo prodotto: $message';
+  }
+
+  @override
+  String get driveRestoreTitle => 'Ripristina da backup';
+
+  @override
+  String get driveRestoreAction => 'Ripristina';
+
+  @override
+  String get driveRestoreEmpty => 'Nessun backup trovato nel tuo Google Drive.';
+
+  @override
+  String get driveRestoreLoadFailed => 'Impossibile elencare i backup.';
+
+  @override
+  String driveRestoreSnapshotSubtitle(
+    String size,
+    String schemaVersion,
+    String deviceId,
+  ) {
+    return '$size · schema v$schemaVersion · dispositivo $deviceId';
+  }
+
+  @override
+  String get driveRestoreConfirmTitle => 'Sostituire tutti i dati locali?';
+
+  @override
+  String driveRestoreConfirmBody(String createdAt) {
+    return 'Il backup del $createdAt sostituirà tutto ciò che si trova ora su questo dispositivo.\n\nProdotti, posizioni, categorie e impostazioni aggiunti o modificati dopo quel backup andranno persi definitivamente. L\'operazione non può essere annullata.';
+  }
+
+  @override
+  String get driveRestoreInProgress => 'Ripristino del backup in corso…';
+
+  @override
+  String get driveRestoreSucceeded => 'Backup ripristinato.';
+
+  @override
+  String get driveBackupSucceeded => 'Backup caricato.';
+
+  @override
+  String get driveErrorNotAuthenticated => 'Collega prima un account Google.';
+
+  @override
+  String get driveErrorNotAuthorized =>
+      'Open Fridge Manager ha bisogno dell\'autorizzazione per usare la cartella di backup su Drive.';
+
+  @override
+  String get driveErrorNetwork => 'Nessuna connessione a Google Drive.';
+
+  @override
+  String get driveErrorQuota =>
+      'Il tuo Google Drive è pieno, oppure l\'app ha raggiunto un limite di utilizzo.';
+
+  @override
+  String get driveErrorCorruptedSnapshot =>
+      'Questo backup è danneggiato e non può essere ripristinato. I tuoi dati non sono stati modificati.';
+
+  @override
+  String get driveErrorIncompatibleSchema =>
+      'Questo backup è stato creato da una versione più recente dell\'app. Aggiorna Open Fridge Manager prima di ripristinarlo.';
+
+  @override
+  String get driveErrorIo =>
+      'Impossibile leggere o scrivere il file del database su questo dispositivo.';
+
+  @override
+  String get driveErrorSnapshotNotFound => 'Questo backup non esiste più.';
+
+  @override
+  String get driveErrorUnexpected =>
+      'Google Drive ha restituito un errore imprevisto.';
 }
