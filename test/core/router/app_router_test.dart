@@ -5,7 +5,7 @@ import 'package:open_fridge_manager/app.dart';
 import 'package:open_fridge_manager/core/router/scan_mode.dart';
 import 'package:open_fridge_manager/data/db/database_providers.dart';
 
-import '../../db/test_database.dart';
+import '../../features/test_database_helper.dart';
 
 /// Pumps the full app (router + shell) with an isolated in-memory database,
 /// so these widget tests never touch a real database file.

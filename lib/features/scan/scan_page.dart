@@ -1,24 +1,270 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/router/scan_mode.dart';
+import '../../domain/entities/entities.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../settings/settings_providers.dart';
+import 'camera/barcode_scanner.dart';
+import 'scan_add_controller.dart';
+import 'scan_providers.dart';
+import 'widgets/scan_camera_preview.dart';
+import 'widgets/scan_expiry_card.dart';
+import 'widgets/scan_product_card.dart';
 
 /// Scan page, started from one of the FABs present on every page.
 ///
-/// This is a placeholder for T4 (app shell & navigation); the real camera
-/// scanning and recognition flow is built in T7.
-class ScanPage extends StatelessWidget {
+/// Layout: the top half is the camera preview with a focus rectangle (see
+/// [ScanCameraPreview]); the bottom half shows the product/expiry cards for
+/// the recognized (or manually entered) product.
+///
+/// # Mode support
+///
+/// This shell is meant to host all three [ScanMode]s, but T7 only wires up
+/// [ScanMode.add] end to end (barcode -> OFF lookup -> product/expiry cards
+/// -> [InventoryActions.add]). The clean insertion points left for later
+/// tasks:
+/// - **T8** (expiry-date recognition from a scan): plug into
+///   [_ScanPageState._onBarcodeDetected]'s `case ScanMode.expiry` branch,
+///   which currently shows a not-yet-implemented placeholder instead of
+///   calling [ScanAddController].
+/// - **T9** (remove-by-scan): same spot, `case ScanMode.remove` branch.
+///
+/// Both branches are already routed to by [ScanMode] (see
+/// `lib/core/router/scan_mode.dart`); only their bodies are placeholders.
+class ScanPage extends ConsumerStatefulWidget {
   const ScanPage({required this.mode, super.key});
 
   /// Which scan flow was requested (add / expiry / remove).
   final ScanMode mode;
 
   @override
+  ConsumerState<ScanPage> createState() => _ScanPageState();
+}
+
+class _ScanPageState extends ConsumerState<ScanPage>
+    with WidgetsBindingObserver {
+  /// Barcode currently locked onto, to debounce repeat reads of the same
+  /// code while it stays in frame. Reset whenever the user unlocks the card
+  /// again (a deliberate "rescan"), so scanning the same product twice in a
+  /// row after editing still triggers a fresh lookup.
+  String? _lastHandledBarcode;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(barcodeScannerProvider).start();
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final scanner = ref.read(barcodeScannerProvider);
+    switch (state) {
+      case AppLifecycleState.resumed:
+        scanner.resume();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        scanner.pause();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _onBarcodeDetected(String barcode, ScanAddController controller) {
+    if (widget.mode != ScanMode.add) {
+      // T8 (expiry) / T9 (remove) plug in here; T7 only implements `add`.
+      return;
+    }
+    if (barcode == _lastHandledBarcode) {
+      return;
+    }
+    _lastHandledBarcode = barcode;
+    controller.onBarcodeDetected(barcode);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scanner = ref.watch(barcodeScannerProvider);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navScan)),
-      body: Center(child: Text('${l10n.navScan}: ${mode.name}')),
+      body: switch (widget.mode) {
+        ScanMode.add => _AddScanBody(
+          scanner: scanner,
+          onBarcodeDetected: (barcode, controller) =>
+              _onBarcodeDetected(barcode, controller),
+        ),
+        // T8/T9 insertion points (see class doc comment); no UI yet.
+        ScanMode.expiry || ScanMode.remove => Center(
+          child: Text('${l10n.navScan}: ${widget.mode.name}'),
+        ),
+      },
     );
   }
+}
+
+class _AddScanBody extends ConsumerWidget {
+  const _AddScanBody({required this.scanner, required this.onBarcodeDetected});
+
+  final BarcodeScanner scanner;
+  final void Function(String barcode, ScanAddController controller)
+  onBarcodeDetected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controllerAsync = ref.watch(scanAddControllerProvider);
+    final categoriesAsync = ref.watch(watchCategoriesProvider);
+    final locationsAsync = ref.watch(watchLocationsProvider);
+
+    return controllerAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) => Center(child: Text('$error')),
+      data: (controller) {
+        // Subscribe to newly detected barcodes exactly once per controller
+        // instance, forwarding them to the page for debouncing.
+        return _BarcodeListener(
+          scanner: scanner,
+          onBarcode: (barcode) => onBarcodeDetected(barcode, controller),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              return Column(
+                children: [
+                  Expanded(
+                    child: ScanCameraPreview(
+                      scanner: scanner,
+                      status: scanner.status.value,
+                      onRetry: scanner.start,
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          ScanProductCard(
+                            controller: controller,
+                            state: controller.state,
+                            categories:
+                                categoriesAsync.value ??
+                                const <ProductCategory>[],
+                            locations:
+                                locationsAsync.value ??
+                                const <StorageLocation>[],
+                          ),
+                          const SizedBox(height: 12),
+                          ScanExpiryCard(
+                            controller: controller,
+                            state: controller.state,
+                          ),
+                          const SizedBox(height: 12),
+                          if (controller.state.saveError != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                )!.scanSaveFailed(controller.state.saveError!),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          FilledButton(
+                            key: const Key('scan_save_button'),
+                            onPressed: controller.state.isSaving
+                                ? null
+                                : () => _save(context, controller),
+                            child: Text(
+                              AppLocalizations.of(context)!.scanSaveAction,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _save(BuildContext context, ScanAddController controller) async {
+    final l10n = AppLocalizations.of(context)!;
+    final saved = await controller.save();
+    if (!context.mounted) {
+      return;
+    }
+    if (saved != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.scanSaveSuccess(saved.name))));
+      Navigator.of(context).pop();
+    }
+  }
+}
+
+/// Subscribes to [BarcodeScanner.status] and [BarcodeScanner.detections] for
+/// its lifetime, so [ScanCameraPreview] rebuilds on status changes and
+/// [onBarcode] fires for every decoded barcode.
+class _BarcodeListener extends StatefulWidget {
+  const _BarcodeListener({
+    required this.scanner,
+    required this.onBarcode,
+    required this.child,
+  });
+
+  final BarcodeScanner scanner;
+  final ValueChanged<String> onBarcode;
+  final Widget child;
+
+  @override
+  State<_BarcodeListener> createState() => _BarcodeListenerState();
+}
+
+class _BarcodeListenerState extends State<_BarcodeListener> {
+  @override
+  void initState() {
+    super.initState();
+    widget.scanner.status.addListener(_onStatusChanged);
+    _subscribeToDetections();
+  }
+
+  void _subscribeToDetections() {
+    widget.scanner.detections.listen((detection) {
+      if (mounted) {
+        widget.onBarcode(detection.rawValue);
+      }
+    });
+  }
+
+  void _onStatusChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.scanner.status.removeListener(_onStatusChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

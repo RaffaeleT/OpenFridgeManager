@@ -9,12 +9,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:open_fridge_manager/app.dart';
+import 'package:open_fridge_manager/data/db/database_providers.dart';
+
+import 'features/test_database_helper.dart';
 
 void main() {
   testWidgets('App builds and shows the Home placeholder', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: OpenFridgeManagerApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWith((ref) => openTestDatabase())],
+        child: const OpenFridgeManagerApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsWidgets);
