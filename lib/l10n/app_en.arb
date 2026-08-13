@@ -17,6 +17,32 @@
   "@navSettings": {
     "description": "Bottom/rail navigation label for the Settings screen"
   },
+  "navDetail": "Detail",
+  "@navDetail": {
+    "description": "Title for the product detail screen"
+  },
+  "navScan": "Scan",
+  "@navScan": {
+    "description": "Title for the scan screen"
+  },
+
+  "fabAdd": "Add product",
+  "@fabAdd": {
+    "description": "Tooltip/semantics label for the primary FAB that starts a scan to add a product"
+  },
+  "fabExpiry": "Scan expiry date",
+  "@fabExpiry": {
+    "description": "Tooltip/semantics label for the secondary FAB that starts a scan to recognize an expiry date"
+  },
+  "fabRemove": "Remove product",
+  "@fabRemove": {
+    "description": "Tooltip/semantics label for the secondary FAB that starts a scan to remove a product"
+  },
+
+  "routeNotFoundTitle": "Page not found",
+  "@routeNotFoundTitle": {
+    "description": "Title shown on the fallback error page for unknown/invalid routes"
+  },
 
   "statusFresh": "Fresh",
   "@statusFresh": {
@@ -67,5 +93,187 @@
   "actionEdit": "Edit",
   "@actionEdit": {
     "description": "Action label: edit an item"
+  },
+
+  "settingsSectionDrive": "Google Drive account",
+  "@settingsSectionDrive": {
+    "description": "Settings section header: Google Drive account"
+  },
+  "settingsDriveNotConnected": "Not connected",
+  "@settingsDriveNotConnected": {
+    "description": "Settings: Drive account status when signed out"
+  },
+  "settingsDriveConnectedAs": "Connected as {email}",
+  "@settingsDriveConnectedAs": {
+    "description": "Settings: Drive account status when signed in",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "jane@example.com"
+      }
+    }
+  },
+  "settingsDriveConnect": "Connect",
+  "@settingsDriveConnect": {
+    "description": "Settings: button to connect the Drive account"
+  },
+  "settingsDriveDisconnect": "Disconnect",
+  "@settingsDriveDisconnect": {
+    "description": "Settings: button to disconnect the Drive account"
+  },
+  "settingsDriveConnectFailed": "Could not connect to Google Drive.",
+  "@settingsDriveConnectFailed": {
+    "description": "Settings: error shown when connecting to Drive fails"
+  },
+  "settingsAutoBackup": "Automatic backup",
+  "@settingsAutoBackup": {
+    "description": "Settings: toggle label for automatic Drive backup"
+  },
+  "settingsLastBackupAt": "Last backup: {dateTime}",
+  "@settingsLastBackupAt": {
+    "description": "Settings: timestamp of the last successful backup",
+    "placeholders": {
+      "dateTime": {
+        "type": "String",
+        "example": "2026-08-12 10:15"
+      }
+    }
+  },
+  "settingsLastBackupNever": "No backup yet",
+  "@settingsLastBackupNever": {
+    "description": "Settings: shown when no backup has ever completed"
+  },
+  "settingsBackupNow": "Back up now",
+  "@settingsBackupNow": {
+    "description": "Settings: button to trigger an on-demand backup"
+  },
+
+  "settingsSectionStatusRules": "Status thresholds",
+  "@settingsSectionStatusRules": {
+    "description": "Settings section header: status rules (expiring threshold)"
+  },
+  "settingsExpiringThresholdLabel": "\"Expiring\" within (days)",
+  "@settingsExpiringThresholdLabel": {
+    "description": "Settings: label for the expiring-threshold number field"
+  },
+  "settingsExpiringThresholdHint": "Items are shown as expiring when they are within this many days of their expiry date.",
+  "@settingsExpiringThresholdHint": {
+    "description": "Settings: explanatory text under the expiring-threshold field"
+  },
+  "settingsExpiringThresholdInvalid": "Enter a whole number of zero or more days.",
+  "@settingsExpiringThresholdInvalid": {
+    "description": "Settings: validation error for the expiring-threshold field"
+  },
+
+  "settingsSectionCategories": "Categories",
+  "@settingsSectionCategories": {
+    "description": "Settings section header: product categories management"
+  },
+  "settingsSectionLocations": "Storage locations",
+  "@settingsSectionLocations": {
+    "description": "Settings section header: storage locations management"
+  },
+  "settingsAddCategory": "Add category",
+  "@settingsAddCategory": {
+    "description": "Settings: button/dialog title to add a category"
+  },
+  "settingsAddLocation": "Add location",
+  "@settingsAddLocation": {
+    "description": "Settings: button/dialog title to add a location"
+  },
+  "settingsEditCategory": "Edit category",
+  "@settingsEditCategory": {
+    "description": "Settings: dialog title to rename a category"
+  },
+  "settingsEditLocation": "Edit location",
+  "@settingsEditLocation": {
+    "description": "Settings: dialog title to rename a location"
+  },
+  "settingsNameLabel": "Name",
+  "@settingsNameLabel": {
+    "description": "Settings: label for a name text field"
+  },
+  "settingsNameRequired": "Enter a name.",
+  "@settingsNameRequired": {
+    "description": "Settings: validation error when the name field is empty"
+  },
+  "settingsOffTagLabel": "Open Food Facts tag (optional)",
+  "@settingsOffTagLabel": {
+    "description": "Settings: label for the OFF category tag text field"
+  },
+  "settingsBuiltInBadge": "Built-in",
+  "@settingsBuiltInBadge": {
+    "description": "Settings: badge shown next to a built-in taxonomy row"
+  },
+  "settingsDeleteBuiltInDenied": "\"{name}\" is a built-in entry and cannot be deleted.",
+  "@settingsDeleteBuiltInDenied": {
+    "description": "Settings: message shown when trying to delete a built-in taxonomy row",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fridge"
+      }
+    }
+  },
+  "settingsDeleteInUseDenied": "\"{name}\" is used by {count} product(s) and cannot be deleted.",
+  "@settingsDeleteInUseDenied": {
+    "description": "Settings: message shown when trying to delete a taxonomy row still referenced by products",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Dairy"
+      },
+      "count": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "settingsDeleteConfirmTitle": "Delete \"{name}\"?",
+  "@settingsDeleteConfirmTitle": {
+    "description": "Settings: confirmation dialog title before deleting a taxonomy row",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Garage"
+      }
+    }
+  },
+  "settingsDeleteConfirmBody": "This cannot be undone.",
+  "@settingsDeleteConfirmBody": {
+    "description": "Settings: confirmation dialog body before deleting a taxonomy row"
+  },
+  "settingsDeleteAction": "Delete",
+  "@settingsDeleteAction": {
+    "description": "Settings: destructive action label to delete a taxonomy row"
+  },
+
+  "settingsSectionOff": "Open Food Facts contribution",
+  "@settingsSectionOff": {
+    "description": "Settings section header: OFF contribution opt-in and credentials"
+  },
+  "settingsContributeToOff": "Contribute new products to Open Food Facts",
+  "@settingsContributeToOff": {
+    "description": "Settings: toggle label for the OFF contribution opt-in"
+  },
+  "settingsOffUsernameLabel": "Open Food Facts username",
+  "@settingsOffUsernameLabel": {
+    "description": "Settings: label for the OFF username text field"
+  },
+  "settingsOffPasswordLabel": "Open Food Facts password",
+  "@settingsOffPasswordLabel": {
+    "description": "Settings: label for the OFF password text field"
+  },
+  "settingsOffCredentialsSaved": "Credentials saved.",
+  "@settingsOffCredentialsSaved": {
+    "description": "Settings: confirmation shown after saving OFF credentials"
+  },
+  "settingsOffCredentialsSave": "Save credentials",
+  "@settingsOffCredentialsSave": {
+    "description": "Settings: button to save OFF credentials"
+  },
+  "settingsOffCredentialsClear": "Clear credentials",
+  "@settingsOffCredentialsClear": {
+    "description": "Settings: button to remove stored OFF credentials"
   }
 }

@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../data/repositories/repository_providers.dart';
+import '../../../data/secure/off_credentials_store.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../settings_providers.dart';
+
+/// Settings section: opt-in to contribute newly added products to Open Food
+/// Facts, plus the OFF account credentials used to submit them.
+///
+/// The opt-in toggle is persisted in `app_settings.contributeToOff`.
+/// Credentials never touch the database or a log: they are written straight
+/// to [OffCredentialsStore] (`flutter_secure_storage` in production), and the
+/// password field is always [obscureText]. The actual submission to Open Food
+/// Facts is T12's responsibility; this section only collects and stores the
+/// opt-in and the credentials T12 will read.
+class OffContributionSection extends ConsumerStatefulWidget {
+  const OffContributionSection({super.key});
+
+  @override
+  ConsumerState<OffContributionSection> createState() =>
+      _OffContributionSectionState();
+}
+
+class _OffContributionSectionState
+    extends ConsumerState<OffContributionSection> {
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _loadedExisting = false;
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadExistingCredentials(OffCredentialsStore store) async {
+    if (_loadedExisting) {
+      return;
+    }
+    _loadedExisting = true;
+    final existing = await store.read();
+    if (existing != null && mounted) {
+      setState(() {
+        _usernameController.text = existing.username;
+        _passwordController.text = existing.password;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final settingsRepository = ref.watch(appSettingsRepositoryProvider);
+    final credentialsStore = ref.watch(offCredentialsStoreProvider);
+    final settingsAsync = ref.watch(watchAppSettingsProvider);
+    final settings = settingsAsync.value;
+
+    _loadExistingCredentials(credentialsStore);
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.settingsSectionOff,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          SwitchListTile(
+            key: const Key('settings_contribute_to_off'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsContributeToOff),
+            value: settings?.contributeToOff ?? false,
+            onChanged: (value) =>
+                settingsRepository.setContributeToOff(enabled: value),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('settings_off_username'),
+            controller: _usernameController,
+            decoration: InputDecoration(
+              labelText: l10n.settingsOffUsernameLabel,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('settings_off_password'),
+            controller: _passwordController,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: l10n.settingsOffPasswordLabel,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              FilledButton(
+                key: const Key('settings_off_save_credentials'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await credentialsStore.save(
+                    OffCredentials(
+                      username: _usernameController.text,
+                      password: _passwordController.text,
+                    ),
+                  );
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(l10n.settingsOffCredentialsSaved)),
+                  );
+                },
+                child: Text(l10n.settingsOffCredentialsSave),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                key: const Key('settings_off_clear_credentials'),
+                onPressed: () async {
+                  await credentialsStore.clear();
+                  setState(() {
+                    _usernameController.clear();
+                    _passwordController.clear();
+                  });
+                },
+                child: Text(l10n.settingsOffCredentialsClear),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

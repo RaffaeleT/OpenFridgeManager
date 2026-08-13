@@ -5,6 +5,14 @@
   "navOverview": "Panoramica",
   "navInventory": "Inventario",
   "navSettings": "Impostazioni",
+  "navDetail": "Dettaglio",
+  "navScan": "Scansione",
+
+  "fabAdd": "Aggiungi prodotto",
+  "fabExpiry": "Scansiona data di scadenza",
+  "fabRemove": "Rimuovi prodotto",
+
+  "routeNotFoundTitle": "Pagina non trovata",
 
   "statusFresh": "Fresco",
   "statusExpiring": "In scadenza",
@@ -19,5 +27,45 @@
   "actionRemove": "Rimuovi",
   "actionSave": "Salva",
   "actionCancel": "Annulla",
-  "actionEdit": "Modifica"
+  "actionEdit": "Modifica",
+
+  "settingsSectionDrive": "Account Google Drive",
+  "settingsDriveNotConnected": "Non connesso",
+  "settingsDriveConnectedAs": "Connesso come {email}",
+  "settingsDriveConnect": "Connetti",
+  "settingsDriveDisconnect": "Disconnetti",
+  "settingsDriveConnectFailed": "Impossibile connettersi a Google Drive.",
+  "settingsAutoBackup": "Backup automatico",
+  "settingsLastBackupAt": "Ultimo backup: {dateTime}",
+  "settingsLastBackupNever": "Nessun backup effettuato",
+  "settingsBackupNow": "Esegui backup ora",
+
+  "settingsSectionStatusRules": "Soglie di stato",
+  "settingsExpiringThresholdLabel": "\"In scadenza\" entro (giorni)",
+  "settingsExpiringThresholdHint": "Gli articoli sono mostrati come in scadenza quando mancano questi giorni o meno alla data di scadenza.",
+  "settingsExpiringThresholdInvalid": "Inserisci un numero intero di giorni maggiore o uguale a zero.",
+
+  "settingsSectionCategories": "Categorie",
+  "settingsSectionLocations": "Posizioni di conservazione",
+  "settingsAddCategory": "Aggiungi categoria",
+  "settingsAddLocation": "Aggiungi posizione",
+  "settingsEditCategory": "Modifica categoria",
+  "settingsEditLocation": "Modifica posizione",
+  "settingsNameLabel": "Nome",
+  "settingsNameRequired": "Inserisci un nome.",
+  "settingsOffTagLabel": "Tag Open Food Facts (opzionale)",
+  "settingsBuiltInBadge": "Predefinito",
+  "settingsDeleteBuiltInDenied": "\"{name}\" è un elemento predefinito e non può essere eliminato.",
+  "settingsDeleteInUseDenied": "\"{name}\" è utilizzato da {count} prodotto/i e non può essere eliminato.",
+  "settingsDeleteConfirmTitle": "Eliminare \"{name}\"?",
+  "settingsDeleteConfirmBody": "L'operazione non può essere annullata.",
+  "settingsDeleteAction": "Elimina",
+
+  "settingsSectionOff": "Contribuzione a Open Food Facts",
+  "settingsContributeToOff": "Contribuisci i nuovi prodotti a Open Food Facts",
+  "settingsOffUsernameLabel": "Nome utente Open Food Facts",
+  "settingsOffPasswordLabel": "Password Open Food Facts",
+  "settingsOffCredentialsSaved": "Credenziali salvate.",
+  "settingsOffCredentialsSave": "Salva credenziali",
+  "settingsOffCredentialsClear": "Cancella credenziali"
 }

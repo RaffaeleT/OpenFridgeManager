@@ -122,6 +122,42 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
+  /// Title for the product detail screen
+  ///
+  /// In en, this message translates to:
+  /// **'Detail'**
+  String get navDetail;
+
+  /// Title for the scan screen
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get navScan;
+
+  /// Tooltip/semantics label for the primary FAB that starts a scan to add a product
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get fabAdd;
+
+  /// Tooltip/semantics label for the secondary FAB that starts a scan to recognize an expiry date
+  ///
+  /// In en, this message translates to:
+  /// **'Scan expiry date'**
+  String get fabExpiry;
+
+  /// Tooltip/semantics label for the secondary FAB that starts a scan to remove a product
+  ///
+  /// In en, this message translates to:
+  /// **'Remove product'**
+  String get fabRemove;
+
+  /// Title shown on the fallback error page for unknown/invalid routes
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get routeNotFoundTitle;
+
   /// Product status: recently added, well within date
   ///
   /// In en, this message translates to:
@@ -193,6 +229,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get actionEdit;
+
+  /// Settings section header: Google Drive account
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive account'**
+  String get settingsSectionDrive;
+
+  /// Settings: Drive account status when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get settingsDriveNotConnected;
+
+  /// Settings: Drive account status when signed in
+  ///
+  /// In en, this message translates to:
+  /// **'Connected as {email}'**
+  String settingsDriveConnectedAs(String email);
+
+  /// Settings: button to connect the Drive account
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get settingsDriveConnect;
+
+  /// Settings: button to disconnect the Drive account
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get settingsDriveDisconnect;
+
+  /// Settings: error shown when connecting to Drive fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to Google Drive.'**
+  String get settingsDriveConnectFailed;
+
+  /// Settings: toggle label for automatic Drive backup
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get settingsAutoBackup;
+
+  /// Settings: timestamp of the last successful backup
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {dateTime}'**
+  String settingsLastBackupAt(String dateTime);
+
+  /// Settings: shown when no backup has ever completed
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get settingsLastBackupNever;
+
+  /// Settings: button to trigger an on-demand backup
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get settingsBackupNow;
+
+  /// Settings section header: status rules (expiring threshold)
+  ///
+  /// In en, this message translates to:
+  /// **'Status thresholds'**
+  String get settingsSectionStatusRules;
+
+  /// Settings: label for the expiring-threshold number field
+  ///
+  /// In en, this message translates to:
+  /// **'\"Expiring\" within (days)'**
+  String get settingsExpiringThresholdLabel;
+
+  /// Settings: explanatory text under the expiring-threshold field
+  ///
+  /// In en, this message translates to:
+  /// **'Items are shown as expiring when they are within this many days of their expiry date.'**
+  String get settingsExpiringThresholdHint;
+
+  /// Settings: validation error for the expiring-threshold field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of zero or more days.'**
+  String get settingsExpiringThresholdInvalid;
+
+  /// Settings section header: product categories management
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get settingsSectionCategories;
+
+  /// Settings section header: storage locations management
+  ///
+  /// In en, this message translates to:
+  /// **'Storage locations'**
+  String get settingsSectionLocations;
+
+  /// Settings: button/dialog title to add a category
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get settingsAddCategory;
+
+  /// Settings: button/dialog title to add a location
+  ///
+  /// In en, this message translates to:
+  /// **'Add location'**
+  String get settingsAddLocation;
+
+  /// Settings: dialog title to rename a category
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get settingsEditCategory;
+
+  /// Settings: dialog title to rename a location
+  ///
+  /// In en, this message translates to:
+  /// **'Edit location'**
+  String get settingsEditLocation;
+
+  /// Settings: label for a name text field
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get settingsNameLabel;
+
+  /// Settings: validation error when the name field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get settingsNameRequired;
+
+  /// Settings: label for the OFF category tag text field
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts tag (optional)'**
+  String get settingsOffTagLabel;
+
+  /// Settings: badge shown next to a built-in taxonomy row
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get settingsBuiltInBadge;
+
+  /// Settings: message shown when trying to delete a built-in taxonomy row
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is a built-in entry and cannot be deleted.'**
+  String settingsDeleteBuiltInDenied(String name);
+
+  /// Settings: message shown when trying to delete a taxonomy row still referenced by products
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is used by {count} product(s) and cannot be deleted.'**
+  String settingsDeleteInUseDenied(String name, int count);
+
+  /// Settings: confirmation dialog title before deleting a taxonomy row
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String settingsDeleteConfirmTitle(String name);
+
+  /// Settings: confirmation dialog body before deleting a taxonomy row
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get settingsDeleteConfirmBody;
+
+  /// Settings: destructive action label to delete a taxonomy row
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get settingsDeleteAction;
+
+  /// Settings section header: OFF contribution opt-in and credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts contribution'**
+  String get settingsSectionOff;
+
+  /// Settings: toggle label for the OFF contribution opt-in
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute new products to Open Food Facts'**
+  String get settingsContributeToOff;
+
+  /// Settings: label for the OFF username text field
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts username'**
+  String get settingsOffUsernameLabel;
+
+  /// Settings: label for the OFF password text field
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts password'**
+  String get settingsOffPasswordLabel;
+
+  /// Settings: confirmation shown after saving OFF credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials saved.'**
+  String get settingsOffCredentialsSaved;
+
+  /// Settings: button to save OFF credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Save credentials'**
+  String get settingsOffCredentialsSave;
+
+  /// Settings: button to remove stored OFF credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Clear credentials'**
+  String get settingsOffCredentialsClear;
 }
 
 class _AppLocalizationsDelegate

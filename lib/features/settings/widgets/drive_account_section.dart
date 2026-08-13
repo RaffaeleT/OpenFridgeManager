@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../data/repositories/repository_providers.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../drive_account_controller.dart';
+import '../settings_providers.dart';
+
+/// Settings section: Google Drive account status, connect/disconnect,
+/// automatic backup toggle, and last backup timestamp.
+///
+/// The `autoBackup` toggle and `lastBackupAt` display are backed directly by
+/// `AppSettingsRepository`, so they work today. `connect`/`disconnect`/
+/// `backupNow` go through [DriveAccountController], a placeholder until T11
+/// implements the real Google sign-in and Drive upload flow.
+class DriveAccountSection extends ConsumerWidget {
+  const DriveAccountSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final repository = ref.watch(appSettingsRepositoryProvider);
+    final controller = ref.watch(driveAccountControllerProvider);
+    final settingsAsync = ref.watch(watchAppSettingsProvider);
+    final settings = settingsAsync.value;
+    final connected = settings?.driveAccountEmail != null;
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.settingsSectionDrive,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            connected
+                ? l10n.settingsDriveConnectedAs(settings!.driveAccountEmail!)
+                : l10n.settingsDriveNotConnected,
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: connected
+                ? OutlinedButton(
+                    key: const Key('settings_drive_disconnect'),
+                    onPressed: () async {
+                      await controller.disconnect();
+                      await repository.setDriveAccount(null);
+                    },
+                    child: Text(l10n.settingsDriveDisconnect),
+                  )
+                : FilledButton(
+                    key: const Key('settings_drive_connect'),
+                    onPressed: () async {
+                      final connected = await controller.connect();
+                      if (!connected && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.settingsDriveConnectFailed),
+                          ),
+                        );
+                      }
+                    },
+                    child: Text(l10n.settingsDriveConnect),
+                  ),
+          ),
+          const Divider(height: 32),
+          SwitchListTile(
+            key: const Key('settings_auto_backup'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsAutoBackup),
+            value: settings?.autoBackup ?? false,
+            onChanged: (value) => repository.setAutoBackup(enabled: value),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            settings?.lastBackupAt != null
+                ? l10n.settingsLastBackupAt(settings!.lastBackupAt!.toString())
+                : l10n.settingsLastBackupNever,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const Key('settings_backup_now'),
+              onPressed: connected ? () => controller.backupNow() : null,
+              child: Text(l10n.settingsBackupNow),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
