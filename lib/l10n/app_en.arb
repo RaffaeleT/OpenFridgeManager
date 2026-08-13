@@ -1,0 +1,71 @@
+{
+  "@@locale": "en",
+
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom/rail navigation label for the Home screen"
+  },
+  "navOverview": "Overview",
+  "@navOverview": {
+    "description": "Bottom/rail navigation label for the Overview screen"
+  },
+  "navInventory": "Inventory",
+  "@navInventory": {
+    "description": "Bottom/rail navigation label for the Inventory screen"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom/rail navigation label for the Settings screen"
+  },
+
+  "statusFresh": "Fresh",
+  "@statusFresh": {
+    "description": "Product status: recently added, well within date"
+  },
+  "statusExpiring": "Expiring",
+  "@statusExpiring": {
+    "description": "Product status: approaching its expiration date"
+  },
+  "statusExpired": "Expired",
+  "@statusExpired": {
+    "description": "Product status: past its expiration date"
+  },
+
+  "locationFridge": "Fridge",
+  "@locationFridge": {
+    "description": "Storage location: fridge"
+  },
+  "locationFreezer": "Freezer",
+  "@locationFreezer": {
+    "description": "Storage location: freezer"
+  },
+  "locationPantry": "Pantry",
+  "@locationPantry": {
+    "description": "Storage location: pantry"
+  },
+  "locationCellar": "Cellar",
+  "@locationCellar": {
+    "description": "Storage location: cellar"
+  },
+
+  "actionAdd": "Add",
+  "@actionAdd": {
+    "description": "Action label: add an item"
+  },
+  "actionRemove": "Remove",
+  "@actionRemove": {
+    "description": "Action label: remove an item"
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Action label: save changes"
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Action label: cancel/discard changes"
+  },
+  "actionEdit": "Edit",
+  "@actionEdit": {
+    "description": "Action label: edit an item"
+  }
+}

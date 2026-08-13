@@ -1,0 +1,23 @@
+{
+  "@@locale": "it",
+
+  "navHome": "Home",
+  "navOverview": "Panoramica",
+  "navInventory": "Inventario",
+  "navSettings": "Impostazioni",
+
+  "statusFresh": "Fresco",
+  "statusExpiring": "In scadenza",
+  "statusExpired": "Scaduto",
+
+  "locationFridge": "Frigorifero",
+  "locationFreezer": "Congelatore",
+  "locationPantry": "Dispensa",
+  "locationCellar": "Cantina",
+
+  "actionAdd": "Aggiungi",
+  "actionRemove": "Rimuovi",
+  "actionSave": "Salva",
+  "actionCancel": "Annulla",
+  "actionEdit": "Modifica"
+}
