@@ -33,6 +33,28 @@ import 'backup_storage_client.dart';
 /// translation only, no decisions — so that the untested surface (it needs a
 /// real Android document provider, unavailable on desktop test runs) is as
 /// small as possible.
+///
+/// # What the plugins actually throw, and why nothing here is classified
+///
+/// Verified against `saf_util` 3.1.0 and `saf_stream` 4.0.1 (Kotlin sources in
+/// `.pub-cache`): **every** failing path in the methods this class calls ends
+/// in `result.error("PluginError", err.message, null)`. One error code for a
+/// revoked grant, a deleted folder, a full disk and a provider crash alike; the
+/// only thing that varies is `message`, which is the unstructured text of a
+/// Java exception (`SecurityException`, `FileNotFoundException`, `IOException`,
+/// or a bare `Exception("Directory not found")` raised by the plugin itself).
+/// The typed codes that do exist (`NO_ACTIVITY`, `ALREADY_PICKING`,
+/// `NOT_SUPPORTED`, `INVALID_ARGUMENT`) belong exclusively to the *picker*
+/// methods, which this class never calls.
+///
+/// So this adapter classifies nothing: it wraps whatever arrives in
+/// [BackupStorageException] and keeps the original as `cause`. Deciding *why*
+/// an operation failed cannot be done by reading those messages — matching on
+/// vendor- and locale-dependent exception text would be a guess, and a wrong
+/// guess here tells the user to re-grant a permission when their disk is full,
+/// or the reverse. `BackupService` instead establishes the one distinction that
+/// matters, "is the grant still there", by asking
+/// [hasWritePermission] *before* acting.
 class SafStorageClient implements BackupStorageClient {
   /// Creates a client backed by the folder at [treeUri].
   ///
@@ -57,9 +79,12 @@ class SafStorageClient implements BackupStorageClient {
 
   /// Whether the persisted permission on [treeUri] still allows writing.
   ///
-  /// Exposed so a later caller (see S3) can distinguish "the user never chose
-  /// a folder" from "the user chose one but the grant was revoked" without
-  /// having to attempt an operation first to find out.
+  /// Delegates to `hasPersistedPermission`, which on the platform side walks
+  /// `ContentResolver.persistedUriPermissions` and matches on the *document
+  /// id* — so it reports the truth after a reboot (the grant survives) and
+  /// after the user clears app data, uninstalls, or deletes/moves the folder
+  /// (it does not). The saved URI is never assumed still valid.
+  @override
   Future<bool> hasWritePermission() {
     return _util.hasPersistedPermission(treeUri, checkWrite: true);
   }

@@ -7,8 +7,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../db/app_database.dart';
 import '../db/database_providers.dart';
 import '../repositories/device_id_provider.dart';
+import 'backup_service.dart';
 import 'backup_storage_client.dart';
-import 'drive_backup_service.dart';
 
 part 'drive_providers.g.dart';
 
@@ -52,7 +52,7 @@ Future<BackupStorageClient?> backupStorageClient(Ref ref) async {
 /// a service holding a closed `AppDatabase` would fail the *next* backup with
 /// an error nobody would connect to the restore that caused it.
 @Riverpod(keepAlive: true)
-Future<DriveBackupService?> driveBackupService(Ref ref) async {
+Future<BackupService?> driveBackupService(Ref ref) async {
   final client = await ref.watch(backupStorageClientProvider.future);
   if (client == null) {
     return null;
@@ -61,7 +61,13 @@ Future<DriveBackupService?> driveBackupService(Ref ref) async {
   final deviceId = await ref.watch(deviceIdProvider.future);
   final databasePath = await ref.watch(databaseFilePathProvider.future);
 
-  return DriveBackupService(
+  // Retention is whatever the user configured, not a constant. `0` means "keep
+  // every snapshot" — the sentinel documented on the column and honoured by
+  // `BackupService`; it must reach the service unchanged rather than being
+  // normalized into a count here.
+  final settings = await database.appSettingsDao.ensureSettings();
+
+  return BackupService(
     database: database,
     client: client,
     databasePath: databasePath,
@@ -69,5 +75,6 @@ Future<DriveBackupService?> driveBackupService(Ref ref) async {
     // `File.rename`, which is only atomic within one filesystem.
     workingDirectory: File(databasePath).parent.path,
     deviceId: deviceId,
+    retainedSnapshots: settings.retainedSnapshots,
   );
 }

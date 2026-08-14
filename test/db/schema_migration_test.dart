@@ -8,41 +8,6 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../drive/drive_test_support.dart';
 
-/// The **verbatim** schema drift generated at `kSchemaVersion` 1, captured by
-/// dumping `sqlite_master` from a database created by the v1 code.
-///
-/// Hand-written raw SQL rather than a `drift_dev` schema dump: the project has
-/// no `drift_schemas/` directory and no schema-verifier setup, and introducing
-/// that whole apparatus for a single migration would be a larger, riskier change
-/// than the migration itself. The trade-off is that this constant does not
-/// update itself — but it must not: it is a frozen historical artifact. The v1
-/// schema is what is already installed on users' devices, and editing it to
-/// match a later schema would turn this test into a tautology that passes while
-/// the real upgrade path is broken.
-///
-/// Only the tables the migration reads or must preserve are asserted on below,
-/// but the *whole* v1 schema is created: `alterTable` inspects `sqlite_master`
-/// to re-create indexes and triggers, so a fixture missing them would exercise a
-/// different code path than a real device.
-const String _v1Schema = '''
-CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 1 CHECK (id = 1), "expiring_threshold_days" INTEGER NOT NULL DEFAULT 3, "drive_account_email" TEXT NULL, "auto_backup" INTEGER NOT NULL DEFAULT 0 CHECK ("auto_backup" IN (0, 1)), "last_backup_at" INTEGER NULL, "contribute_to_off" INTEGER NOT NULL DEFAULT 0 CHECK ("contribute_to_off" IN (0, 1)), "device_id" TEXT NOT NULL, PRIMARY KEY ("id"));
-CREATE TABLE "categories" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "off_tag" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
-CREATE TABLE "locations" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_key" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
-CREATE TABLE "off_product_cache" ("barcode" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "off_category_tag" TEXT NULL, "quantity" TEXT NULL, "image_url" TEXT NULL, "raw_json" TEXT NULL, "fetched_at" INTEGER NOT NULL, PRIMARY KEY ("barcode"));
-CREATE TABLE "product_items" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "barcode" TEXT NULL, "category_id" TEXT NOT NULL REFERENCES categories (id) ON DELETE RESTRICT, "location_id" TEXT NOT NULL REFERENCES locations (id) ON DELETE RESTRICT, "quantity" REAL NOT NULL DEFAULT 1.0, "unit" TEXT NOT NULL DEFAULT 'pcs', "expiry_date" INTEGER NULL, "added_at" INTEGER NOT NULL, "image_path" TEXT NULL, "notes" TEXT NULL, PRIMARY KEY ("id"));
-CREATE TABLE "status_rules" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "status_key" TEXT NOT NULL, "name" TEXT NOT NULL, "threshold_days" INTEGER NOT NULL DEFAULT 0, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"), UNIQUE ("status_key"));
-CREATE INDEX idx_categories_deleted_at ON categories (deleted_at);
-CREATE INDEX idx_categories_off_tag ON categories (off_tag);
-CREATE INDEX idx_locations_deleted_at ON locations (deleted_at);
-CREATE INDEX idx_off_cache_fetched_at ON off_product_cache (fetched_at);
-CREATE INDEX idx_product_items_barcode ON product_items (barcode);
-CREATE INDEX idx_product_items_category ON product_items (category_id) WHERE deleted_at IS NULL;
-CREATE INDEX idx_product_items_deleted_at ON product_items (deleted_at);
-CREATE INDEX idx_product_items_expiry ON product_items (expiry_date) WHERE deleted_at IS NULL;
-CREATE INDEX idx_product_items_location ON product_items (location_id) WHERE deleted_at IS NULL;
-CREATE INDEX idx_status_rules_deleted_at ON status_rules (deleted_at);
-''';
-
 /// Values written into the v1 settings row, so the assertions after the upgrade
 /// are about *this* data and not about column defaults that happen to match.
 ///
@@ -81,7 +46,10 @@ void main() {
     final raw = sqlite3.open(dbPath);
     try {
       raw.execute('PRAGMA user_version = 1;');
-      raw.execute(_v1Schema);
+      // The frozen v1 schema now lives in `drive_test_support.dart`, shared
+      // with the backup suite's "a v1 snapshot is still restorable" test. One
+      // copy, so the two cannot disagree about what v1 was.
+      raw.execute(kV1Schema);
 
       // A taxonomy row and a product, so the rebuild can be shown not to
       // disturb tables it does not touch and not to break the foreign keys

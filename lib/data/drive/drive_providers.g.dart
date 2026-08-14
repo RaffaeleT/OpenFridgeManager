@@ -173,13 +173,11 @@ final driveBackupServiceProvider = DriveBackupServiceProvider._();
 final class DriveBackupServiceProvider
     extends
         $FunctionalProvider<
-          AsyncValue<DriveBackupService?>,
-          DriveBackupService?,
-          FutureOr<DriveBackupService?>
+          AsyncValue<BackupService?>,
+          BackupService?,
+          FutureOr<BackupService?>
         >
-    with
-        $FutureModifier<DriveBackupService?>,
-        $FutureProvider<DriveBackupService?> {
+    with $FutureModifier<BackupService?>, $FutureProvider<BackupService?> {
   /// The backup service, or `null` when no backup folder is configured.
   ///
   /// Depends on [databaseProvider], so invalidating the database (which is what
@@ -202,15 +200,15 @@ final class DriveBackupServiceProvider
 
   @$internal
   @override
-  $FutureProviderElement<DriveBackupService?> $createElement(
+  $FutureProviderElement<BackupService?> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<DriveBackupService?> create(Ref ref) {
+  FutureOr<BackupService?> create(Ref ref) {
     return driveBackupService(ref);
   }
 }
 
 String _$driveBackupServiceHash() =>
-    r'982711cd15db884840fa0328d1539edc5970402d';
+    r'4bdf66857c2ebf707abc48199e81edd1a3e08efd';

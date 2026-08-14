@@ -111,6 +111,23 @@ abstract final class BackupSnapshotNaming {
   /// chosen by the user and may contain anything else they keep there, and an
   /// unrecognized file must be skipped by retention, not crash it. Deleting
   /// what we cannot parse would be the dangerous behaviour.
+  ///
+  /// # Accepts only what [buildFileName] can emit
+  ///
+  /// The acceptance test is not "does this look roughly like a snapshot name"
+  /// but "could this app have written it": every field is validated against the
+  /// exact shape [buildFileName] produces, including the device id, which
+  /// [_sanitizeDeviceId] restricts to 1–[deviceIdLength] alphanumeric
+  /// characters.
+  ///
+  /// That last check is the one that matters, and it is not hypothetical. A
+  /// looser parser that accepted any trailing text would accept
+  /// `ofm-20260801T000000Z-v2-deviceab (copy).sqlite` — the name a file manager
+  /// gives a duplicate, and the most likely foreign file in a real backup
+  /// folder, since making such a copy is exactly what a user does to keep a
+  /// snapshot safe from rotation. Recognizing it would hand it to retention as
+  /// a deletion candidate and destroy the user's deliberate safeguard. A name
+  /// this app cannot have written is, by definition, not this app's to delete.
   static ParsedSnapshotName? parse(String fileName) {
     if (!fileName.startsWith(prefix) || !fileName.endsWith(extension)) {
       return null;
@@ -132,15 +149,33 @@ abstract final class BackupSnapshotNaming {
       return null;
     }
     final schemaVersion = int.tryParse(versionPart.substring(1));
-    if (schemaVersion == null) {
+    if (schemaVersion == null || schemaVersion < 1) {
+      return null;
+    }
+    // The device id must be exactly what `_sanitizeDeviceId` can emit:
+    // alphanumeric, non-empty, no longer than `deviceIdLength`. Anything else —
+    // a space, a parenthesis, a trailing suffix — means some other tool named
+    // this file, so it is not ours to prune. See the doc above.
+    final deviceId = parts[2];
+    if (!_isSanitizedDeviceId(deviceId)) {
       return null;
     }
     return ParsedSnapshotName(
       createdAt: createdAt,
       schemaVersion: schemaVersion,
-      deviceId: parts[2],
+      deviceId: deviceId,
     );
   }
+
+  /// Whether [value] is a device id [_sanitizeDeviceId] could have produced.
+  static bool _isSanitizedDeviceId(String value) {
+    if (value.isEmpty || value.length > deviceIdLength) {
+      return false;
+    }
+    return _alphanumeric.matchAsPrefix(value)?.end == value.length;
+  }
+
+  static final RegExp _alphanumeric = RegExp(r'[A-Za-z0-9]+');
 
   static String _sanitizeDeviceId(String deviceId) {
     // '-' is the field separator and would break parsing; UUIDs contain them.
@@ -153,17 +188,29 @@ abstract final class BackupSnapshotNaming {
         : compact.substring(0, deviceIdLength);
   }
 
+  /// Parses the fixed-width `yyyyMMddTHHmmssZ` stamp, or returns `null`.
+  ///
+  /// Strict for the same reason [parse] is: the stamp is one of the fields that
+  /// decides whether a file is this app's to delete.
+  ///
+  /// Two traps are closed explicitly. `int.tryParse` accepts signs and
+  /// surrounding whitespace, so `'+1'` and `' 1'` would pass a digits-only field
+  /// — hence [_parseFixedDigits]. And `DateTime.utc` *normalizes* out-of-range
+  /// components instead of rejecting them, turning month 99 into a date three
+  /// years later rather than an error, so the parsed instant is round-tripped
+  /// back through its own components and rejected unless it reproduces the input
+  /// exactly.
   static DateTime? _parseStamp(String stamp) {
     // yyyyMMddTHHmmssZ
     if (stamp.length != 16 || stamp[8] != 'T' || stamp[15] != 'Z') {
       return null;
     }
-    final year = int.tryParse(stamp.substring(0, 4));
-    final month = int.tryParse(stamp.substring(4, 6));
-    final day = int.tryParse(stamp.substring(6, 8));
-    final hour = int.tryParse(stamp.substring(9, 11));
-    final minute = int.tryParse(stamp.substring(11, 13));
-    final second = int.tryParse(stamp.substring(13, 15));
+    final year = _parseFixedDigits(stamp, 0, 4);
+    final month = _parseFixedDigits(stamp, 4, 6);
+    final day = _parseFixedDigits(stamp, 6, 8);
+    final hour = _parseFixedDigits(stamp, 9, 11);
+    final minute = _parseFixedDigits(stamp, 11, 13);
+    final second = _parseFixedDigits(stamp, 13, 15);
     if (year == null ||
         month == null ||
         day == null ||
@@ -172,7 +219,30 @@ abstract final class BackupSnapshotNaming {
         second == null) {
       return null;
     }
-    return DateTime.utc(year, month, day, hour, minute, second);
+    final parsed = DateTime.utc(year, month, day, hour, minute, second);
+    // Reject anything `DateTime.utc` had to normalize: 2026-99-99 must not be
+    // silently accepted as a valid snapshot stamp.
+    if (parsed.year != year ||
+        parsed.month != month ||
+        parsed.day != day ||
+        parsed.hour != hour ||
+        parsed.minute != minute ||
+        parsed.second != second) {
+      return null;
+    }
+    return parsed;
+  }
+
+  /// Parses `[start, end)` of [source] as digits only, rejecting signs and
+  /// whitespace that `int.tryParse` would otherwise accept.
+  static int? _parseFixedDigits(String source, int start, int end) {
+    for (var i = start; i < end; i++) {
+      final code = source.codeUnitAt(i);
+      if (code < 0x30 || code > 0x39) {
+        return null;
+      }
+    }
+    return int.parse(source.substring(start, end));
   }
 
   static String _pad(int value, int width) =>

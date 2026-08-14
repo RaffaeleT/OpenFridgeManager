@@ -20,6 +20,30 @@ import 'backup_snapshot.dart';
 /// [BackupStorageException] so callers can map them onto `BackupFailureReason`
 /// without importing any vendor-specific storage package.
 abstract interface class BackupStorageClient {
+  /// Whether the destination is still reachable *and writable* by this app.
+  ///
+  /// # Why this is on the interface and not just on the SAF implementation
+  ///
+  /// It is the only reliable way to produce
+  /// `BackupFailureReason.permissionRevoked`. The SAF plugins collapse every
+  /// native failure into a single `PlatformException(code: 'PluginError')`
+  /// whose only distinguishing feature is the raw text of a Java exception
+  /// message (see `SafStorageClient` for the evidence), so a revoked grant
+  /// cannot be told apart from a full disk *after the fact*. Asking before
+  /// acting can.
+  ///
+  /// That makes the check a precondition of the operation rather than an
+  /// implementation detail of one backend, which is what puts it here: the
+  /// service has to be able to ask through the seam, and
+  /// `FakeBackupStorageClient` has to be able to answer "no" so the
+  /// revoked-permission path is testable without an Android device. The
+  /// alternative — downcasting to the concrete client inside the service —
+  /// would defeat the seam and leave that path permanently unverified.
+  ///
+  /// Implementations return `false` rather than throwing when the answer is
+  /// simply "no". A throw here means the question itself could not be answered.
+  Future<bool> hasWritePermission();
+
   /// Lists the snapshots in the backup destination, newest first.
   ///
   /// Files that are not recognizable snapshot names are omitted: retention

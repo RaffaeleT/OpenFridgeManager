@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/result.dart';
 import '../../data/db/database_providers.dart';
 import '../../data/drive/backup_failure_reason.dart';
+import '../../data/drive/backup_service.dart';
 import '../../data/drive/backup_snapshot.dart';
-import '../../data/drive/drive_backup_service.dart';
 import '../../data/drive/drive_providers.dart';
 import '../../data/repositories/repository_providers.dart';
 import 'drive_account_controller.dart';
 
 /// The real [DriveAccountController], wiring Settings to the SAF-backed
-/// storage client and `DriveBackupService`.
+/// storage client and `BackupService`.
 ///
 /// Holds a [Ref] rather than the services themselves because the restore has
 /// to *invalidate* the database provider mid-operation: it needs the container,
@@ -100,7 +100,7 @@ class DriveAccountControllerImpl implements DriveAccountController {
     cause: BackupFailureReason.folderNotChosen,
   );
 
-  Future<DriveBackupService?> _service() async {
+  Future<BackupService?> _service() async {
     try {
       return await _ref.read(driveBackupServiceProvider.future);
     } on Object {

@@ -52,7 +52,7 @@ abstract interface class DriveAccountController {
   ///
   /// On success the database has been reopened against the restored file and
   /// the provider graph rebuilt; on failure the previous database is still in
-  /// place and usable — see `DriveBackupService.restore`.
+  /// place and usable — see `BackupService.restore`.
   Future<Result<void>> restore(BackupSnapshot snapshot);
 }
 
