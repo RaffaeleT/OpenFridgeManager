@@ -113,7 +113,9 @@ drift.OffProductCacheCompanion offCachedProductToCompanion(
 domain.AppSettings appSettingsFromRow(drift.AppSetting row) {
   return domain.AppSettings(
     expiringThresholdDays: row.expiringThresholdDays,
-    driveAccountEmail: row.driveAccountEmail,
+    backupFolderUri: row.backupFolderUri,
+    backupFolderName: row.backupFolderName,
+    retainedSnapshots: row.retainedSnapshots,
     autoBackup: row.autoBackup,
     lastBackupAt: row.lastBackupAt,
     contributeToOff: row.contributeToOff,

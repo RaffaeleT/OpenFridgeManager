@@ -33,10 +33,39 @@ class AppSettings extends Table {
   IntColumn get expiringThresholdDays =>
       integer().withDefault(const Constant(3))();
 
-  /// Email of the connected Google Drive account, when signed in.
-  TextColumn get driveAccountEmail => text().withLength(max: 320).nullable()();
+  /// Persisted Storage Access Framework URI of the folder the user picked as
+  /// the backup destination, or `null` when no folder has been granted yet.
+  ///
+  /// This URI — not a filesystem path — is the only durable handle to the
+  /// folder: the app has no ambient permission to it, only the persisted grant
+  /// taken when the user chose it. It is therefore the single source of truth
+  /// for "is backup configured", replacing the Drive account email that used to
+  /// play that role.
+  TextColumn get backupFolderUri => text().nullable()();
 
-  /// Whether automatic backup to Drive is enabled.
+  /// Human-readable name of the backup folder, shown in Settings.
+  ///
+  /// Stored denormalized alongside [backupFolderUri] because resolving a SAF
+  /// URI back to a display name requires a platform call that can fail (the
+  /// grant may have been revoked, the volume unmounted). Settings must still be
+  /// able to tell the user *which* folder they chose, so the name is captured
+  /// once, when the folder is picked, and always written together with the URI:
+  /// a name without a URI, or a stale name for a new URI, would misinform the
+  /// user about where their data is going.
+  TextColumn get backupFolderName => text().nullable()();
+
+  /// How many backup snapshots to keep in the backup folder.
+  ///
+  /// **`0` means "keep everything, never delete", not "keep zero".** This
+  /// sentinel exists so the column can stay `NOT NULL` with a plain integer
+  /// default instead of being nullable with "null means unlimited" semantics —
+  /// one fewer nullable field on the pruning path, where a misread `null` would
+  /// mean deleting the wrong number of the user's backups. Any pruning code
+  /// MUST short-circuit on `0` *before* computing how many snapshots to delete;
+  /// reading it as a literal count would erase every snapshot the user has.
+  IntColumn get retainedSnapshots => integer().withDefault(const Constant(5))();
+
+  /// Whether automatic backup is enabled.
   BoolColumn get autoBackup => boolean().withDefault(const Constant(false))();
 
   /// Timestamp of the last successful backup.

@@ -28,9 +28,17 @@ class DriveAccountControllerImpl implements DriveAccountController {
     if (account == null) {
       return false;
     }
+    // Schema v2 replaced `driveAccountEmail` with the backup folder URI/name
+    // pair as the record of "where backups go". The Drive backend has no SAF
+    // URI: its destination is the fixed, implicit `appDataFolder`. Until the SAF
+    // client replaces this whole path, the connection is recorded as that
+    // well-known destination, with the account email as the display name — so
+    // the `backupFolderUri != null` gate that now guards backup keeps meaning
+    // exactly what `driveAccountEmail != null` used to mean, and Settings still
+    // shows the user which account holds their data.
     await _ref
         .read(appSettingsRepositoryProvider)
-        .setDriveAccount(account.email);
+        .setBackupFolder(uri: _appDataFolderUri, name: account.email);
     // The Drive client is derived from the authorization state, which just
     // changed; without this the first backup after connecting would still see
     // the `null` client cached from before sign-in.
@@ -42,7 +50,7 @@ class DriveAccountControllerImpl implements DriveAccountController {
   Future<void> disconnect() async {
     final auth = _ref.read(driveAuthProvider);
     await auth.signOut();
-    await _ref.read(appSettingsRepositoryProvider).setDriveAccount(null);
+    await _ref.read(appSettingsRepositoryProvider).setBackupFolder(uri: null);
     _ref.invalidate(driveApiClientProvider);
   }
 
@@ -104,6 +112,16 @@ class DriveAccountControllerImpl implements DriveAccountController {
       },
     );
   }
+
+  /// Destination recorded in `app_settings.backup_folder_uri` while backups
+  /// still go to Drive's `appDataFolder`.
+  ///
+  /// Deliberately **not** a `content://` URI: nothing may hand this string to
+  /// the Storage Access Framework, and a fake SAF-shaped URI would eventually be
+  /// tried against it. The `drive://` scheme makes the transitional nature
+  /// obvious in a database dump and cannot be mistaken for a real folder grant.
+  /// Removed together with the Drive backend by the SAF tasks.
+  static const String _appDataFolderUri = 'drive://appDataFolder';
 
   static const Failure _notConnected = Failure(
     'No Google Drive account is connected.',

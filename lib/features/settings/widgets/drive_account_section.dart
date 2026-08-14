@@ -25,7 +25,14 @@ class DriveAccountSection extends ConsumerWidget {
     final controller = ref.watch(driveAccountControllerProvider);
     final settingsAsync = ref.watch(watchAppSettingsProvider);
     final settings = settingsAsync.value;
-    final connected = settings?.driveAccountEmail != null;
+    // Schema v2: the configured backup destination, not the Drive account
+    // email, is what "connected" means. `backupFolderName` is the label to show;
+    // it falls back to the URI because the name is nullable in the schema while
+    // a non-null URI already guarantees a destination exists. The real
+    // folder-picker UI and its own l10n strings arrive with the SAF tasks.
+    final folderUri = settings?.backupFolderUri;
+    final connected = folderUri != null;
+    final folderLabel = settings?.backupFolderName ?? folderUri;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -39,7 +46,7 @@ class DriveAccountSection extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             connected
-                ? l10n.settingsDriveConnectedAs(settings!.driveAccountEmail!)
+                ? l10n.settingsDriveConnectedAs(folderLabel!)
                 : l10n.settingsDriveNotConnected,
           ),
           const SizedBox(height: 8),
@@ -50,7 +57,7 @@ class DriveAccountSection extends ConsumerWidget {
                     key: const Key('settings_drive_disconnect'),
                     onPressed: () async {
                       await controller.disconnect();
-                      await repository.setDriveAccount(null);
+                      await repository.setBackupFolder(uri: null);
                     },
                     child: Text(l10n.settingsDriveDisconnect),
                   )

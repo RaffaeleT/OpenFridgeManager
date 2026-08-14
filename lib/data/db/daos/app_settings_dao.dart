@@ -82,9 +82,45 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
   Future<bool> setExpiringThresholdDays(int days) =>
       updateSettings(AppSettingsCompanion(expiringThresholdDays: Value(days)));
 
-  /// Records the connected Drive account, or clears it when [email] is `null`.
-  Future<bool> setDriveAccount(String? email) =>
-      updateSettings(AppSettingsCompanion(driveAccountEmail: Value(email)));
+  /// Records the backup folder the user picked, or clears it when [uri] is
+  /// `null`.
+  ///
+  /// The URI and the display name are written in a **single** update on purpose:
+  /// they are two halves of one fact ("this is where backups go"), and Settings
+  /// renders the name while every backup operation resolves the URI. Two
+  /// separate setters would allow a window — and, with a failure between them, a
+  /// permanent state — in which the app writes to one folder while telling the
+  /// user it is using another.
+  ///
+  /// [name] is ignored when [uri] is `null`: clearing the destination clears
+  /// both, since a name pointing at a folder the app can no longer reach is
+  /// worse than no name at all.
+  Future<bool> setBackupFolder({required String? uri, String? name}) =>
+      updateSettings(
+        AppSettingsCompanion(
+          backupFolderUri: Value(uri),
+          backupFolderName: Value(uri == null ? null : name),
+        ),
+      );
+
+  /// Sets how many snapshots to keep.
+  ///
+  /// `0` means "keep everything" (see the column doc in
+  /// `lib/data/db/tables/app_settings.dart`), so it is a valid value; negative
+  /// values are not, and are rejected rather than stored as a second, undefined
+  /// sentinel that pruning code would have to guess at.
+  Future<bool> setRetainedSnapshots(int count) {
+    if (count < 0) {
+      throw ArgumentError.value(
+        count,
+        'count',
+        'must be >= 0 (0 means "keep every snapshot")',
+      );
+    }
+    return updateSettings(
+      AppSettingsCompanion(retainedSnapshots: Value(count)),
+    );
+  }
 
   /// Enables or disables automatic backup.
   Future<bool> setAutoBackup({required bool enabled}) =>

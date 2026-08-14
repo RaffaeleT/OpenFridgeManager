@@ -8,7 +8,9 @@ class AppSettings {
     required this.autoBackup,
     required this.contributeToOff,
     required this.deviceId,
-    this.driveAccountEmail,
+    required this.retainedSnapshots,
+    this.backupFolderUri,
+    this.backupFolderName,
     this.lastBackupAt,
   });
 
@@ -16,10 +18,25 @@ class AppSettings {
   /// as "expiring".
   final int expiringThresholdDays;
 
-  /// Email of the connected Google Drive account, when signed in.
-  final String? driveAccountEmail;
+  /// Persisted Storage Access Framework URI of the user's backup folder, or
+  /// `null` when no folder has been granted.
+  ///
+  /// Non-null is what "backup is configured" means; see the column doc in
+  /// `lib/data/db/tables/app_settings.dart`.
+  final String? backupFolderUri;
 
-  /// Whether automatic backup to Drive is enabled.
+  /// Human-readable name of the backup folder, shown in Settings.
+  ///
+  /// Always set and cleared together with [backupFolderUri].
+  final String? backupFolderName;
+
+  /// How many backup snapshots to keep.
+  ///
+  /// **`0` means "keep everything", not "keep zero"** — see the column doc in
+  /// `lib/data/db/tables/app_settings.dart`.
+  final int retainedSnapshots;
+
+  /// Whether automatic backup is enabled.
   final bool autoBackup;
 
   /// Timestamp of the last successful backup.
@@ -34,7 +51,9 @@ class AppSettings {
   /// Returns a copy of these settings with the given fields replaced.
   AppSettings copyWith({
     int? expiringThresholdDays,
-    Object? driveAccountEmail = _unset,
+    Object? backupFolderUri = _unset,
+    Object? backupFolderName = _unset,
+    int? retainedSnapshots,
     bool? autoBackup,
     Object? lastBackupAt = _unset,
     bool? contributeToOff,
@@ -43,9 +62,13 @@ class AppSettings {
     return AppSettings(
       expiringThresholdDays:
           expiringThresholdDays ?? this.expiringThresholdDays,
-      driveAccountEmail: identical(driveAccountEmail, _unset)
-          ? this.driveAccountEmail
-          : driveAccountEmail as String?,
+      backupFolderUri: identical(backupFolderUri, _unset)
+          ? this.backupFolderUri
+          : backupFolderUri as String?,
+      backupFolderName: identical(backupFolderName, _unset)
+          ? this.backupFolderName
+          : backupFolderName as String?,
+      retainedSnapshots: retainedSnapshots ?? this.retainedSnapshots,
       autoBackup: autoBackup ?? this.autoBackup,
       lastBackupAt: identical(lastBackupAt, _unset)
           ? this.lastBackupAt
@@ -60,7 +83,9 @@ class AppSettings {
       identical(this, other) ||
       (other is AppSettings &&
           other.expiringThresholdDays == expiringThresholdDays &&
-          other.driveAccountEmail == driveAccountEmail &&
+          other.backupFolderUri == backupFolderUri &&
+          other.backupFolderName == backupFolderName &&
+          other.retainedSnapshots == retainedSnapshots &&
           other.autoBackup == autoBackup &&
           other.lastBackupAt == lastBackupAt &&
           other.contributeToOff == contributeToOff &&
@@ -69,7 +94,9 @@ class AppSettings {
   @override
   int get hashCode => Object.hash(
     expiringThresholdDays,
-    driveAccountEmail,
+    backupFolderUri,
+    backupFolderName,
+    retainedSnapshots,
     autoBackup,
     lastBackupAt,
     contributeToOff,

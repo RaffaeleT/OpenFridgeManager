@@ -24,7 +24,12 @@ class AppSettingsRepositoryImpl implements AppSettingsRepository {
       _dao.setExpiringThresholdDays(days);
 
   @override
-  Future<bool> setDriveAccount(String? email) => _dao.setDriveAccount(email);
+  Future<bool> setBackupFolder({required String? uri, String? name}) =>
+      _dao.setBackupFolder(uri: uri, name: name);
+
+  @override
+  Future<bool> setRetainedSnapshots(int count) =>
+      _dao.setRetainedSnapshots(count);
 
   @override
   Future<bool> setAutoBackup({required bool enabled}) =>

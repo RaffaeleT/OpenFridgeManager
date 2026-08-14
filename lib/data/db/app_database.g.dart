@@ -3442,19 +3442,40 @@ class $AppSettingsTable extends AppSettings
     requiredDuringInsert: false,
     defaultValue: const Constant(3),
   );
-  static const VerificationMeta _driveAccountEmailMeta = const VerificationMeta(
-    'driveAccountEmail',
+  static const VerificationMeta _backupFolderUriMeta = const VerificationMeta(
+    'backupFolderUri',
   );
   @override
-  late final GeneratedColumn<String> driveAccountEmail =
-      GeneratedColumn<String>(
-        'drive_account_email',
-        aliasedName,
-        true,
-        additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 320),
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<String> backupFolderUri = GeneratedColumn<String>(
+    'backup_folder_uri',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backupFolderNameMeta = const VerificationMeta(
+    'backupFolderName',
+  );
+  @override
+  late final GeneratedColumn<String> backupFolderName = GeneratedColumn<String>(
+    'backup_folder_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _retainedSnapshotsMeta = const VerificationMeta(
+    'retainedSnapshots',
+  );
+  @override
+  late final GeneratedColumn<int> retainedSnapshots = GeneratedColumn<int>(
+    'retained_snapshots',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(5),
+  );
   static const VerificationMeta _autoBackupMeta = const VerificationMeta(
     'autoBackup',
   );
@@ -3515,7 +3536,9 @@ class $AppSettingsTable extends AppSettings
   List<GeneratedColumn> get $columns => [
     id,
     expiringThresholdDays,
-    driveAccountEmail,
+    backupFolderUri,
+    backupFolderName,
+    retainedSnapshots,
     autoBackup,
     lastBackupAt,
     contributeToOff,
@@ -3545,12 +3568,30 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
-    if (data.containsKey('drive_account_email')) {
+    if (data.containsKey('backup_folder_uri')) {
       context.handle(
-        _driveAccountEmailMeta,
-        driveAccountEmail.isAcceptableOrUnknown(
-          data['drive_account_email']!,
-          _driveAccountEmailMeta,
+        _backupFolderUriMeta,
+        backupFolderUri.isAcceptableOrUnknown(
+          data['backup_folder_uri']!,
+          _backupFolderUriMeta,
+        ),
+      );
+    }
+    if (data.containsKey('backup_folder_name')) {
+      context.handle(
+        _backupFolderNameMeta,
+        backupFolderName.isAcceptableOrUnknown(
+          data['backup_folder_name']!,
+          _backupFolderNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('retained_snapshots')) {
+      context.handle(
+        _retainedSnapshotsMeta,
+        retainedSnapshots.isAcceptableOrUnknown(
+          data['retained_snapshots']!,
+          _retainedSnapshotsMeta,
         ),
       );
     }
@@ -3603,10 +3644,18 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.int,
         data['${effectivePrefix}expiring_threshold_days'],
       )!,
-      driveAccountEmail: attachedDatabase.typeMapping.read(
+      backupFolderUri: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}drive_account_email'],
+        data['${effectivePrefix}backup_folder_uri'],
       ),
+      backupFolderName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}backup_folder_name'],
+      ),
+      retainedSnapshots: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}retained_snapshots'],
+      )!,
       autoBackup: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}auto_backup'],
@@ -3650,10 +3699,39 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   /// actually edits; the status rule row keeps it for taxonomy completeness.
   final int expiringThresholdDays;
 
-  /// Email of the connected Google Drive account, when signed in.
-  final String? driveAccountEmail;
+  /// Persisted Storage Access Framework URI of the folder the user picked as
+  /// the backup destination, or `null` when no folder has been granted yet.
+  ///
+  /// This URI — not a filesystem path — is the only durable handle to the
+  /// folder: the app has no ambient permission to it, only the persisted grant
+  /// taken when the user chose it. It is therefore the single source of truth
+  /// for "is backup configured", replacing the Drive account email that used to
+  /// play that role.
+  final String? backupFolderUri;
 
-  /// Whether automatic backup to Drive is enabled.
+  /// Human-readable name of the backup folder, shown in Settings.
+  ///
+  /// Stored denormalized alongside [backupFolderUri] because resolving a SAF
+  /// URI back to a display name requires a platform call that can fail (the
+  /// grant may have been revoked, the volume unmounted). Settings must still be
+  /// able to tell the user *which* folder they chose, so the name is captured
+  /// once, when the folder is picked, and always written together with the URI:
+  /// a name without a URI, or a stale name for a new URI, would misinform the
+  /// user about where their data is going.
+  final String? backupFolderName;
+
+  /// How many backup snapshots to keep in the backup folder.
+  ///
+  /// **`0` means "keep everything, never delete", not "keep zero".** This
+  /// sentinel exists so the column can stay `NOT NULL` with a plain integer
+  /// default instead of being nullable with "null means unlimited" semantics —
+  /// one fewer nullable field on the pruning path, where a misread `null` would
+  /// mean deleting the wrong number of the user's backups. Any pruning code
+  /// MUST short-circuit on `0` *before* computing how many snapshots to delete;
+  /// reading it as a literal count would erase every snapshot the user has.
+  final int retainedSnapshots;
+
+  /// Whether automatic backup is enabled.
   final bool autoBackup;
 
   /// Timestamp of the last successful backup.
@@ -3675,7 +3753,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   const AppSetting({
     required this.id,
     required this.expiringThresholdDays,
-    this.driveAccountEmail,
+    this.backupFolderUri,
+    this.backupFolderName,
+    required this.retainedSnapshots,
     required this.autoBackup,
     this.lastBackupAt,
     required this.contributeToOff,
@@ -3686,9 +3766,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['expiring_threshold_days'] = Variable<int>(expiringThresholdDays);
-    if (!nullToAbsent || driveAccountEmail != null) {
-      map['drive_account_email'] = Variable<String>(driveAccountEmail);
+    if (!nullToAbsent || backupFolderUri != null) {
+      map['backup_folder_uri'] = Variable<String>(backupFolderUri);
     }
+    if (!nullToAbsent || backupFolderName != null) {
+      map['backup_folder_name'] = Variable<String>(backupFolderName);
+    }
+    map['retained_snapshots'] = Variable<int>(retainedSnapshots);
     map['auto_backup'] = Variable<bool>(autoBackup);
     if (!nullToAbsent || lastBackupAt != null) {
       map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
@@ -3702,9 +3786,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     return AppSettingsCompanion(
       id: Value(id),
       expiringThresholdDays: Value(expiringThresholdDays),
-      driveAccountEmail: driveAccountEmail == null && nullToAbsent
+      backupFolderUri: backupFolderUri == null && nullToAbsent
           ? const Value.absent()
-          : Value(driveAccountEmail),
+          : Value(backupFolderUri),
+      backupFolderName: backupFolderName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backupFolderName),
+      retainedSnapshots: Value(retainedSnapshots),
       autoBackup: Value(autoBackup),
       lastBackupAt: lastBackupAt == null && nullToAbsent
           ? const Value.absent()
@@ -3724,9 +3812,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       expiringThresholdDays: serializer.fromJson<int>(
         json['expiringThresholdDays'],
       ),
-      driveAccountEmail: serializer.fromJson<String?>(
-        json['driveAccountEmail'],
-      ),
+      backupFolderUri: serializer.fromJson<String?>(json['backupFolderUri']),
+      backupFolderName: serializer.fromJson<String?>(json['backupFolderName']),
+      retainedSnapshots: serializer.fromJson<int>(json['retainedSnapshots']),
       autoBackup: serializer.fromJson<bool>(json['autoBackup']),
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
       contributeToOff: serializer.fromJson<bool>(json['contributeToOff']),
@@ -3739,7 +3827,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'expiringThresholdDays': serializer.toJson<int>(expiringThresholdDays),
-      'driveAccountEmail': serializer.toJson<String?>(driveAccountEmail),
+      'backupFolderUri': serializer.toJson<String?>(backupFolderUri),
+      'backupFolderName': serializer.toJson<String?>(backupFolderName),
+      'retainedSnapshots': serializer.toJson<int>(retainedSnapshots),
       'autoBackup': serializer.toJson<bool>(autoBackup),
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
       'contributeToOff': serializer.toJson<bool>(contributeToOff),
@@ -3750,7 +3840,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   AppSetting copyWith({
     int? id,
     int? expiringThresholdDays,
-    Value<String?> driveAccountEmail = const Value.absent(),
+    Value<String?> backupFolderUri = const Value.absent(),
+    Value<String?> backupFolderName = const Value.absent(),
+    int? retainedSnapshots,
     bool? autoBackup,
     Value<DateTime?> lastBackupAt = const Value.absent(),
     bool? contributeToOff,
@@ -3758,9 +3850,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   }) => AppSetting(
     id: id ?? this.id,
     expiringThresholdDays: expiringThresholdDays ?? this.expiringThresholdDays,
-    driveAccountEmail: driveAccountEmail.present
-        ? driveAccountEmail.value
-        : this.driveAccountEmail,
+    backupFolderUri: backupFolderUri.present
+        ? backupFolderUri.value
+        : this.backupFolderUri,
+    backupFolderName: backupFolderName.present
+        ? backupFolderName.value
+        : this.backupFolderName,
+    retainedSnapshots: retainedSnapshots ?? this.retainedSnapshots,
     autoBackup: autoBackup ?? this.autoBackup,
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
     contributeToOff: contributeToOff ?? this.contributeToOff,
@@ -3772,9 +3868,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       expiringThresholdDays: data.expiringThresholdDays.present
           ? data.expiringThresholdDays.value
           : this.expiringThresholdDays,
-      driveAccountEmail: data.driveAccountEmail.present
-          ? data.driveAccountEmail.value
-          : this.driveAccountEmail,
+      backupFolderUri: data.backupFolderUri.present
+          ? data.backupFolderUri.value
+          : this.backupFolderUri,
+      backupFolderName: data.backupFolderName.present
+          ? data.backupFolderName.value
+          : this.backupFolderName,
+      retainedSnapshots: data.retainedSnapshots.present
+          ? data.retainedSnapshots.value
+          : this.retainedSnapshots,
       autoBackup: data.autoBackup.present
           ? data.autoBackup.value
           : this.autoBackup,
@@ -3793,7 +3895,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     return (StringBuffer('AppSetting(')
           ..write('id: $id, ')
           ..write('expiringThresholdDays: $expiringThresholdDays, ')
-          ..write('driveAccountEmail: $driveAccountEmail, ')
+          ..write('backupFolderUri: $backupFolderUri, ')
+          ..write('backupFolderName: $backupFolderName, ')
+          ..write('retainedSnapshots: $retainedSnapshots, ')
           ..write('autoBackup: $autoBackup, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('contributeToOff: $contributeToOff, ')
@@ -3806,7 +3910,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   int get hashCode => Object.hash(
     id,
     expiringThresholdDays,
-    driveAccountEmail,
+    backupFolderUri,
+    backupFolderName,
+    retainedSnapshots,
     autoBackup,
     lastBackupAt,
     contributeToOff,
@@ -3818,7 +3924,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       (other is AppSetting &&
           other.id == this.id &&
           other.expiringThresholdDays == this.expiringThresholdDays &&
-          other.driveAccountEmail == this.driveAccountEmail &&
+          other.backupFolderUri == this.backupFolderUri &&
+          other.backupFolderName == this.backupFolderName &&
+          other.retainedSnapshots == this.retainedSnapshots &&
           other.autoBackup == this.autoBackup &&
           other.lastBackupAt == this.lastBackupAt &&
           other.contributeToOff == this.contributeToOff &&
@@ -3828,7 +3936,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<int> id;
   final Value<int> expiringThresholdDays;
-  final Value<String?> driveAccountEmail;
+  final Value<String?> backupFolderUri;
+  final Value<String?> backupFolderName;
+  final Value<int> retainedSnapshots;
   final Value<bool> autoBackup;
   final Value<DateTime?> lastBackupAt;
   final Value<bool> contributeToOff;
@@ -3836,7 +3946,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.expiringThresholdDays = const Value.absent(),
-    this.driveAccountEmail = const Value.absent(),
+    this.backupFolderUri = const Value.absent(),
+    this.backupFolderName = const Value.absent(),
+    this.retainedSnapshots = const Value.absent(),
     this.autoBackup = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
     this.contributeToOff = const Value.absent(),
@@ -3845,7 +3957,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
     this.expiringThresholdDays = const Value.absent(),
-    this.driveAccountEmail = const Value.absent(),
+    this.backupFolderUri = const Value.absent(),
+    this.backupFolderName = const Value.absent(),
+    this.retainedSnapshots = const Value.absent(),
     this.autoBackup = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
     this.contributeToOff = const Value.absent(),
@@ -3854,7 +3968,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   static Insertable<AppSetting> custom({
     Expression<int>? id,
     Expression<int>? expiringThresholdDays,
-    Expression<String>? driveAccountEmail,
+    Expression<String>? backupFolderUri,
+    Expression<String>? backupFolderName,
+    Expression<int>? retainedSnapshots,
     Expression<bool>? autoBackup,
     Expression<DateTime>? lastBackupAt,
     Expression<bool>? contributeToOff,
@@ -3864,7 +3980,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (id != null) 'id': id,
       if (expiringThresholdDays != null)
         'expiring_threshold_days': expiringThresholdDays,
-      if (driveAccountEmail != null) 'drive_account_email': driveAccountEmail,
+      if (backupFolderUri != null) 'backup_folder_uri': backupFolderUri,
+      if (backupFolderName != null) 'backup_folder_name': backupFolderName,
+      if (retainedSnapshots != null) 'retained_snapshots': retainedSnapshots,
       if (autoBackup != null) 'auto_backup': autoBackup,
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
       if (contributeToOff != null) 'contribute_to_off': contributeToOff,
@@ -3875,7 +3993,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   AppSettingsCompanion copyWith({
     Value<int>? id,
     Value<int>? expiringThresholdDays,
-    Value<String?>? driveAccountEmail,
+    Value<String?>? backupFolderUri,
+    Value<String?>? backupFolderName,
+    Value<int>? retainedSnapshots,
     Value<bool>? autoBackup,
     Value<DateTime?>? lastBackupAt,
     Value<bool>? contributeToOff,
@@ -3885,7 +4005,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       id: id ?? this.id,
       expiringThresholdDays:
           expiringThresholdDays ?? this.expiringThresholdDays,
-      driveAccountEmail: driveAccountEmail ?? this.driveAccountEmail,
+      backupFolderUri: backupFolderUri ?? this.backupFolderUri,
+      backupFolderName: backupFolderName ?? this.backupFolderName,
+      retainedSnapshots: retainedSnapshots ?? this.retainedSnapshots,
       autoBackup: autoBackup ?? this.autoBackup,
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       contributeToOff: contributeToOff ?? this.contributeToOff,
@@ -3904,8 +4026,14 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
         expiringThresholdDays.value,
       );
     }
-    if (driveAccountEmail.present) {
-      map['drive_account_email'] = Variable<String>(driveAccountEmail.value);
+    if (backupFolderUri.present) {
+      map['backup_folder_uri'] = Variable<String>(backupFolderUri.value);
+    }
+    if (backupFolderName.present) {
+      map['backup_folder_name'] = Variable<String>(backupFolderName.value);
+    }
+    if (retainedSnapshots.present) {
+      map['retained_snapshots'] = Variable<int>(retainedSnapshots.value);
     }
     if (autoBackup.present) {
       map['auto_backup'] = Variable<bool>(autoBackup.value);
@@ -3927,7 +4055,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('id: $id, ')
           ..write('expiringThresholdDays: $expiringThresholdDays, ')
-          ..write('driveAccountEmail: $driveAccountEmail, ')
+          ..write('backupFolderUri: $backupFolderUri, ')
+          ..write('backupFolderName: $backupFolderName, ')
+          ..write('retainedSnapshots: $retainedSnapshots, ')
           ..write('autoBackup: $autoBackup, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('contributeToOff: $contributeToOff, ')
@@ -5972,7 +6102,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       Value<int> expiringThresholdDays,
-      Value<String?> driveAccountEmail,
+      Value<String?> backupFolderUri,
+      Value<String?> backupFolderName,
+      Value<int> retainedSnapshots,
       Value<bool> autoBackup,
       Value<DateTime?> lastBackupAt,
       Value<bool> contributeToOff,
@@ -5982,7 +6114,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       Value<int> expiringThresholdDays,
-      Value<String?> driveAccountEmail,
+      Value<String?> backupFolderUri,
+      Value<String?> backupFolderName,
+      Value<int> retainedSnapshots,
       Value<bool> autoBackup,
       Value<DateTime?> lastBackupAt,
       Value<bool> contributeToOff,
@@ -6008,8 +6142,18 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get driveAccountEmail => $composableBuilder(
-    column: $table.driveAccountEmail,
+  ColumnFilters<String> get backupFolderUri => $composableBuilder(
+    column: $table.backupFolderUri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backupFolderName => $composableBuilder(
+    column: $table.backupFolderName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get retainedSnapshots => $composableBuilder(
+    column: $table.retainedSnapshots,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6053,8 +6197,18 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get driveAccountEmail => $composableBuilder(
-    column: $table.driveAccountEmail,
+  ColumnOrderings<String> get backupFolderUri => $composableBuilder(
+    column: $table.backupFolderUri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backupFolderName => $composableBuilder(
+    column: $table.backupFolderName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get retainedSnapshots => $composableBuilder(
+    column: $table.retainedSnapshots,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6096,8 +6250,18 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get driveAccountEmail => $composableBuilder(
-    column: $table.driveAccountEmail,
+  GeneratedColumn<String> get backupFolderUri => $composableBuilder(
+    column: $table.backupFolderUri,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get backupFolderName => $composableBuilder(
+    column: $table.backupFolderName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get retainedSnapshots => $composableBuilder(
+    column: $table.retainedSnapshots,
     builder: (column) => column,
   );
 
@@ -6153,7 +6317,9 @@ class $$AppSettingsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> expiringThresholdDays = const Value.absent(),
-                Value<String?> driveAccountEmail = const Value.absent(),
+                Value<String?> backupFolderUri = const Value.absent(),
+                Value<String?> backupFolderName = const Value.absent(),
+                Value<int> retainedSnapshots = const Value.absent(),
                 Value<bool> autoBackup = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<bool> contributeToOff = const Value.absent(),
@@ -6161,7 +6327,9 @@ class $$AppSettingsTableTableManager
               }) => AppSettingsCompanion(
                 id: id,
                 expiringThresholdDays: expiringThresholdDays,
-                driveAccountEmail: driveAccountEmail,
+                backupFolderUri: backupFolderUri,
+                backupFolderName: backupFolderName,
+                retainedSnapshots: retainedSnapshots,
                 autoBackup: autoBackup,
                 lastBackupAt: lastBackupAt,
                 contributeToOff: contributeToOff,
@@ -6171,7 +6339,9 @@ class $$AppSettingsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> expiringThresholdDays = const Value.absent(),
-                Value<String?> driveAccountEmail = const Value.absent(),
+                Value<String?> backupFolderUri = const Value.absent(),
+                Value<String?> backupFolderName = const Value.absent(),
+                Value<int> retainedSnapshots = const Value.absent(),
                 Value<bool> autoBackup = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<bool> contributeToOff = const Value.absent(),
@@ -6179,7 +6349,9 @@ class $$AppSettingsTableTableManager
               }) => AppSettingsCompanion.insert(
                 id: id,
                 expiringThresholdDays: expiringThresholdDays,
-                driveAccountEmail: driveAccountEmail,
+                backupFolderUri: backupFolderUri,
+                backupFolderName: backupFolderName,
+                retainedSnapshots: retainedSnapshots,
                 autoBackup: autoBackup,
                 lastBackupAt: lastBackupAt,
                 contributeToOff: contributeToOff,

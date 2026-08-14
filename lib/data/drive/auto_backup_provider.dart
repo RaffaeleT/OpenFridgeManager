@@ -35,7 +35,10 @@ BackupScheduler autoBackupScheduler(Ref ref) {
       final settings = await ref
           .read(appSettingsRepositoryProvider)
           .ensureSettings();
-      if (!settings.autoBackup || settings.driveAccountEmail == null) {
+      // The "is backup configured" gate moved from the Drive account email to
+      // the granted backup folder URI in schema v2: the URI is now the only
+      // durable handle to a destination the app is allowed to write to.
+      if (!settings.autoBackup || settings.backupFolderUri == null) {
         return;
       }
       final service = await ref.read(driveBackupServiceProvider.future);

@@ -299,25 +299,77 @@ void main() {
 
     test('updates the individual settings', () async {
       await db.appSettingsDao.setExpiringThresholdDays(10);
-      await db.appSettingsDao.setDriveAccount('user@example.com');
+      await db.appSettingsDao.setBackupFolder(
+        uri: 'content://tree/primary%3ABackups',
+        name: 'Backups',
+      );
+      await db.appSettingsDao.setRetainedSnapshots(3);
       await db.appSettingsDao.setAutoBackup(enabled: true);
       await db.appSettingsDao.setContributeToOff(enabled: true);
       await db.appSettingsDao.setLastBackupAt(testNow);
 
       final settings = await db.appSettingsDao.findSettings();
       expect(settings!.expiringThresholdDays, 10);
-      expect(settings.driveAccountEmail, 'user@example.com');
+      expect(settings.backupFolderUri, 'content://tree/primary%3ABackups');
+      expect(settings.backupFolderName, 'Backups');
+      expect(settings.retainedSnapshots, 3);
       expect(settings.autoBackup, isTrue);
       expect(settings.contributeToOff, isTrue);
       expect(settings.lastBackupAt, testNow);
     });
 
-    test('clears the drive account', () async {
-      await db.appSettingsDao.setDriveAccount('user@example.com');
-      await db.appSettingsDao.setDriveAccount(null);
+    test('defaults the retention to five snapshots', () async {
+      final settings = await db.appSettingsDao.ensureSettings();
+
+      expect(settings.retainedSnapshots, 5);
+    });
+
+    test('clearing the backup folder clears the name too', () async {
+      await db.appSettingsDao.setBackupFolder(
+        uri: 'content://tree/primary%3ABackups',
+        name: 'Backups',
+      );
+      await db.appSettingsDao.setBackupFolder(uri: null);
 
       final settings = await db.appSettingsDao.findSettings();
-      expect(settings!.driveAccountEmail, isNull);
+      expect(settings!.backupFolderUri, isNull);
+      expect(
+        settings.backupFolderName,
+        isNull,
+        reason:
+            'a folder name without a URI would name a folder the app can '
+            'no longer write to',
+      );
+    });
+
+    test('ignores the name when the folder is cleared', () async {
+      await db.appSettingsDao.setBackupFolder(uri: null, name: 'Leftover');
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.backupFolderName, isNull);
+    });
+
+    test('accepts zero retention, meaning "keep every snapshot"', () async {
+      await db.appSettingsDao.setRetainedSnapshots(0);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.retainedSnapshots, 0);
+    });
+
+    test('rejects a negative retention', () async {
+      // Wrapped in a closure, not passed as a future: the guard throws
+      // synchronously, before any future exists to attach the matcher to.
+      expect(
+        () => db.appSettingsDao.setRetainedSnapshots(-1),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      final settings = await db.appSettingsDao.ensureSettings();
+      expect(
+        settings.retainedSnapshots,
+        5,
+        reason: 'a rejected value must not have been partially written',
+      );
     });
   });
 }

@@ -17,15 +17,15 @@ part 'drive_account_controller.g.dart';
 /// `AppSettingsRepository`, independently of this controller. No network call
 /// and no `google_sign_in`/`googleapis` dependency belongs in this file.
 abstract interface class DriveAccountController {
-  /// Starts the Google sign-in flow and, on success, records the connected
-  /// account's email in `app_settings` (via `AppSettingsRepository.
-  /// setDriveAccount`).
+  /// Starts the Google sign-in flow and, on success, records the backup
+  /// destination in `app_settings` (via
+  /// `AppSettingsRepository.setBackupFolder`).
   ///
   /// Returns `true` when a connection was established.
   Future<bool> connect();
 
-  /// Signs out of the connected Drive account and clears
-  /// `app_settings.driveAccountEmail`.
+  /// Signs out of the connected Drive account and clears the recorded backup
+  /// destination (`app_settings.backup_folder_uri` / `backup_folder_name`).
   Future<void> disconnect();
 
   /// Triggers a manual, on-demand backup right now.

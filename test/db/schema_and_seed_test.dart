@@ -78,11 +78,31 @@ void main() {
     });
 
     test('rejects an unknown upgrade path instead of half-migrating', () async {
-      // With no steps registered, any upgrade must fail loudly rather than
-      // silently leaving the database at an intermediate version.
+      // An upgrade to a version beyond the last registered step must fail
+      // loudly rather than silently leaving the database at an intermediate
+      // version. Uses `kSchemaVersion` as the starting point so this test keeps
+      // testing the missing-step branch after every future schema bump, instead
+      // of quietly turning into a test of the newest real migration.
       expect(
-        () => SchemaMigrations.runUpgrade(Migrator(db), 1, 2),
+        () => SchemaMigrations.runUpgrade(
+          Migrator(db),
+          kSchemaVersion,
+          kSchemaVersion + 1,
+        ),
         throwsA(isA<StateError>()),
+      );
+    });
+
+    test('registers exactly one step per version transition', () async {
+      // A duplicate or missing `from` would make `runUpgrade` either replay the
+      // wrong step or throw on a path that is supposed to work; both are only
+      // discovered on a user's device, during the upgrade itself.
+      final froms = SchemaMigrations.steps.map((s) => s.from).toList();
+
+      expect(froms, hasLength(froms.toSet().length));
+      expect(
+        froms.toSet(),
+        List<int>.generate(kSchemaVersion - 1, (i) => i + 1).toSet(),
       );
     });
 
