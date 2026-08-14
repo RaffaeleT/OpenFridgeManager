@@ -67,112 +67,93 @@ final class DatabaseFilePathProvider
 
 String _$databaseFilePathHash() => r'e3456da4916d440dff5b33be2a11221f80a57c8d';
 
-/// Google authentication for Drive.
-
-@ProviderFor(driveAuth)
-final driveAuthProvider = DriveAuthProvider._();
-
-/// Google authentication for Drive.
-
-final class DriveAuthProvider
-    extends $FunctionalProvider<DriveAuth, DriveAuth, DriveAuth>
-    with $Provider<DriveAuth> {
-  /// Google authentication for Drive.
-  DriveAuthProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'driveAuthProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$driveAuthHash();
-
-  @$internal
-  @override
-  $ProviderElement<DriveAuth> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  DriveAuth create(Ref ref) {
-    return driveAuth(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(DriveAuth value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<DriveAuth>(value),
-    );
-  }
-}
-
-String _$driveAuthHash() => r'f8cc02dd28737a4f0d6eef425471f018917743ce';
-
-/// A [DriveApiClient] bound to the currently authorized account, or `null`
-/// when the user is not connected.
+/// A [BackupStorageClient] bound to the user's chosen backup folder, or
+/// `null` when no folder has been chosen (or the persisted grant is no longer
+/// valid).
 ///
-/// Returns `null` rather than throwing so callers can distinguish "not signed
-/// in" (a normal state the UI renders as *Not connected*) from a genuine
-/// failure.
-
-@ProviderFor(driveApiClient)
-final driveApiClientProvider = DriveApiClientProvider._();
-
-/// A [DriveApiClient] bound to the currently authorized account, or `null`
-/// when the user is not connected.
+/// Returns `null` rather than throwing so callers can distinguish "not
+/// configured" (a normal state the UI renders as *Not connected*) from a
+/// genuine failure.
 ///
-/// Returns `null` rather than throwing so callers can distinguish "not signed
-/// in" (a normal state the UI renders as *Not connected*) from a genuine
-/// failure.
+/// TODO(S4): this is a placeholder. `google_sign_in`/`googleapis` no longer
+/// back this provider (removed by S2), but the SAF replacement — reading
+/// `app_settings.backup_folder_uri`, constructing a `SafStorageClient` for it
+/// and checking `hasWritePermission()` — belongs to S4's provider/controller
+/// rewrite, not to this storage-layer refactor. Until S4 lands, this always
+/// reports "no folder chosen".
 
-final class DriveApiClientProvider
+@ProviderFor(backupStorageClient)
+final backupStorageClientProvider = BackupStorageClientProvider._();
+
+/// A [BackupStorageClient] bound to the user's chosen backup folder, or
+/// `null` when no folder has been chosen (or the persisted grant is no longer
+/// valid).
+///
+/// Returns `null` rather than throwing so callers can distinguish "not
+/// configured" (a normal state the UI renders as *Not connected*) from a
+/// genuine failure.
+///
+/// TODO(S4): this is a placeholder. `google_sign_in`/`googleapis` no longer
+/// back this provider (removed by S2), but the SAF replacement — reading
+/// `app_settings.backup_folder_uri`, constructing a `SafStorageClient` for it
+/// and checking `hasWritePermission()` — belongs to S4's provider/controller
+/// rewrite, not to this storage-layer refactor. Until S4 lands, this always
+/// reports "no folder chosen".
+
+final class BackupStorageClientProvider
     extends
         $FunctionalProvider<
-          AsyncValue<DriveApiClient?>,
-          DriveApiClient?,
-          FutureOr<DriveApiClient?>
+          AsyncValue<BackupStorageClient?>,
+          BackupStorageClient?,
+          FutureOr<BackupStorageClient?>
         >
-    with $FutureModifier<DriveApiClient?>, $FutureProvider<DriveApiClient?> {
-  /// A [DriveApiClient] bound to the currently authorized account, or `null`
-  /// when the user is not connected.
+    with
+        $FutureModifier<BackupStorageClient?>,
+        $FutureProvider<BackupStorageClient?> {
+  /// A [BackupStorageClient] bound to the user's chosen backup folder, or
+  /// `null` when no folder has been chosen (or the persisted grant is no longer
+  /// valid).
   ///
-  /// Returns `null` rather than throwing so callers can distinguish "not signed
-  /// in" (a normal state the UI renders as *Not connected*) from a genuine
-  /// failure.
-  DriveApiClientProvider._()
+  /// Returns `null` rather than throwing so callers can distinguish "not
+  /// configured" (a normal state the UI renders as *Not connected*) from a
+  /// genuine failure.
+  ///
+  /// TODO(S4): this is a placeholder. `google_sign_in`/`googleapis` no longer
+  /// back this provider (removed by S2), but the SAF replacement — reading
+  /// `app_settings.backup_folder_uri`, constructing a `SafStorageClient` for it
+  /// and checking `hasWritePermission()` — belongs to S4's provider/controller
+  /// rewrite, not to this storage-layer refactor. Until S4 lands, this always
+  /// reports "no folder chosen".
+  BackupStorageClientProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'driveApiClientProvider',
+        name: r'backupStorageClientProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$driveApiClientHash();
+  String debugGetCreateSourceHash() => _$backupStorageClientHash();
 
   @$internal
   @override
-  $FutureProviderElement<DriveApiClient?> $createElement(
+  $FutureProviderElement<BackupStorageClient?> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<DriveApiClient?> create(Ref ref) {
-    return driveApiClient(ref);
+  FutureOr<BackupStorageClient?> create(Ref ref) {
+    return backupStorageClient(ref);
   }
 }
 
-String _$driveApiClientHash() => r'3c3b80f3f69fdc73df5c50c58f41b53912d0aa04';
+String _$backupStorageClientHash() =>
+    r'426ecb38864356c35a5a7d3eda603cc8b645ee0b';
 
-/// The backup service, or `null` when no Drive account is connected.
+/// The backup service, or `null` when no backup folder is configured.
 ///
 /// Depends on [databaseProvider], so invalidating the database (which is what
 /// a restore does) also rebuilds the service against the reopened connection —
@@ -182,7 +163,7 @@ String _$driveApiClientHash() => r'3c3b80f3f69fdc73df5c50c58f41b53912d0aa04';
 @ProviderFor(driveBackupService)
 final driveBackupServiceProvider = DriveBackupServiceProvider._();
 
-/// The backup service, or `null` when no Drive account is connected.
+/// The backup service, or `null` when no backup folder is configured.
 ///
 /// Depends on [databaseProvider], so invalidating the database (which is what
 /// a restore does) also rebuilds the service against the reopened connection —
@@ -199,7 +180,7 @@ final class DriveBackupServiceProvider
     with
         $FutureModifier<DriveBackupService?>,
         $FutureProvider<DriveBackupService?> {
-  /// The backup service, or `null` when no Drive account is connected.
+  /// The backup service, or `null` when no backup folder is configured.
   ///
   /// Depends on [databaseProvider], so invalidating the database (which is what
   /// a restore does) also rebuilds the service against the reopened connection —
@@ -232,4 +213,4 @@ final class DriveBackupServiceProvider
 }
 
 String _$driveBackupServiceHash() =>
-    r'e76d56e9fdc76790ffa93eb7933d314fac71e82f';
+    r'982711cd15db884840fa0328d1539edc5970402d';

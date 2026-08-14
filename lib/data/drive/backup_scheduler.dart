@@ -8,7 +8,7 @@ import 'dart:async';
 /// the app's dominant usage pattern is a burst: unpacking the shopping and
 /// scanning fifteen items produces fifteen changes in a minute. Uploading a
 /// multi-megabyte database fifteen times would burn the user's data plan and
-/// their Drive quota to produce fourteen snapshots nobody wants.
+/// clutter the backup folder to produce fourteen snapshots nobody wants.
 ///
 /// The rules this class enforces:
 ///
@@ -97,9 +97,9 @@ class BackupScheduler {
   /// Cancels any pending backup and prevents further scheduling.
   ///
   /// Idempotent, so the owning provider's `onDispose` can call it freely. An
-  /// upload already in flight is *not* interrupted: it is a network call whose
-  /// cancellation would leave a half-written file in Drive, and letting it
-  /// finish is harmless.
+  /// upload already in flight is *not* interrupted: it is an I/O call whose
+  /// cancellation would leave a half-written file in the backup folder, and
+  /// letting it finish is harmless.
   void dispose() {
     _disposed = true;
     _timer?.cancel();
@@ -118,7 +118,7 @@ class BackupScheduler {
     } catch (_) {
       // Swallowed on purpose: an automatic backup is a background convenience
       // and must never surface as an unhandled error in the user's session.
-      // `DriveBackupService` records the outcome; the next edit retries.
+      // `BackupService` records the outcome; the next edit retries.
     } finally {
       _running = false;
       // A change that arrived mid-upload is not covered by the snapshot that

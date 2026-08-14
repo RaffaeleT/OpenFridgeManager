@@ -1,12 +1,12 @@
-/// A backup snapshot stored in the Drive `appDataFolder`.
+/// A backup snapshot stored in the user-chosen backup folder.
 ///
-/// Deliberately free of any `googleapis` type: this is what the Settings UI
-/// renders and what the tests assert on, so it must not drag the Drive client
-/// into either.
-class DriveSnapshot {
+/// Deliberately free of any SAF-specific type: this is what the Settings UI
+/// renders and what the tests assert on, so it must not drag the storage
+/// client into either.
+class BackupSnapshot {
   /// Creates a snapshot descriptor.
-  const DriveSnapshot({
-    required this.id,
+  const BackupSnapshot({
+    required this.uri,
     required this.name,
     required this.createdAt,
     required this.sizeBytes,
@@ -14,10 +14,10 @@ class DriveSnapshot {
     this.deviceId,
   });
 
-  /// The Drive file id, used to download or delete this snapshot.
-  final String id;
+  /// The SAF document URI, used to download or delete this snapshot.
+  final String uri;
 
-  /// The Drive file name, as produced by [DriveSnapshotNaming.buildFileName].
+  /// The document name, as produced by [BackupSnapshotNaming.buildFileName].
   final String name;
 
   /// When the snapshot was created, according to the *file name*.
@@ -46,19 +46,18 @@ class DriveSnapshot {
   final String? deviceId;
 
   @override
-  String toString() => 'DriveSnapshot($name, ${sizeBytes}B)';
+  String toString() => 'BackupSnapshot($name, ${sizeBytes}B)';
 }
 
 /// Encodes and decodes the snapshot file name.
 ///
 /// # Why the metadata lives in the name
 ///
-/// Drive supports custom file properties, but reading them requires an extra
-/// field selection on every list call and they are lost the moment a file is
-/// copied or re-uploaded by any other means. The file name travels with the
-/// file. Since the restore picker must show *something* even for a snapshot
-/// this app version does not fully understand, the name is the more robust
-/// carrier.
+/// SAF document providers vary in whether and how they expose custom file
+/// properties, but every one of them keeps a name, and the name travels with
+/// the file even if it is copied or re-uploaded by some other means. Since
+/// the restore picker must show *something* even for a snapshot this app
+/// version does not fully understand, the name is the more robust carrier.
 ///
 /// The format is:
 ///
@@ -72,7 +71,7 @@ class DriveSnapshot {
 /// date parsing is needed to find the newest or the oldest snapshot, which is
 /// what makes retention cheap and, more importantly, deterministic across
 /// devices in different timezones.
-abstract final class DriveSnapshotNaming {
+abstract final class BackupSnapshotNaming {
   /// Prefix identifying a snapshot produced by this app.
   static const String prefix = 'ofm-';
 
@@ -108,9 +107,9 @@ abstract final class DriveSnapshotNaming {
   /// Parses [fileName], returning `null` when it is not a snapshot name this
   /// app produced.
   ///
-  /// Returning `null` rather than throwing is deliberate: `appDataFolder` is
-  /// shared with anything else this app might store there in the future, and
-  /// an unrecognized file must be skipped by retention, not crash it. Deleting
+  /// Returning `null` rather than throwing is deliberate: the backup folder is
+  /// chosen by the user and may contain anything else they keep there, and an
+  /// unrecognized file must be skipped by retention, not crash it. Deleting
   /// what we cannot parse would be the dangerous behaviour.
   static ParsedSnapshotName? parse(String fileName) {
     if (!fileName.startsWith(prefix) || !fileName.endsWith(extension)) {

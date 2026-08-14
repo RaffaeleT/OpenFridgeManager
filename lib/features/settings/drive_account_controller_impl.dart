@@ -2,15 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/result.dart';
 import '../../data/db/database_providers.dart';
+import '../../data/drive/backup_failure_reason.dart';
+import '../../data/drive/backup_snapshot.dart';
 import '../../data/drive/drive_backup_service.dart';
-import '../../data/drive/drive_failure_reason.dart';
 import '../../data/drive/drive_providers.dart';
-import '../../data/drive/drive_snapshot.dart';
 import '../../data/repositories/repository_providers.dart';
 import 'drive_account_controller.dart';
 
-/// The real [DriveAccountController], wiring Settings to `DriveAuth` and
-/// `DriveBackupService`.
+/// The real [DriveAccountController], wiring Settings to the SAF-backed
+/// storage client and `DriveBackupService`.
 ///
 /// Holds a [Ref] rather than the services themselves because the restore has
 /// to *invalidate* the database provider mid-operation: it needs the container,
@@ -21,37 +21,19 @@ class DriveAccountControllerImpl implements DriveAccountController {
 
   final Ref _ref;
 
+  // TODO(S4): `connect`/`disconnect` are placeholders. S2 removed the
+  // Google-account flow (`driveAuthProvider`, `driveApiClientProvider`) that
+  // used to back these; wiring the SAF folder picker
+  // (`ACTION_OPEN_DOCUMENT_TREE`, `takePersistableUriPermission`) into this
+  // controller, and persisting the chosen tree URI via
+  // `AppSettingsRepository.setBackupFolder`, is S4's job.
   @override
-  Future<bool> connect() async {
-    final auth = _ref.read(driveAuthProvider);
-    final account = await auth.signIn();
-    if (account == null) {
-      return false;
-    }
-    // Schema v2 replaced `driveAccountEmail` with the backup folder URI/name
-    // pair as the record of "where backups go". The Drive backend has no SAF
-    // URI: its destination is the fixed, implicit `appDataFolder`. Until the SAF
-    // client replaces this whole path, the connection is recorded as that
-    // well-known destination, with the account email as the display name — so
-    // the `backupFolderUri != null` gate that now guards backup keeps meaning
-    // exactly what `driveAccountEmail != null` used to mean, and Settings still
-    // shows the user which account holds their data.
-    await _ref
-        .read(appSettingsRepositoryProvider)
-        .setBackupFolder(uri: _appDataFolderUri, name: account.email);
-    // The Drive client is derived from the authorization state, which just
-    // changed; without this the first backup after connecting would still see
-    // the `null` client cached from before sign-in.
-    _ref.invalidate(driveApiClientProvider);
-    return true;
-  }
+  Future<bool> connect() async => false;
 
   @override
   Future<void> disconnect() async {
-    final auth = _ref.read(driveAuthProvider);
-    await auth.signOut();
     await _ref.read(appSettingsRepositoryProvider).setBackupFolder(uri: null);
-    _ref.invalidate(driveApiClientProvider);
+    _ref.invalidate(backupStorageClientProvider);
   }
 
   @override
@@ -70,7 +52,7 @@ class DriveAccountControllerImpl implements DriveAccountController {
   }
 
   @override
-  Future<Result<List<DriveSnapshot>>> listSnapshots() async {
+  Future<Result<List<BackupSnapshot>>> listSnapshots() async {
     final service = await _service();
     if (service == null) {
       return const Result.failure(_notConnected);
@@ -79,7 +61,7 @@ class DriveAccountControllerImpl implements DriveAccountController {
   }
 
   @override
-  Future<Result<void>> restore(DriveSnapshot snapshot) async {
+  Future<Result<void>> restore(BackupSnapshot snapshot) async {
     final service = await _service();
     if (service == null) {
       return const Result.failure(_notConnected);
@@ -113,28 +95,18 @@ class DriveAccountControllerImpl implements DriveAccountController {
     );
   }
 
-  /// Destination recorded in `app_settings.backup_folder_uri` while backups
-  /// still go to Drive's `appDataFolder`.
-  ///
-  /// Deliberately **not** a `content://` URI: nothing may hand this string to
-  /// the Storage Access Framework, and a fake SAF-shaped URI would eventually be
-  /// tried against it. The `drive://` scheme makes the transitional nature
-  /// obvious in a database dump and cannot be mistaken for a real folder grant.
-  /// Removed together with the Drive backend by the SAF tasks.
-  static const String _appDataFolderUri = 'drive://appDataFolder';
-
   static const Failure _notConnected = Failure(
-    'No Google Drive account is connected.',
-    cause: DriveFailureReason.notAuthenticated,
+    'No backup folder is configured.',
+    cause: BackupFailureReason.folderNotChosen,
   );
 
   Future<DriveBackupService?> _service() async {
     try {
       return await _ref.read(driveBackupServiceProvider.future);
     } on Object {
-      // Building the service performs the silent authorization check, which
-      // throws when the stored grant was revoked from the Google account page.
-      // That is "not connected" from the user's point of view.
+      // Building the service performs the silent permission check, which
+      // throws when the stored SAF grant was revoked. That is "not connected"
+      // from the user's point of view.
       return null;
     }
   }

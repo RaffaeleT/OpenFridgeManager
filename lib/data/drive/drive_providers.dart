@@ -7,10 +7,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../db/app_database.dart';
 import '../db/database_providers.dart';
 import '../repositories/device_id_provider.dart';
-import 'drive_api_client.dart';
-import 'drive_auth.dart';
+import 'backup_storage_client.dart';
 import 'drive_backup_service.dart';
-import 'googleapis_drive_client.dart';
 
 part 'drive_providers.g.dart';
 
@@ -28,28 +26,26 @@ Future<String> databaseFilePath(Ref ref) async {
   return p.join(directory.path, '${AppDatabase.databaseName}.sqlite');
 }
 
-/// Google authentication for Drive.
-@Riverpod(keepAlive: true)
-DriveAuth driveAuth(Ref ref) => GoogleSignInDriveAuth();
-
-/// A [DriveApiClient] bound to the currently authorized account, or `null`
-/// when the user is not connected.
+/// A [BackupStorageClient] bound to the user's chosen backup folder, or
+/// `null` when no folder has been chosen (or the persisted grant is no longer
+/// valid).
 ///
-/// Returns `null` rather than throwing so callers can distinguish "not signed
-/// in" (a normal state the UI renders as *Not connected*) from a genuine
-/// failure.
+/// Returns `null` rather than throwing so callers can distinguish "not
+/// configured" (a normal state the UI renders as *Not connected*) from a
+/// genuine failure.
+///
+/// TODO(S4): this is a placeholder. `google_sign_in`/`googleapis` no longer
+/// back this provider (removed by S2), but the SAF replacement — reading
+/// `app_settings.backup_folder_uri`, constructing a `SafStorageClient` for it
+/// and checking `hasWritePermission()` — belongs to S4's provider/controller
+/// rewrite, not to this storage-layer refactor. Until S4 lands, this always
+/// reports "no folder chosen".
 @Riverpod(keepAlive: true)
-Future<DriveApiClient?> driveApiClient(Ref ref) async {
-  final auth = ref.watch(driveAuthProvider);
-  final client = await auth.authorizedClient();
-  if (client == null) {
-    return null;
-  }
-  ref.onDispose(client.close);
-  return GoogleApisDriveClient(client);
+Future<BackupStorageClient?> backupStorageClient(Ref ref) async {
+  return null;
 }
 
-/// The backup service, or `null` when no Drive account is connected.
+/// The backup service, or `null` when no backup folder is configured.
 ///
 /// Depends on [databaseProvider], so invalidating the database (which is what
 /// a restore does) also rebuilds the service against the reopened connection —
@@ -57,7 +53,7 @@ Future<DriveApiClient?> driveApiClient(Ref ref) async {
 /// an error nobody would connect to the restore that caused it.
 @Riverpod(keepAlive: true)
 Future<DriveBackupService?> driveBackupService(Ref ref) async {
-  final client = await ref.watch(driveApiClientProvider.future);
+  final client = await ref.watch(backupStorageClientProvider.future);
   if (client == null) {
     return null;
   }

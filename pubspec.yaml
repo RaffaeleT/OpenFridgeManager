@@ -56,6 +56,14 @@ dependencies:
   http: ^1.6.0
   path: ^1.9.1
   path_provider: ^2.1.6
+  # Storage Access Framework client for the backup destination (S2): lets the
+  # app write to and read from a user-chosen folder (`ACTION_OPEN_DOCUMENT_TREE`)
+  # without requesting broad storage permissions. `saf_util` covers directory
+  # listing, deletion and permission checks; `saf_stream` covers the actual
+  # file copy, natively, so a multi-megabyte database snapshot never has to
+  # pass through the Dart heap.
+  saf_util: ^3.1.0
+  saf_stream: ^4.0.1
   # Promoted from dev_dependencies by T11: `SnapshotValidator` opens a
   # downloaded snapshot read-only to run `PRAGMA integrity_check` and read its
   # `user_version` *before* the local database is replaced. That validation is

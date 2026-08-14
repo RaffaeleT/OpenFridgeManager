@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/result.dart';
-import '../../../data/drive/drive_failure_reason.dart';
-import '../../../data/drive/drive_snapshot.dart';
+import '../../../data/drive/backup_failure_reason.dart';
+import '../../../data/drive/backup_snapshot.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../drive_account_controller.dart';
 
@@ -32,7 +32,7 @@ class DriveRestoreDialog extends StatefulWidget {
 }
 
 class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
-  late Future<Result<List<DriveSnapshot>>> _snapshots;
+  late Future<Result<List<BackupSnapshot>>> _snapshots;
 
   @override
   void initState() {
@@ -47,7 +47,7 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
       title: Text(l10n.driveRestoreTitle),
       content: SizedBox(
         width: double.maxFinite,
-        child: FutureBuilder<Result<List<DriveSnapshot>>>(
+        child: FutureBuilder<Result<List<BackupSnapshot>>>(
           future: _snapshots,
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
@@ -58,12 +58,12 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
             }
             final result = snapshot.data!;
             return switch (result) {
-              FailureResult<List<DriveSnapshot>>(:final failure) => Text(
+              FailureResult<List<BackupSnapshot>>(:final failure) => Text(
                 driveFailureMessage(l10n, failure),
               ),
-              Success<List<DriveSnapshot>>(:final value) when value.isEmpty =>
+              Success<List<BackupSnapshot>>(:final value) when value.isEmpty =>
                 Text(l10n.driveRestoreEmpty),
-              Success<List<DriveSnapshot>>(:final value) => ListView.builder(
+              Success<List<BackupSnapshot>>(:final value) => ListView.builder(
                 shrinkWrap: true,
                 itemCount: value.length,
                 itemBuilder: (context, index) =>
@@ -83,10 +83,10 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
     );
   }
 
-  Widget _snapshotTile(BuildContext context, DriveSnapshot snapshot) {
+  Widget _snapshotTile(BuildContext context, BackupSnapshot snapshot) {
     final l10n = AppLocalizations.of(context)!;
     return ListTile(
-      key: Key('drive_snapshot_${snapshot.id}'),
+      key: Key('drive_snapshot_${snapshot.uri}'),
       title: Text(formatSnapshotDate(context, snapshot.createdAt)),
       subtitle: Text(
         l10n.driveRestoreSnapshotSubtitle(
@@ -108,7 +108,7 @@ Future<Result<void>?> showDriveRestoreFlow({
   required BuildContext context,
   required DriveAccountController controller,
 }) async {
-  final selected = await showDialog<DriveSnapshot>(
+  final selected = await showDialog<BackupSnapshot>(
     context: context,
     builder: (_) => DriveRestoreDialog(controller: controller),
   );
@@ -167,21 +167,22 @@ String formatBytes(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-/// Maps a Drive [failure] onto a localized, actionable message.
+/// Maps a backup [failure] onto a localized, actionable message.
 ///
-/// Switches on the typed [DriveFailureReason] rather than the message text so
+/// Switches on the typed [BackupFailureReason] rather than the message text so
 /// the user is told the one thing that differs between these cases: what *they*
 /// can do about it.
+///
+/// TODO(S5): `folderNotChosen` and `permissionRevoked` fall back to the
+/// generic message below because the SAF-specific l10n strings for them do
+/// not exist yet; wiring proper copy for those two reasons is S5's job, not
+/// this storage-layer refactor's.
 String driveFailureMessage(AppLocalizations l10n, Failure failure) {
   return switch (failure.cause) {
-    DriveFailureReason.notAuthenticated => l10n.driveErrorNotAuthenticated,
-    DriveFailureReason.notAuthorized => l10n.driveErrorNotAuthorized,
-    DriveFailureReason.network => l10n.driveErrorNetwork,
-    DriveFailureReason.quota => l10n.driveErrorQuota,
-    DriveFailureReason.corruptedSnapshot => l10n.driveErrorCorruptedSnapshot,
-    DriveFailureReason.incompatibleSchema => l10n.driveErrorIncompatibleSchema,
-    DriveFailureReason.io => l10n.driveErrorIo,
-    DriveFailureReason.snapshotNotFound => l10n.driveErrorSnapshotNotFound,
+    BackupFailureReason.corruptedSnapshot => l10n.driveErrorCorruptedSnapshot,
+    BackupFailureReason.incompatibleSchema => l10n.driveErrorIncompatibleSchema,
+    BackupFailureReason.io => l10n.driveErrorIo,
+    BackupFailureReason.snapshotNotFound => l10n.driveErrorSnapshotNotFound,
     _ => l10n.driveErrorUnexpected,
   };
 }

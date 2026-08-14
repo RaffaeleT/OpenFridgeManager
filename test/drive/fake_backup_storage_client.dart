@@ -1,33 +1,33 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:open_fridge_manager/data/drive/drive_api_client.dart';
-import 'package:open_fridge_manager/data/drive/drive_snapshot.dart';
+import 'package:open_fridge_manager/data/drive/backup_snapshot.dart';
+import 'package:open_fridge_manager/data/drive/backup_storage_client.dart';
 
-/// An in-memory [DriveApiClient].
+/// An in-memory [BackupStorageClient].
 ///
 /// Every test in `test/drive/` goes through this: nothing here opens a socket,
-/// reads a credential, or touches the user's Drive. Uploaded bytes are kept in
-/// memory so a test can round-trip a real database through "Drive" and assert
-/// on what comes back.
-class FakeDriveApiClient implements DriveApiClient {
-  /// Uploaded snapshot contents, keyed by Drive file id.
+/// reads a credential, or touches a real SAF-backed folder. Uploaded bytes are
+/// kept in memory so a test can round-trip a real database through "storage"
+/// and assert on what comes back.
+class FakeBackupStorageClient implements BackupStorageClient {
+  /// Uploaded snapshot contents, keyed by document URI.
   final Map<String, Uint8List> contents = <String, Uint8List>{};
 
-  /// Snapshot metadata, keyed by Drive file id.
-  final Map<String, DriveSnapshot> snapshots = <String, DriveSnapshot>{};
+  /// Snapshot metadata, keyed by document URI.
+  final Map<String, BackupSnapshot> snapshots = <String, BackupSnapshot>{};
 
-  /// File ids passed to [deleteSnapshot], in call order.
+  /// URIs passed to [deleteSnapshot], in call order.
   final List<String> deleted = <String>[];
 
   /// Names passed to [uploadSnapshot], in call order.
   final List<String> uploaded = <String>[];
 
   /// When set, every call throws this instead of succeeding.
-  DriveApiException? failure;
+  BackupStorageException? failure;
 
   /// When set, [downloadSnapshot] throws this.
-  DriveApiException? downloadFailure;
+  BackupStorageException? downloadFailure;
 
   /// When set, [downloadSnapshot] writes these bytes instead of the stored
   /// content — used to simulate a corrupted or truncated download.
@@ -36,25 +36,25 @@ class FakeDriveApiClient implements DriveApiClient {
   int _nextId = 0;
 
   /// Seeds a snapshot with [name] and optional [bytes].
-  DriveSnapshot seed(String name, {List<int>? bytes}) {
-    final id = 'file-${_nextId++}';
-    final parsed = DriveSnapshotNaming.parse(name);
+  BackupSnapshot seed(String name, {List<int>? bytes}) {
+    final uri = 'content://fake/file-${_nextId++}';
+    final parsed = BackupSnapshotNaming.parse(name);
     final data = Uint8List.fromList(bytes ?? const <int>[]);
-    final snapshot = DriveSnapshot(
-      id: id,
+    final snapshot = BackupSnapshot(
+      uri: uri,
       name: name,
       createdAt: parsed?.createdAt ?? DateTime.utc(2026),
       sizeBytes: data.length,
       schemaVersion: parsed?.schemaVersion,
       deviceId: parsed?.deviceId,
     );
-    contents[id] = data;
-    snapshots[id] = snapshot;
+    contents[uri] = data;
+    snapshots[uri] = snapshot;
     return snapshot;
   }
 
   @override
-  Future<List<DriveSnapshot>> listSnapshots() async {
+  Future<List<BackupSnapshot>> listSnapshots() async {
     _maybeThrow();
     final all = snapshots.values.toList()
       // Same ordering contract as the real client: newest first, by name.
@@ -63,7 +63,7 @@ class FakeDriveApiClient implements DriveApiClient {
   }
 
   @override
-  Future<DriveSnapshot> uploadSnapshot({
+  Future<BackupSnapshot> uploadSnapshot({
     required String fileName,
     required File file,
   }) async {
@@ -75,27 +75,27 @@ class FakeDriveApiClient implements DriveApiClient {
 
   @override
   Future<void> downloadSnapshot({
-    required String fileId,
+    required String uri,
     required File destination,
   }) async {
     _maybeThrow();
     if (downloadFailure != null) {
       throw downloadFailure!;
     }
-    final data = downloadOverride ?? contents[fileId];
+    final data = downloadOverride ?? contents[uri];
     if (data == null) {
-      throw const DriveApiException('Not found', statusCode: 404);
+      throw const BackupStorageException('Not found');
     }
     await destination.parent.create(recursive: true);
     await destination.writeAsBytes(data);
   }
 
   @override
-  Future<void> deleteSnapshot(String fileId) async {
+  Future<void> deleteSnapshot(String uri) async {
     _maybeThrow();
-    deleted.add(fileId);
-    snapshots.remove(fileId);
-    contents.remove(fileId);
+    deleted.add(uri);
+    snapshots.remove(uri);
+    contents.remove(uri);
   }
 
   void _maybeThrow() {

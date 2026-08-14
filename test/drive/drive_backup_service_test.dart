@@ -5,26 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/core/result.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
-import 'package:open_fridge_manager/data/drive/drive_api_client.dart';
+import 'package:open_fridge_manager/data/drive/backup_failure_reason.dart';
+import 'package:open_fridge_manager/data/drive/backup_snapshot.dart';
+import 'package:open_fridge_manager/data/drive/backup_storage_client.dart';
 import 'package:open_fridge_manager/data/drive/drive_backup_service.dart';
-import 'package:open_fridge_manager/data/drive/drive_failure_reason.dart';
-import 'package:open_fridge_manager/data/drive/drive_snapshot.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import 'drive_test_support.dart';
-import 'fake_drive_api_client.dart';
+import 'fake_backup_storage_client.dart';
 
 void main() {
   late Directory dir;
   late String dbPath;
-  late FakeDriveApiClient client;
+  late FakeBackupStorageClient client;
   late AppDatabase database;
 
   setUp(() async {
     dir = createTempDir('backup');
     dbPath = databasePathIn(dir);
-    client = FakeDriveApiClient();
+    client = FakeBackupStorageClient();
     database = openFileDatabase(dbPath);
     await database.appSettingsDao.ensureSettings();
     await insertMarkerProduct(database, 'Original');
@@ -97,25 +97,17 @@ void main() {
       );
     });
 
-    test('maps an offline upload onto a network failure', () async {
-      client.failure = const DriveApiException('No route to host');
+    test('maps a storage failure onto a typed failure', () async {
+      client.failure = const BackupStorageException('No route to host');
       final service = buildService();
 
       final result = await service.backupNow();
 
-      expect(result.failureOrNull?.cause, DriveFailureReason.network);
-    });
-
-    test('maps a full Drive onto a quota failure', () async {
-      client.failure = const DriveApiException(
-        'The user has exceeded their Drive storage quota',
-        statusCode: 403,
-      );
-      final service = buildService();
-
-      final result = await service.backupNow();
-
-      expect(result.failureOrNull?.cause, DriveFailureReason.quota);
+      // TODO(S3): `_failureFrom` is a placeholder that maps every storage
+      // failure onto `unexpected` (see `DriveBackupService`); distinguishing
+      // `folderNotChosen`/`permissionRevoked`/etc. from a `SafStorageClient`
+      // error is S3's job.
+      expect(result.failureOrNull?.cause, BackupFailureReason.unexpected);
     });
   });
 
@@ -123,7 +115,7 @@ void main() {
     test('keeps the newest N snapshots and deletes the rest', () async {
       for (var day = 1; day <= 8; day++) {
         client.seed(
-          DriveSnapshotNaming.buildFileName(
+          BackupSnapshotNaming.buildFileName(
             createdAt: DateTime.utc(2026, 8, day),
             schemaVersion: kSchemaVersion,
             deviceId: 'device-abcdef123456',
@@ -149,7 +141,7 @@ void main() {
 
     test('keeps everything when under the retention limit', () async {
       client.seed(
-        DriveSnapshotNaming.buildFileName(
+        BackupSnapshotNaming.buildFileName(
           createdAt: DateTime.utc(2026, 8),
           schemaVersion: kSchemaVersion,
           deviceId: 'device-abcdef123456',
@@ -169,7 +161,7 @@ void main() {
       client.seed('some-other-app-file.json');
       for (var day = 1; day <= 6; day++) {
         client.seed(
-          DriveSnapshotNaming.buildFileName(
+          BackupSnapshotNaming.buildFileName(
             createdAt: DateTime.utc(2026, 8, day),
             schemaVersion: kSchemaVersion,
             deviceId: 'device-abcdef123456',
@@ -189,7 +181,7 @@ void main() {
     /// Replaces the live database with [snapshot], reopening as the app does.
     Future<Result<void>> runRestore(
       DriveBackupService service,
-      DriveSnapshot snapshot, {
+      BackupSnapshot snapshot, {
       bool failReopen = false,
     }) {
       return service.restore(
@@ -210,13 +202,13 @@ void main() {
     }
 
     /// Seeds Drive with a valid snapshot whose marker product is [marker].
-    Future<DriveSnapshot> seedValidSnapshot(String marker) async {
+    Future<BackupSnapshot> seedValidSnapshot(String marker) async {
       final path = p.join(dir.path, 'seed-$marker.sqlite');
       await buildDatabaseFile(path, marker);
       final bytes = await File(path).readAsBytes();
       await File(path).delete();
       return client.seed(
-        DriveSnapshotNaming.buildFileName(
+        BackupSnapshotNaming.buildFileName(
           createdAt: DateTime.utc(2026, 8, 10),
           schemaVersion: kSchemaVersion,
           deviceId: 'other-device',
@@ -264,7 +256,7 @@ void main() {
 
         expect(
           result.failureOrNull?.cause,
-          DriveFailureReason.corruptedSnapshot,
+          BackupFailureReason.corruptedSnapshot,
         );
         // Never closed, because validation rejected the candidate before the
         // swap sequence began.
@@ -279,7 +271,7 @@ void main() {
       raw.execute('PRAGMA user_version = ${kSchemaVersion + 1}');
       raw.close();
       final snapshot = client.seed(
-        DriveSnapshotNaming.buildFileName(
+        BackupSnapshotNaming.buildFileName(
           createdAt: DateTime.utc(2026, 8, 11),
           schemaVersion: kSchemaVersion + 1,
           deviceId: 'newer-device',
@@ -293,7 +285,7 @@ void main() {
 
       expect(
         result.failureOrNull?.cause,
-        DriveFailureReason.incompatibleSchema,
+        BackupFailureReason.incompatibleSchema,
       );
       expect(await productNames(database), <String>['Original']);
       expect(service.swapper.safetyFile.existsSync(), isFalse);
@@ -301,12 +293,13 @@ void main() {
 
     test('a failed download leaves the original database untouched', () async {
       final snapshot = await seedValidSnapshot('FromBackup');
-      client.downloadFailure = const DriveApiException('Connection reset');
+      client.downloadFailure = const BackupStorageException('Connection reset');
       final service = buildService();
 
       final result = await runRestore(service, snapshot);
 
-      expect(result.failureOrNull?.cause, DriveFailureReason.network);
+      // TODO(S3): see the note on `_failureFrom` above.
+      expect(result.failureOrNull?.cause, BackupFailureReason.unexpected);
       expect(await productNames(database), <String>['Original']);
     });
 

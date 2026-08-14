@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/result.dart';
-import '../../data/drive/drive_failure_reason.dart';
-import '../../data/drive/drive_snapshot.dart';
+import '../../data/drive/backup_failure_reason.dart';
+import '../../data/drive/backup_snapshot.dart';
 import 'drive_account_controller_impl.dart';
 
 part 'drive_account_controller.g.dart';
@@ -42,7 +42,7 @@ abstract interface class DriveAccountController {
   /// data with, and a restore flow that cannot name its snapshots would force
   /// a blind "restore the latest" — the one shape of the feature that makes an
   /// accidental, unrecoverable overwrite most likely.
-  Future<Result<List<DriveSnapshot>>> listSnapshots();
+  Future<Result<List<BackupSnapshot>>> listSnapshots();
 
   /// Replaces the local database with [snapshot].
   ///
@@ -53,7 +53,7 @@ abstract interface class DriveAccountController {
   /// On success the database has been reopened against the restored file and
   /// the provider graph rebuilt; on failure the previous database is still in
   /// place and usable — see `DriveBackupService.restore`.
-  Future<Result<void>> restore(DriveSnapshot snapshot);
+  Future<Result<void>> restore(BackupSnapshot snapshot);
 }
 
 /// The [DriveAccountController] used by the app.
@@ -70,8 +70,8 @@ class UnavailableDriveAccountController implements DriveAccountController {
   const UnavailableDriveAccountController();
 
   static const Failure _unavailable = Failure(
-    'Google Drive is not available.',
-    cause: DriveFailureReason.notAuthenticated,
+    'Backup is not available.',
+    cause: BackupFailureReason.folderNotChosen,
   );
 
   @override
@@ -84,10 +84,10 @@ class UnavailableDriveAccountController implements DriveAccountController {
   Future<Result<void>> backupNow() async => const Result.failure(_unavailable);
 
   @override
-  Future<Result<List<DriveSnapshot>>> listSnapshots() async =>
+  Future<Result<List<BackupSnapshot>>> listSnapshots() async =>
       const Result.failure(_unavailable);
 
   @override
-  Future<Result<void>> restore(DriveSnapshot snapshot) async =>
+  Future<Result<void>> restore(BackupSnapshot snapshot) async =>
       const Result.failure(_unavailable);
 }

@@ -6,13 +6,14 @@ import 'package:path/path.dart' as p;
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/migrations/schema_migrations.dart';
+import 'backup_failure_reason.dart';
+import 'backup_snapshot.dart';
+import 'backup_storage_client.dart';
 import 'database_file_swapper.dart';
-import 'drive_api_client.dart';
-import 'drive_failure_reason.dart';
-import 'drive_snapshot.dart';
 import 'snapshot_validator.dart';
 
-/// Creates, prunes and restores database snapshots on Google Drive.
+/// Creates, prunes and restores database snapshots in the chosen backup
+/// folder.
 ///
 /// # Snapshot, not sync
 ///
@@ -50,7 +51,7 @@ class DriveBackupService {
   final AppDatabase database;
 
   /// The Drive API this service uploads to and downloads from.
-  final DriveApiClient client;
+  final BackupStorageClient client;
 
   /// Absolute path of the live database file.
   final String databasePath;
@@ -89,7 +90,7 @@ class DriveBackupService {
       DatabaseFileSwapper(databasePath: databasePath);
 
   /// Uploads a fresh snapshot and prunes old ones.
-  Future<Result<DriveSnapshot>> backupNow() async {
+  Future<Result<BackupSnapshot>> backupNow() async {
     final staging = File(p.join(workingDirectory, stagingFileName));
     try {
       await _createSnapshotFile(staging);
@@ -101,13 +102,13 @@ class DriveBackupService {
       return Result.failure(
         Failure(
           'Could not create a snapshot of the local database: $e',
-          cause: DriveFailureReason.io,
+          cause: BackupFailureReason.io,
         ),
       );
     }
 
     try {
-      final name = DriveSnapshotNaming.buildFileName(
+      final name = BackupSnapshotNaming.buildFileName(
         createdAt: _now(),
         schemaVersion: kSchemaVersion,
         deviceId: deviceId,
@@ -123,7 +124,7 @@ class DriveBackupService {
       await _pruneOldSnapshots();
 
       return Result.success(uploaded);
-    } on DriveApiException catch (e) {
+    } on BackupStorageException catch (e) {
       return Result.failure(_failureFrom(e));
     } finally {
       await _deleteQuietly(staging);
@@ -131,10 +132,10 @@ class DriveBackupService {
   }
 
   /// Lists the snapshots available for restore, newest first.
-  Future<Result<List<DriveSnapshot>>> listSnapshots() async {
+  Future<Result<List<BackupSnapshot>>> listSnapshots() async {
     try {
       return Result.success(await client.listSnapshots());
-    } on DriveApiException catch (e) {
+    } on BackupStorageException catch (e) {
       return Result.failure(_failureFrom(e));
     }
   }
@@ -165,7 +166,7 @@ class DriveBackupService {
   /// reopening the database is a Riverpod concern (invalidating
   /// `databaseProvider`) that this data-layer class must not reach into.
   Future<Result<void>> restore(
-    DriveSnapshot snapshot, {
+    BackupSnapshot snapshot, {
     required Future<void> Function() beforeSwap,
     required Future<void> Function() afterSwap,
   }) async {
@@ -174,8 +175,8 @@ class DriveBackupService {
 
     // Step 1: download.
     try {
-      await client.downloadSnapshot(fileId: snapshot.id, destination: incoming);
-    } on DriveApiException catch (e) {
+      await client.downloadSnapshot(uri: snapshot.uri, destination: incoming);
+    } on BackupStorageException catch (e) {
       await _deleteQuietly(incoming);
       return Result.failure(_failureFrom(e));
     } on FileSystemException catch (e) {
@@ -183,7 +184,7 @@ class DriveBackupService {
       return Result.failure(
         Failure(
           'Could not write the downloaded snapshot: ${e.message}',
-          cause: DriveFailureReason.io,
+          cause: BackupFailureReason.io,
         ),
       );
     }
@@ -218,7 +219,7 @@ class DriveBackupService {
       return Result.failure(
         Failure(
           'Could not replace the local database: ${e.message}',
-          cause: DriveFailureReason.io,
+          cause: BackupFailureReason.io,
         ),
       );
     }
@@ -252,7 +253,7 @@ class DriveBackupService {
         Failure(
           'The restored database could not be opened; the previous database '
           'has been kept.',
-          cause: DriveFailureReason.corruptedSnapshot,
+          cause: BackupFailureReason.corruptedSnapshot,
         ),
       );
     } finally {
@@ -300,35 +301,24 @@ class DriveBackupService {
       final expired = snapshots.sublist(retainedSnapshots);
       for (final snapshot in expired) {
         try {
-          await client.deleteSnapshot(snapshot.id);
-        } on DriveApiException {
+          await client.deleteSnapshot(snapshot.uri);
+        } on BackupStorageException {
           // One stubborn file must not stop the rest of the pass.
           continue;
         }
       }
-    } on DriveApiException {
+    } on BackupStorageException {
       return;
     }
   }
 
-  Failure _failureFrom(DriveApiException e) {
-    final reason = switch (e.statusCode) {
-      401 || 403 when _isAuthMessage(e) => DriveFailureReason.notAuthorized,
-      401 => DriveFailureReason.notAuthenticated,
-      403 => DriveFailureReason.quota,
-      404 => DriveFailureReason.snapshotNotFound,
-      429 => DriveFailureReason.quota,
-      null when e.isNetwork => DriveFailureReason.network,
-      _ => DriveFailureReason.unexpected,
-    };
-    return Failure(e.message, cause: reason);
-  }
-
-  static bool _isAuthMessage(DriveApiException e) {
-    final message = e.message.toLowerCase();
-    return message.contains('insufficient') ||
-        message.contains('scope') ||
-        message.contains('unauthorized');
+  // TODO(S3): this mapping is a placeholder kept only so the SAF seam
+  // compiles. It does not yet distinguish `folderNotChosen`,
+  // `permissionRevoked` or a real `snapshotNotFound` signal from
+  // `SafStorageClient` — that error-mapping redesign, together with
+  // configurable retention, is S3's job (see the refactor plan).
+  Failure _failureFrom(BackupStorageException e) {
+    return Failure(e.message, cause: BackupFailureReason.unexpected);
   }
 
   Future<void> _deleteQuietly(File file) async {

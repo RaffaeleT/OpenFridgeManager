@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
-import 'package:open_fridge_manager/data/drive/drive_failure_reason.dart';
+import 'package:open_fridge_manager/data/drive/backup_failure_reason.dart';
 import 'package:open_fridge_manager/data/drive/snapshot_validator.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
@@ -37,7 +37,7 @@ void main() {
     final result = await validator.validate(File(path));
 
     expect(result.isValid, isFalse);
-    expect(result.reason, DriveFailureReason.corruptedSnapshot);
+    expect(result.reason, BackupFailureReason.corruptedSnapshot);
   });
 
   test('rejects an empty file', () async {
@@ -47,7 +47,7 @@ void main() {
     final result = await validator.validate(File(path));
 
     expect(result.isValid, isFalse);
-    expect(result.reason, DriveFailureReason.corruptedSnapshot);
+    expect(result.reason, BackupFailureReason.corruptedSnapshot);
   });
 
   test('rejects a missing file', () async {
@@ -56,7 +56,7 @@ void main() {
     );
 
     expect(result.isValid, isFalse);
-    expect(result.reason, DriveFailureReason.corruptedSnapshot);
+    expect(result.reason, BackupFailureReason.corruptedSnapshot);
   });
 
   test('rejects a snapshot from a newer schema version', () async {
@@ -72,7 +72,7 @@ void main() {
     expect(result.isValid, isFalse);
     expect(
       result.reason,
-      DriveFailureReason.incompatibleSchema,
+      BackupFailureReason.incompatibleSchema,
       reason: 'restoring a future schema would leave an unreadable database',
     );
   });
@@ -103,7 +103,7 @@ void main() {
     final result = await validator.validate(File(path));
 
     expect(result.isValid, isFalse);
-    expect(result.reason, DriveFailureReason.corruptedSnapshot);
+    expect(result.reason, BackupFailureReason.corruptedSnapshot);
     expect(result.message, contains('product_items'));
   });
 
@@ -125,7 +125,7 @@ void main() {
     final result = await validator.validate(File(path));
 
     expect(result.isValid, isFalse);
-    expect(result.reason, DriveFailureReason.corruptedSnapshot);
+    expect(result.reason, BackupFailureReason.corruptedSnapshot);
   });
 
   test('does not leave journal files next to the candidate', () async {
