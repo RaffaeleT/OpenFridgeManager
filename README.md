@@ -62,12 +62,54 @@ A navigation rail ties these pages together.
 
 ## Tech stack
 
-- **Framework**: [Flutter](https://flutter.dev/)
-- **UI**: Material Design
-- **Storage**: local, on-device
-- **Sync**: the user's own Google Drive — no external backend
-- **Product data**: [Open Food Facts](https://world.openfoodfacts.org/)
+- **Framework**: [Flutter](https://flutter.dev/) 3.47.x / Dart 3.13.x
+- **UI**: Material 3, [go_router](https://pub.dev/packages/go_router) for navigation, [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) for state management
+- **Storage**: local, on-device SQLite via [drift](https://pub.dev/packages/drift)
+- **Sync**: the user's own Google Drive (`drive.appdata` scope, via [google_sign_in](https://pub.dev/packages/google_sign_in) and [googleapis](https://pub.dev/packages/googleapis)) — no external backend; see [ADR-04](docs/adr/0004-backup-drive-snapshot.md)
+- **Barcode scanning**: [mobile_scanner](https://pub.dev/packages/mobile_scanner)
+- **Expiry date OCR**: [google_mlkit_text_recognition](https://pub.dev/packages/google_mlkit_text_recognition)
+- **Product data**: [Open Food Facts](https://world.openfoodfacts.org/) (read, and opt-in write via the [`openfoodfacts`](https://pub.dev/packages/openfoodfacts) package)
 - **Platform**: Android first (targeted first release: 2026-08-12), other platforms to follow
+
+## Project structure
+
+```
+lib/
+  core/        # theme, router, cross-cutting utilities (e.g. Result type)
+  data/        # drift database, DAOs, migrations, Drive backup/restore, OCR, repositories
+  domain/      # entities and pure business logic (expiry status, inventory queries)
+  features/    # one folder per screen/flow (home, overview, inventory, scan, settings, detail)
+  l10n/        # generated localizations
+  shared/      # widgets reused across features
+test/          # mirrors lib/, one test file per unit under test
+android/       # Android embedding (the only platform target so far)
+docs/
+  adr/         # architecture decision records — read these before changing schema, sync, status logic, or the OFF category mapping
+  dev-environment.md   # full environment setup: Flutter/Android SDK, emulator, Open Food Facts
+  drive-setup.md       # Google Cloud project / Drive API / OAuth client setup
+  release.md           # Android release signing and its link to Google Drive OAuth
+  housekeeping.md      # working notes and UX/UI requirements behind this README
+```
+
+## Building and running
+
+Prerequisites: Flutter 3.47.x (with a matching Dart SDK), the Android SDK, and JDK 17. See [`docs/dev-environment.md`](docs/dev-environment.md) for a full from-scratch setup guide (Android Studio, emulator, PATH/environment variables).
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter run                 # requires a connected device or emulator
+flutter build apk --debug   # debug APK, signed with the debug key
+flutter build apk --release # release APK — see docs/release.md before distributing one
+```
+
+### External prerequisites not yet configured in this repository
+
+Two features depend on external accounts/projects that must be set up separately — the app runs and is usable without them, but these specific features will not work until configured:
+
+- **Google Drive backup/restore** — needs a Google Cloud project with the Drive API enabled and OAuth clients registered (one per signing key: debug and release have different SHA-1 fingerprints). See [`docs/drive-setup.md`](docs/drive-setup.md) for the setup and [`docs/release.md`](docs/release.md) for what changes once you build a signed release.
+- **Contributing new products to Open Food Facts** — an opt-in Settings feature that needs an [Open Food Facts](https://world.openfoodfacts.org/) account for authenticated writes. See [`docs/dev-environment.md` §9](docs/dev-environment.md#9-open-food-facts).
 
 ## Roadmap
 
@@ -78,6 +120,6 @@ A navigation rail ties these pages together.
 
 ## Project status
 
-OpenFridgeManager is currently in the design phase. See [`docs/housekeeping.md`](docs/housekeeping.md) for the working notes behind this README, and [`docs/adr/`](docs/adr) for architecture decision records.
+OpenFridgeManager's first release is in active development on Android. The core inventory workflow (scan-first add/remove/expiry, dashboards, Open Food Facts recognition, Google Drive backup/restore) is implemented and tested; see [`docs/adr/`](docs/adr) (index: [`docs/adr/README.md`](docs/adr/README.md)) for the architectural decisions behind the schema/sync design, the computed product status, the Open Food Facts category mapping, and the Drive backup strategy. [`docs/housekeeping.md`](docs/housekeeping.md) has the working notes and UX/UI requirements behind this README.
 
-To set up a development machine from scratch (Flutter SDK, Android toolchain, Google Cloud project, Open Food Facts), follow [`docs/dev-environment.md`](docs/dev-environment.md).
+To set up a development machine from scratch (Flutter SDK, Android toolchain, Google Cloud project, Open Food Facts), follow [`docs/dev-environment.md`](docs/dev-environment.md). To produce and sign a release build, follow [`docs/release.md`](docs/release.md).

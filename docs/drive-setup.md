@@ -129,12 +129,15 @@ Con lo stesso comando, puntando al proprio keystore di release:
 keytool -list -v -alias <alias-della-chiave> -keystore <percorso-del-keystore.jks>
 ```
 
-> **Stato attuale del progetto**: `android/app/build.gradle.kts` firma la build
-> di release **con la chiave di debug** (c'è un `TODO` esplicito nel file). Fino
-> a quando non verrà configurato un keystore di release vero, il solo OAuth
-> client con lo SHA-1 di debug è sufficiente anche per `flutter run --release`.
-> Prima di una distribuzione reale vanno fatte entrambe le cose: creare il
-> keystore di release e registrarne lo SHA-1 come ulteriore OAuth client.
+> **Stato attuale del progetto**: `android/app/build.gradle.kts` legge la
+> signing config di release da `android/key.properties` (non committato) e, se
+> quel file manca, **ricade sulla chiave di debug** stampando un warning
+> esplicito in console — vedi [`docs/release.md`](release.md). Finché non è
+> stato generato un keystore di release vero, il solo OAuth client con lo
+> SHA-1 di debug è sufficiente anche per `flutter build apk --release`. Prima
+> di una distribuzione reale vanno fatte entrambe le cose: generare il
+> keystore di release (procedura in `docs/release.md`) e registrarne lo SHA-1
+> come ulteriore OAuth client qui sopra.
 
 ## 6. Verificare
 
@@ -169,3 +172,6 @@ con `spaces=appDataFolder`.
 - `lib/data/drive/drive_auth.dart` — flusso di autenticazione e autorizzazione
   incrementale.
 - `docs/dev-environment.md` — toolchain (JDK, Android SDK) di questo progetto.
+- [`docs/release.md`](release.md) — come generare il keystore di release e
+  perché il suo SHA-1 va registrato qui sopra prima di distribuire una build
+  firmata.
