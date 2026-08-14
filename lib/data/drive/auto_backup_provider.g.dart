@@ -99,7 +99,7 @@ final class AutoBackupSchedulerProvider
 }
 
 String _$autoBackupSchedulerHash() =>
-    r'795d8a246f44935e6eab4f42abb8d35873219005';
+    r'08474c6202e5df7aa372e40084678f7b761f26f8';
 
 /// Subscribes the [autoBackupScheduler] to inventory changes.
 ///

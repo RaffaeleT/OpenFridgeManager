@@ -3,34 +3,35 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/result.dart';
 import '../../data/drive/backup_failure_reason.dart';
 import '../../data/drive/backup_snapshot.dart';
-import 'drive_account_controller_impl.dart';
+import 'backup_destination_controller_impl.dart';
 
-part 'drive_account_controller.g.dart';
+part 'backup_destination_controller.g.dart';
 
-/// Abstraction of the Google Drive account/backup flow, so Settings can
-/// render connect/disconnect/backup controls without depending on
-/// `google_sign_in` or `googleapis`.
+/// Abstraction of the backup destination flow, so Settings can render
+/// choose/forget/backup controls without depending on `saf_util`/
+/// `saf_stream` directly.
 ///
-/// T11 provides the real implementation in `drive_account_controller_impl.dart`
-/// and overrides [driveAccountControllerProvider] with it. The `autoBackup`
+/// [BackupDestinationControllerImpl] provides the real implementation,
+/// backed by the Storage Access Framework folder picker. The `autoBackup`
 /// toggle and `lastBackupAt` display are handled by Settings directly through
-/// `AppSettingsRepository`, independently of this controller. No network call
-/// and no `google_sign_in`/`googleapis` dependency belongs in this file.
-abstract interface class DriveAccountController {
-  /// Starts the Google sign-in flow and, on success, records the backup
+/// `AppSettingsRepository`, independently of this controller.
+abstract interface class BackupDestinationController {
+  /// Opens the SAF folder picker and, on success, records the chosen
   /// destination in `app_settings` (via
   /// `AppSettingsRepository.setBackupFolder`).
   ///
-  /// Returns `true` when a connection was established.
-  Future<bool> connect();
+  /// Returns `true` when a folder was chosen and recorded, `false` when the
+  /// user dismissed the picker without choosing one — that is a deliberate
+  /// cancellation, not a failure, and settings are left untouched.
+  Future<bool> chooseFolder();
 
-  /// Signs out of the connected Drive account and clears the recorded backup
-  /// destination (`app_settings.backup_folder_uri` / `backup_folder_name`).
-  Future<void> disconnect();
+  /// Clears the recorded backup destination (`app_settings.backup_folder_uri`
+  /// / `backup_folder_name`).
+  Future<void> forgetFolder();
 
   /// Triggers a manual, on-demand backup right now.
   ///
-  /// Uploads a snapshot of the local database to the Drive `appDataFolder`
+  /// Uploads a snapshot of the local database to the chosen backup folder
   /// and, on success, records the timestamp via
   /// `AppSettingsRepository.setLastBackupAt`.
   Future<Result<void>> backupNow();
@@ -56,18 +57,21 @@ abstract interface class DriveAccountController {
   Future<Result<void>> restore(BackupSnapshot snapshot);
 }
 
-/// The [DriveAccountController] used by the app.
+/// The [BackupDestinationController] used by the app.
 @Riverpod(keepAlive: true)
-DriveAccountController driveAccountController(Ref ref) =>
-    DriveAccountControllerImpl(ref);
+BackupDestinationController backupDestinationController(Ref ref) =>
+    BackupDestinationControllerImpl(ref);
 
-/// A [DriveAccountController] that reports every operation as unavailable.
+/// A [BackupDestinationController] that reports every operation as
+/// unavailable.
 ///
-/// Used as an override in widget tests that render Settings without a Drive
-/// stack, so no test can reach `google_sign_in` or the network.
-class UnavailableDriveAccountController implements DriveAccountController {
+/// Used as an override in widget tests that render Settings without a
+/// backup stack, so no test can reach `saf_util`/`saf_stream` or the
+/// filesystem outside its own fixtures.
+class UnavailableBackupDestinationController
+    implements BackupDestinationController {
   /// Creates the unavailable controller.
-  const UnavailableDriveAccountController();
+  const UnavailableBackupDestinationController();
 
   static const Failure _unavailable = Failure(
     'Backup is not available.',
@@ -75,10 +79,10 @@ class UnavailableDriveAccountController implements DriveAccountController {
   );
 
   @override
-  Future<bool> connect() async => false;
+  Future<bool> chooseFolder() async => false;
 
   @override
-  Future<void> disconnect() async {}
+  Future<void> forgetFolder() async {}
 
   @override
   Future<Result<void>> backupNow() async => const Result.failure(_unavailable);

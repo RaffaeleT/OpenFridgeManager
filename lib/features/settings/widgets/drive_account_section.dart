@@ -4,17 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/result.dart';
 import '../../../data/repositories/repository_providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../drive_account_controller.dart';
+import '../backup_destination_controller.dart';
 import '../settings_providers.dart';
 import 'drive_restore_dialog.dart';
 
-/// Settings section: Google Drive account status, connect/disconnect,
+/// Settings section: backup destination status, choose/forget folder,
 /// automatic backup toggle, and last backup timestamp.
 ///
 /// The `autoBackup` toggle and `lastBackupAt` display are backed directly by
-/// `AppSettingsRepository`, so they work today. `connect`/`disconnect`/
-/// `backupNow` go through [DriveAccountController], a placeholder until T11
-/// implements the real Google sign-in and Drive upload flow.
+/// `AppSettingsRepository`, so they work today. `chooseFolder`/`forgetFolder`/
+/// `backupNow` go through [BackupDestinationController].
+///
+/// TODO(S5): this section (and its l10n strings, still named
+/// `settingsDrive*`/`drive*`) still reads as a Google Drive account flow —
+/// the UI redesign for the SAF folder picker belongs to S5, not this
+/// provider/controller rewrite.
 class DriveAccountSection extends ConsumerWidget {
   const DriveAccountSection({super.key});
 
@@ -22,7 +26,7 @@ class DriveAccountSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final repository = ref.watch(appSettingsRepositoryProvider);
-    final controller = ref.watch(driveAccountControllerProvider);
+    final controller = ref.watch(backupDestinationControllerProvider);
     final settingsAsync = ref.watch(watchAppSettingsProvider);
     final settings = settingsAsync.value;
     // Schema v2: the configured backup destination, not the Drive account
@@ -56,16 +60,15 @@ class DriveAccountSection extends ConsumerWidget {
                 ? OutlinedButton(
                     key: const Key('settings_drive_disconnect'),
                     onPressed: () async {
-                      await controller.disconnect();
-                      await repository.setBackupFolder(uri: null);
+                      await controller.forgetFolder();
                     },
                     child: Text(l10n.settingsDriveDisconnect),
                   )
                 : FilledButton(
                     key: const Key('settings_drive_connect'),
                     onPressed: () async {
-                      final connected = await controller.connect();
-                      if (!connected && context.mounted) {
+                      final chosen = await controller.chooseFolder();
+                      if (!chosen && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(l10n.settingsDriveConnectFailed),
@@ -121,7 +124,7 @@ class DriveAccountSection extends ConsumerWidget {
 
   Future<void> _backupNow(
     BuildContext context,
-    DriveAccountController controller,
+    BackupDestinationController controller,
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -141,7 +144,7 @@ class DriveAccountSection extends ConsumerWidget {
 
   Future<void> _restore(
     BuildContext context,
-    DriveAccountController controller,
+    BackupDestinationController controller,
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);

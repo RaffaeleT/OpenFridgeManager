@@ -1,39 +1,78 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saf_util/saf_util.dart';
 
 import '../../core/result.dart';
 import '../../data/db/database_providers.dart';
 import '../../data/drive/backup_failure_reason.dart';
+import '../../data/drive/backup_providers.dart';
 import '../../data/drive/backup_service.dart';
 import '../../data/drive/backup_snapshot.dart';
-import '../../data/drive/drive_providers.dart';
 import '../../data/repositories/repository_providers.dart';
-import 'drive_account_controller.dart';
+import 'backup_destination_controller.dart';
 
-/// The real [DriveAccountController], wiring Settings to the SAF-backed
-/// storage client and `BackupService`.
+/// The real [BackupDestinationController], wiring Settings to the SAF folder
+/// picker and `BackupService`.
 ///
 /// Holds a [Ref] rather than the services themselves because the restore has
 /// to *invalidate* the database provider mid-operation: it needs the container,
 /// not a snapshot of what the container currently holds.
-class DriveAccountControllerImpl implements DriveAccountController {
+class BackupDestinationControllerImpl implements BackupDestinationController {
   /// Creates the controller bound to [_ref].
-  DriveAccountControllerImpl(this._ref);
+  BackupDestinationControllerImpl(this._ref, {SafUtil? safUtil})
+    : _safUtil = safUtil ?? SafUtil();
 
   final Ref _ref;
-
-  // TODO(S4): `connect`/`disconnect` are placeholders. S2 removed the
-  // Google-account flow (`driveAuthProvider`, `driveApiClientProvider`) that
-  // used to back these; wiring the SAF folder picker
-  // (`ACTION_OPEN_DOCUMENT_TREE`, `takePersistableUriPermission`) into this
-  // controller, and persisting the chosen tree URI via
-  // `AppSettingsRepository.setBackupFolder`, is S4's job.
-  @override
-  Future<bool> connect() async => false;
+  final SafUtil _safUtil;
 
   @override
-  Future<void> disconnect() async {
+  Future<bool> chooseFolder() async {
+    // `persistablePermission: true` makes the plugin call
+    // `ContentResolver.takePersistableUriPermission` itself (see
+    // `SafUtilPlugin.kt`); there is no separate Dart call to make that
+    // persistence happen. `writePermission: true` is required — this app
+    // only ever writes and deletes snapshots in this folder.
+    final picked = await _safUtil.pickDirectory(
+      writePermission: true,
+      persistablePermission: true,
+    );
+    if (picked == null) {
+      // The user dismissed the picker. Not an error: settings must stay
+      // untouched so the app keeps whatever destination (or lack of one) it
+      // had before.
+      return false;
+    }
+
+    // Written together, in one call, because the app must never back up to
+    // one folder while showing the user another — see the doc on
+    // `AppSettingsRepository.setBackupFolder`.
+    await _ref
+        .read(appSettingsRepositoryProvider)
+        .setBackupFolder(uri: picked.uri, name: picked.name);
+    _ref.invalidate(backupStorageClientProvider);
+    return true;
+  }
+
+  @override
+  Future<void> forgetFolder() async {
+    final settings = await _ref
+        .read(appSettingsRepositoryProvider)
+        .ensureSettings();
+    final uri = settings.backupFolderUri;
+
     await _ref.read(appSettingsRepositoryProvider).setBackupFolder(uri: null);
     _ref.invalidate(backupStorageClientProvider);
+
+    // Released rather than left dangling: once the user has forgotten this
+    // folder from the app's point of view, there is no remaining use for the
+    // grant, and Android caps the number of persistable URI permissions an
+    // app can hold (128, see `ContentResolver`) — an app that only ever
+    // accumulates grants across many "choose a different folder" cycles
+    // could eventually fail to take a new one. `hasWritePermission` (asked by
+    // `BackupService`/[chooseFolder]) does not depend on this grant still
+    // existing once nothing points at it any more.
+    if (uri != null) {
+      await _safUtil.releasePersistedPermission(uri, read: true, write: true);
+    }
   }
 
   @override
@@ -90,7 +129,7 @@ class DriveAccountControllerImpl implements DriveAccountController {
         _ref.invalidate(databaseFilePathProvider);
         final database = _ref.read(databaseProvider);
         await database.appSettingsDao.ensureSettings();
-        _ref.invalidate(driveBackupServiceProvider);
+        _ref.invalidate(backupServiceProvider);
       },
     );
   }
@@ -102,7 +141,7 @@ class DriveAccountControllerImpl implements DriveAccountController {
 
   Future<BackupService?> _service() async {
     try {
-      return await _ref.read(driveBackupServiceProvider.future);
+      return await _ref.read(backupServiceProvider.future);
     } on Object {
       // Building the service performs the silent permission check, which
       // throws when the stored SAF grant was revoked. That is "not connected"

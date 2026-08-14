@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'drive_providers.dart';
+part of 'backup_providers.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -68,37 +68,27 @@ final class DatabaseFilePathProvider
 String _$databaseFilePathHash() => r'e3456da4916d440dff5b33be2a11221f80a57c8d';
 
 /// A [BackupStorageClient] bound to the user's chosen backup folder, or
-/// `null` when no folder has been chosen (or the persisted grant is no longer
-/// valid).
+/// `null` when no folder has been chosen.
 ///
 /// Returns `null` rather than throwing so callers can distinguish "not
 /// configured" (a normal state the UI renders as *Not connected*) from a
-/// genuine failure.
-///
-/// TODO(S4): this is a placeholder. `google_sign_in`/`googleapis` no longer
-/// back this provider (removed by S2), but the SAF replacement — reading
-/// `app_settings.backup_folder_uri`, constructing a `SafStorageClient` for it
-/// and checking `hasWritePermission()` — belongs to S4's provider/controller
-/// rewrite, not to this storage-layer refactor. Until S4 lands, this always
-/// reports "no folder chosen".
+/// genuine failure. Whether the persisted grant is *still* valid is not
+/// checked here — that is [BackupStorageClient.hasWritePermission]'s job,
+/// asked by `BackupService` immediately before it acts, closer to the
+/// operation that would otherwise fail.
 
 @ProviderFor(backupStorageClient)
 final backupStorageClientProvider = BackupStorageClientProvider._();
 
 /// A [BackupStorageClient] bound to the user's chosen backup folder, or
-/// `null` when no folder has been chosen (or the persisted grant is no longer
-/// valid).
+/// `null` when no folder has been chosen.
 ///
 /// Returns `null` rather than throwing so callers can distinguish "not
 /// configured" (a normal state the UI renders as *Not connected*) from a
-/// genuine failure.
-///
-/// TODO(S4): this is a placeholder. `google_sign_in`/`googleapis` no longer
-/// back this provider (removed by S2), but the SAF replacement — reading
-/// `app_settings.backup_folder_uri`, constructing a `SafStorageClient` for it
-/// and checking `hasWritePermission()` — belongs to S4's provider/controller
-/// rewrite, not to this storage-layer refactor. Until S4 lands, this always
-/// reports "no folder chosen".
+/// genuine failure. Whether the persisted grant is *still* valid is not
+/// checked here — that is [BackupStorageClient.hasWritePermission]'s job,
+/// asked by `BackupService` immediately before it acts, closer to the
+/// operation that would otherwise fail.
 
 final class BackupStorageClientProvider
     extends
@@ -111,19 +101,14 @@ final class BackupStorageClientProvider
         $FutureModifier<BackupStorageClient?>,
         $FutureProvider<BackupStorageClient?> {
   /// A [BackupStorageClient] bound to the user's chosen backup folder, or
-  /// `null` when no folder has been chosen (or the persisted grant is no longer
-  /// valid).
+  /// `null` when no folder has been chosen.
   ///
   /// Returns `null` rather than throwing so callers can distinguish "not
   /// configured" (a normal state the UI renders as *Not connected*) from a
-  /// genuine failure.
-  ///
-  /// TODO(S4): this is a placeholder. `google_sign_in`/`googleapis` no longer
-  /// back this provider (removed by S2), but the SAF replacement — reading
-  /// `app_settings.backup_folder_uri`, constructing a `SafStorageClient` for it
-  /// and checking `hasWritePermission()` — belongs to S4's provider/controller
-  /// rewrite, not to this storage-layer refactor. Until S4 lands, this always
-  /// reports "no folder chosen".
+  /// genuine failure. Whether the persisted grant is *still* valid is not
+  /// checked here — that is [BackupStorageClient.hasWritePermission]'s job,
+  /// asked by `BackupService` immediately before it acts, closer to the
+  /// operation that would otherwise fail.
   BackupStorageClientProvider._()
     : super(
         from: null,
@@ -151,7 +136,7 @@ final class BackupStorageClientProvider
 }
 
 String _$backupStorageClientHash() =>
-    r'426ecb38864356c35a5a7d3eda603cc8b645ee0b';
+    r'4923fd41950dc310bf3aff090cddd86ce4c257d8';
 
 /// The backup service, or `null` when no backup folder is configured.
 ///
@@ -160,8 +145,8 @@ String _$backupStorageClientHash() =>
 /// a service holding a closed `AppDatabase` would fail the *next* backup with
 /// an error nobody would connect to the restore that caused it.
 
-@ProviderFor(driveBackupService)
-final driveBackupServiceProvider = DriveBackupServiceProvider._();
+@ProviderFor(backupService)
+final backupServiceProvider = BackupServiceProvider._();
 
 /// The backup service, or `null` when no backup folder is configured.
 ///
@@ -170,7 +155,7 @@ final driveBackupServiceProvider = DriveBackupServiceProvider._();
 /// a service holding a closed `AppDatabase` would fail the *next* backup with
 /// an error nobody would connect to the restore that caused it.
 
-final class DriveBackupServiceProvider
+final class BackupServiceProvider
     extends
         $FunctionalProvider<
           AsyncValue<BackupService?>,
@@ -184,19 +169,19 @@ final class DriveBackupServiceProvider
   /// a restore does) also rebuilds the service against the reopened connection —
   /// a service holding a closed `AppDatabase` would fail the *next* backup with
   /// an error nobody would connect to the restore that caused it.
-  DriveBackupServiceProvider._()
+  BackupServiceProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'driveBackupServiceProvider',
+        name: r'backupServiceProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$driveBackupServiceHash();
+  String debugGetCreateSourceHash() => _$backupServiceHash();
 
   @$internal
   @override
@@ -206,9 +191,8 @@ final class DriveBackupServiceProvider
 
   @override
   FutureOr<BackupService?> create(Ref ref) {
-    return driveBackupService(ref);
+    return backupService(ref);
   }
 }
 
-String _$driveBackupServiceHash() =>
-    r'4bdf66857c2ebf707abc48199e81edd1a3e08efd';
+String _$backupServiceHash() => r'3309531ff8311a33e445f888dc879d772428df23';

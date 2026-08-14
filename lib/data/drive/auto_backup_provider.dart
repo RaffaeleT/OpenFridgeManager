@@ -4,8 +4,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../db/database_providers.dart';
 import '../repositories/repository_providers.dart';
+import 'backup_providers.dart';
 import 'backup_scheduler.dart';
-import 'drive_providers.dart';
 
 part 'auto_backup_provider.g.dart';
 
@@ -41,7 +41,7 @@ BackupScheduler autoBackupScheduler(Ref ref) {
       if (!settings.autoBackup || settings.backupFolderUri == null) {
         return;
       }
-      final service = await ref.read(driveBackupServiceProvider.future);
+      final service = await ref.read(backupServiceProvider.future);
       if (service == null) {
         return;
       }

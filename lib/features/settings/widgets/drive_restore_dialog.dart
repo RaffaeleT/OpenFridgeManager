@@ -5,7 +5,7 @@ import '../../../core/result.dart';
 import '../../../data/drive/backup_failure_reason.dart';
 import '../../../data/drive/backup_snapshot.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../drive_account_controller.dart';
+import '../backup_destination_controller.dart';
 
 /// Lets the user pick a snapshot and confirm replacing their local data.
 ///
@@ -25,7 +25,7 @@ class DriveRestoreDialog extends StatefulWidget {
   const DriveRestoreDialog({required this.controller, super.key});
 
   /// The controller used to list snapshots and perform the restore.
-  final DriveAccountController controller;
+  final BackupDestinationController controller;
 
   @override
   State<DriveRestoreDialog> createState() => _DriveRestoreDialogState();
@@ -106,7 +106,7 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
 /// either step.
 Future<Result<void>?> showDriveRestoreFlow({
   required BuildContext context,
-  required DriveAccountController controller,
+  required BackupDestinationController controller,
 }) async {
   final selected = await showDialog<BackupSnapshot>(
     context: context,
