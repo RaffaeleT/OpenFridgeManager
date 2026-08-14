@@ -941,6 +941,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google Drive returned an unexpected error.'**
   String get driveErrorUnexpected;
+
+  /// Scan (remove): title shown when the scanned barcode matches no product currently in the inventory
+  ///
+  /// In en, this message translates to:
+  /// **'No matching product'**
+  String get scanRemoveNoMatchTitle;
+
+  /// Scan (remove): message shown when the scanned barcode matches no product currently in the inventory
+  ///
+  /// In en, this message translates to:
+  /// **'No product with this barcode was found in your inventory.'**
+  String get scanRemoveNoMatch;
+
+  /// Scan (remove): button shown after a no-match/removed outcome, letting the user scan again without leaving the page
+  ///
+  /// In en, this message translates to:
+  /// **'Scan another barcode'**
+  String get scanRemoveScanAnother;
+
+  /// Scan (remove): title of the disambiguation list when more than one product matches the scanned barcode
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple matches'**
+  String get scanRemoveDisambiguationTitle;
+
+  /// Scan (remove): explanatory text above the disambiguation list
+  ///
+  /// In en, this message translates to:
+  /// **'Several products match this barcode. Choose which one to remove; the one closest to expiring is listed first.'**
+  String get scanRemoveDisambiguationHint;
+
+  /// Scan (remove): title of the confirmation dialog before removing the matched product
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this product?'**
+  String get scanRemoveConfirmTitle;
+
+  /// Scan (remove): body of the confirmation dialog, summarizing which product is about to be removed
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {location} · {expiry}'**
+  String scanRemoveConfirmBody(String name, String location, String expiry);
+
+  /// Scan (remove): confirm button in the removal confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get scanRemoveConfirmAction;
+
+  /// Scan (remove): cancel button in the removal confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get scanRemoveCancelAction;
+
+  /// Scan (remove): snackbar message shown after removing the matched product
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" was removed from the inventory.'**
+  String scanRemoveSuccess(String name);
+
+  /// Scan (remove): error shown when removing the matched product fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove this product: {message}'**
+  String scanRemoveFailed(String message);
+
+  /// Scan (remove): snackbar action to undo a removal
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get scanRemoveUndo;
+
+  /// Scan (remove): message shown when undoing a removal fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the removal.'**
+  String get scanRemoveUndoFailed;
+
+  /// Scan (expiry flow): shown before a barcode has been scanned, prompting the user to scan one first
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the product\'s barcode to find it in your inventory.'**
+  String get scanExpiryScanBarcodeHint;
+
+  /// Scan (expiry flow): shown when the scanned barcode matches no product in the inventory
+  ///
+  /// In en, this message translates to:
+  /// **'This product is not in your inventory. Add it first, then scan again to set its expiry date.'**
+  String get scanExpiryProductNotFound;
+
+  /// Scan (expiry flow): shown when the scanned barcode matches more than one product in the inventory
+  ///
+  /// In en, this message translates to:
+  /// **'More than one product in your inventory has this barcode. Open the product from its detail page to set its expiry date.'**
+  String get scanExpiryAmbiguousProduct;
+
+  /// Scan (expiry flow): button to capture a photo of the expiry date print for OCR
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo of expiry date'**
+  String get scanExpiryCaptureAction;
+
+  /// Scan (expiry flow): shown when OCR ran but no plausible date was found in the photo
+  ///
+  /// In en, this message translates to:
+  /// **'No date was recognized in the photo. Enter it manually below.'**
+  String get scanExpiryNoDateRecognized;
+
+  /// Scan (expiry flow): shown when the photo could not be captured or processed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the photo. Enter the date manually below.'**
+  String get scanExpiryCaptureFailed;
 }
 
 class _AppLocalizationsDelegate

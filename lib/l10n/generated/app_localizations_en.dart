@@ -495,4 +495,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get driveErrorUnexpected =>
       'Google Drive returned an unexpected error.';
+
+  @override
+  String get scanRemoveNoMatchTitle => 'No matching product';
+
+  @override
+  String get scanRemoveNoMatch =>
+      'No product with this barcode was found in your inventory.';
+
+  @override
+  String get scanRemoveScanAnother => 'Scan another barcode';
+
+  @override
+  String get scanRemoveDisambiguationTitle => 'Multiple matches';
+
+  @override
+  String get scanRemoveDisambiguationHint =>
+      'Several products match this barcode. Choose which one to remove; the one closest to expiring is listed first.';
+
+  @override
+  String get scanRemoveConfirmTitle => 'Remove this product?';
+
+  @override
+  String scanRemoveConfirmBody(String name, String location, String expiry) {
+    return '$name · $location · $expiry';
+  }
+
+  @override
+  String get scanRemoveConfirmAction => 'Remove';
+
+  @override
+  String get scanRemoveCancelAction => 'Cancel';
+
+  @override
+  String scanRemoveSuccess(String name) {
+    return '\"$name\" was removed from the inventory.';
+  }
+
+  @override
+  String scanRemoveFailed(String message) {
+    return 'Could not remove this product: $message';
+  }
+
+  @override
+  String get scanRemoveUndo => 'Undo';
+
+  @override
+  String get scanRemoveUndoFailed => 'Could not undo the removal.';
+
+  @override
+  String get scanExpiryScanBarcodeHint =>
+      'Point the camera at the product\'s barcode to find it in your inventory.';
+
+  @override
+  String get scanExpiryProductNotFound =>
+      'This product is not in your inventory. Add it first, then scan again to set its expiry date.';
+
+  @override
+  String get scanExpiryAmbiguousProduct =>
+      'More than one product in your inventory has this barcode. Open the product from its detail page to set its expiry date.';
+
+  @override
+  String get scanExpiryCaptureAction => 'Take photo of expiry date';
+
+  @override
+  String get scanExpiryNoDateRecognized =>
+      'No date was recognized in the photo. Enter it manually below.';
+
+  @override
+  String get scanExpiryCaptureFailed =>
+      'Could not read the photo. Enter the date manually below.';
 }

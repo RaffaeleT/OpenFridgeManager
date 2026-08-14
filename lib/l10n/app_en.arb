@@ -661,5 +661,109 @@
   "driveErrorUnexpected": "Google Drive returned an unexpected error.",
   "@driveErrorUnexpected": {
     "description": "Settings/Drive: unclassified Drive failure"
+  },
+
+  "scanRemoveNoMatchTitle": "No matching product",
+  "@scanRemoveNoMatchTitle": {
+    "description": "Scan (remove): title shown when the scanned barcode matches no product currently in the inventory"
+  },
+  "scanRemoveNoMatch": "No product with this barcode was found in your inventory.",
+  "@scanRemoveNoMatch": {
+    "description": "Scan (remove): message shown when the scanned barcode matches no product currently in the inventory"
+  },
+  "scanRemoveScanAnother": "Scan another barcode",
+  "@scanRemoveScanAnother": {
+    "description": "Scan (remove): button shown after a no-match/removed outcome, letting the user scan again without leaving the page"
+  },
+  "scanRemoveDisambiguationTitle": "Multiple matches",
+  "@scanRemoveDisambiguationTitle": {
+    "description": "Scan (remove): title of the disambiguation list when more than one product matches the scanned barcode"
+  },
+  "scanRemoveDisambiguationHint": "Several products match this barcode. Choose which one to remove; the one closest to expiring is listed first.",
+  "@scanRemoveDisambiguationHint": {
+    "description": "Scan (remove): explanatory text above the disambiguation list"
+  },
+  "scanRemoveConfirmTitle": "Remove this product?",
+  "@scanRemoveConfirmTitle": {
+    "description": "Scan (remove): title of the confirmation dialog before removing the matched product"
+  },
+  "scanRemoveConfirmBody": "{name} · {location} · {expiry}",
+  "@scanRemoveConfirmBody": {
+    "description": "Scan (remove): body of the confirmation dialog, summarizing which product is about to be removed",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Whole milk"
+      },
+      "location": {
+        "type": "String",
+        "example": "Fridge"
+      },
+      "expiry": {
+        "type": "String",
+        "example": "Expires in 3 days"
+      }
+    }
+  },
+  "scanRemoveConfirmAction": "Remove",
+  "@scanRemoveConfirmAction": {
+    "description": "Scan (remove): confirm button in the removal confirmation dialog"
+  },
+  "scanRemoveCancelAction": "Cancel",
+  "@scanRemoveCancelAction": {
+    "description": "Scan (remove): cancel button in the removal confirmation dialog"
+  },
+  "scanRemoveSuccess": "\"{name}\" was removed from the inventory.",
+  "@scanRemoveSuccess": {
+    "description": "Scan (remove): snackbar message shown after removing the matched product",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Whole milk"
+      }
+    }
+  },
+  "scanRemoveFailed": "Could not remove this product: {message}",
+  "@scanRemoveFailed": {
+    "description": "Scan (remove): error shown when removing the matched product fails",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Product xyz does not exist."
+      }
+    }
+  },
+  "scanRemoveUndo": "Undo",
+  "@scanRemoveUndo": {
+    "description": "Scan (remove): snackbar action to undo a removal"
+  },
+  "scanRemoveUndoFailed": "Could not undo the removal.",
+  "@scanRemoveUndoFailed": {
+    "description": "Scan (remove): message shown when undoing a removal fails"
+  },
+
+  "scanExpiryScanBarcodeHint": "Point the camera at the product's barcode to find it in your inventory.",
+  "@scanExpiryScanBarcodeHint": {
+    "description": "Scan (expiry flow): shown before a barcode has been scanned, prompting the user to scan one first"
+  },
+  "scanExpiryProductNotFound": "This product is not in your inventory. Add it first, then scan again to set its expiry date.",
+  "@scanExpiryProductNotFound": {
+    "description": "Scan (expiry flow): shown when the scanned barcode matches no product in the inventory"
+  },
+  "scanExpiryAmbiguousProduct": "More than one product in your inventory has this barcode. Open the product from its detail page to set its expiry date.",
+  "@scanExpiryAmbiguousProduct": {
+    "description": "Scan (expiry flow): shown when the scanned barcode matches more than one product in the inventory"
+  },
+  "scanExpiryCaptureAction": "Take photo of expiry date",
+  "@scanExpiryCaptureAction": {
+    "description": "Scan (expiry flow): button to capture a photo of the expiry date print for OCR"
+  },
+  "scanExpiryNoDateRecognized": "No date was recognized in the photo. Enter it manually below.",
+  "@scanExpiryNoDateRecognized": {
+    "description": "Scan (expiry flow): shown when OCR ran but no plausible date was found in the photo"
+  },
+  "scanExpiryCaptureFailed": "Could not read the photo. Enter the date manually below.",
+  "@scanExpiryCaptureFailed": {
+    "description": "Scan (expiry flow): shown when the photo could not be captured or processed"
   }
 }

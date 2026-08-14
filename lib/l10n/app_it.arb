@@ -158,5 +158,26 @@
   "driveErrorIncompatibleSchema": "Questo backup è stato creato da una versione più recente dell'app. Aggiorna Open Fridge Manager prima di ripristinarlo.",
   "driveErrorIo": "Impossibile leggere o scrivere il file del database su questo dispositivo.",
   "driveErrorSnapshotNotFound": "Questo backup non esiste più.",
-  "driveErrorUnexpected": "Google Drive ha restituito un errore imprevisto."
+  "driveErrorUnexpected": "Google Drive ha restituito un errore imprevisto.",
+
+  "scanRemoveNoMatchTitle": "Nessun prodotto corrispondente",
+  "scanRemoveNoMatch": "Nessun prodotto con questo codice a barre è stato trovato nella tua dispensa.",
+  "scanRemoveScanAnother": "Scansiona un altro codice",
+  "scanRemoveDisambiguationTitle": "Più corrispondenze",
+  "scanRemoveDisambiguationHint": "Più prodotti corrispondono a questo codice a barre. Scegli quale rimuovere; quello più vicino alla scadenza è il primo della lista.",
+  "scanRemoveConfirmTitle": "Rimuovere questo prodotto?",
+  "scanRemoveConfirmBody": "{name} · {location} · {expiry}",
+  "scanRemoveConfirmAction": "Rimuovi",
+  "scanRemoveCancelAction": "Annulla",
+  "scanRemoveSuccess": "\"{name}\" è stato rimosso dall'inventario.",
+  "scanRemoveFailed": "Impossibile rimuovere questo prodotto: {message}",
+  "scanRemoveUndo": "Annulla rimozione",
+  "scanRemoveUndoFailed": "Impossibile annullare la rimozione.",
+
+  "scanExpiryScanBarcodeHint": "Inquadra il codice a barre del prodotto per trovarlo nel tuo inventario.",
+  "scanExpiryProductNotFound": "Questo prodotto non è nel tuo inventario. Aggiungilo prima e poi scansiona di nuovo per impostarne la data di scadenza.",
+  "scanExpiryAmbiguousProduct": "Più di un prodotto nel tuo inventario ha questo codice a barre. Apri il prodotto dalla sua pagina di dettaglio per impostarne la data di scadenza.",
+  "scanExpiryCaptureAction": "Scatta foto della data di scadenza",
+  "scanExpiryNoDateRecognized": "Nessuna data riconosciuta nella foto. Inseriscila manualmente qui sotto.",
+  "scanExpiryCaptureFailed": "Impossibile leggere la foto. Inserisci la data manualmente qui sotto."
 }

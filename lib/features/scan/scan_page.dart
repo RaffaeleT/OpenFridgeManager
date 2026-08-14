@@ -9,8 +9,10 @@ import 'camera/barcode_scanner.dart';
 import 'scan_add_controller.dart';
 import 'scan_providers.dart';
 import 'widgets/scan_camera_preview.dart';
+import 'widgets/scan_expiry_body.dart';
 import 'widgets/scan_expiry_card.dart';
 import 'widgets/scan_product_card.dart';
+import 'widgets/scan_remove_body.dart';
 
 /// Scan page, started from one of the FABs present on every page.
 ///
@@ -20,18 +22,19 @@ import 'widgets/scan_product_card.dart';
 ///
 /// # Mode support
 ///
-/// This shell is meant to host all three [ScanMode]s, but T7 only wires up
-/// [ScanMode.add] end to end (barcode -> OFF lookup -> product/expiry cards
-/// -> [InventoryActions.add]). The clean insertion points left for later
-/// tasks:
-/// - **T8** (expiry-date recognition from a scan): plug into
-///   [_ScanPageState._onBarcodeDetected]'s `case ScanMode.expiry` branch,
-///   which currently shows a not-yet-implemented placeholder instead of
-///   calling [ScanAddController].
-/// - **T9** (remove-by-scan): same spot, `case ScanMode.remove` branch.
+/// This shell hosts all three [ScanMode]s. T7 wired up [ScanMode.add] end to
+/// end (barcode -> OFF lookup -> product/expiry cards ->
+/// [InventoryActions.add]); T9 wires up [ScanMode.remove] (barcode ->
+/// inventory match -> confirm/disambiguate -> [InventoryActions.remove], see
+/// [ScanRemoveBody]); T8 wires up [ScanMode.expiry] (barcode -> inventory
+/// match -> OCR capture -> parsed date -> confirm/correct ->
+/// [InventoryActions.setExpiry], see [ScanExpiryBody]).
 ///
-/// Both branches are already routed to by [ScanMode] (see
-/// `lib/core/router/scan_mode.dart`); only their bodies are placeholders.
+/// [ScanMode.remove] and [ScanMode.expiry] each own their barcode
+/// subscription/debounce inside their body widget (see those widgets' doc
+/// comments for why they cannot reuse [_ScanPageState._onBarcodeDetected]'s
+/// "last handled barcode" check as-is, which only applies to
+/// [ScanMode.add]).
 class ScanPage extends ConsumerStatefulWidget {
   const ScanPage({required this.mode, super.key});
 
@@ -83,7 +86,9 @@ class _ScanPageState extends ConsumerState<ScanPage>
 
   void _onBarcodeDetected(String barcode, ScanAddController controller) {
     if (widget.mode != ScanMode.add) {
-      // T8 (expiry) / T9 (remove) plug in here; T7 only implements `add`.
+      // `remove` and `expiry` are handled by their own body widgets, which
+      // own their own barcode subscription/debounce (see their doc comments
+      // for why they cannot reuse this "last handled barcode" check as-is).
       return;
     }
     if (barcode == _lastHandledBarcode) {
@@ -106,10 +111,8 @@ class _ScanPageState extends ConsumerState<ScanPage>
           onBarcodeDetected: (barcode, controller) =>
               _onBarcodeDetected(barcode, controller),
         ),
-        // T8/T9 insertion points (see class doc comment); no UI yet.
-        ScanMode.expiry || ScanMode.remove => Center(
-          child: Text('${l10n.navScan}: ${widget.mode.name}'),
-        ),
+        ScanMode.remove => ScanRemoveBody(scanner: scanner),
+        ScanMode.expiry => ScanExpiryBody(scanner: scanner),
       },
     );
   }

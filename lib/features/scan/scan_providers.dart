@@ -50,3 +50,8 @@ Future<ScanAddController> scanAddController(Ref ref) async {
   ref.onDispose(controller.dispose);
   return controller;
 }
+
+// The [TextRecognitionService] and [ScanExpiryController] providers for the
+// expiry scan flow live in `scan_expiry_providers.dart` (see
+// `ScanExpiryBody`), mirroring how `scan_remove_providers.dart` keeps T9's
+// providers separate from this file.

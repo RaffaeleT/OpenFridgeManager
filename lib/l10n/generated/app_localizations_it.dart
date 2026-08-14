@@ -500,4 +500,74 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get driveErrorUnexpected =>
       'Google Drive ha restituito un errore imprevisto.';
+
+  @override
+  String get scanRemoveNoMatchTitle => 'Nessun prodotto corrispondente';
+
+  @override
+  String get scanRemoveNoMatch =>
+      'Nessun prodotto con questo codice a barre è stato trovato nella tua dispensa.';
+
+  @override
+  String get scanRemoveScanAnother => 'Scansiona un altro codice';
+
+  @override
+  String get scanRemoveDisambiguationTitle => 'Più corrispondenze';
+
+  @override
+  String get scanRemoveDisambiguationHint =>
+      'Più prodotti corrispondono a questo codice a barre. Scegli quale rimuovere; quello più vicino alla scadenza è il primo della lista.';
+
+  @override
+  String get scanRemoveConfirmTitle => 'Rimuovere questo prodotto?';
+
+  @override
+  String scanRemoveConfirmBody(String name, String location, String expiry) {
+    return '$name · $location · $expiry';
+  }
+
+  @override
+  String get scanRemoveConfirmAction => 'Rimuovi';
+
+  @override
+  String get scanRemoveCancelAction => 'Annulla';
+
+  @override
+  String scanRemoveSuccess(String name) {
+    return '\"$name\" è stato rimosso dall\'inventario.';
+  }
+
+  @override
+  String scanRemoveFailed(String message) {
+    return 'Impossibile rimuovere questo prodotto: $message';
+  }
+
+  @override
+  String get scanRemoveUndo => 'Annulla rimozione';
+
+  @override
+  String get scanRemoveUndoFailed => 'Impossibile annullare la rimozione.';
+
+  @override
+  String get scanExpiryScanBarcodeHint =>
+      'Inquadra il codice a barre del prodotto per trovarlo nel tuo inventario.';
+
+  @override
+  String get scanExpiryProductNotFound =>
+      'Questo prodotto non è nel tuo inventario. Aggiungilo prima e poi scansiona di nuovo per impostarne la data di scadenza.';
+
+  @override
+  String get scanExpiryAmbiguousProduct =>
+      'Più di un prodotto nel tuo inventario ha questo codice a barre. Apri il prodotto dalla sua pagina di dettaglio per impostarne la data di scadenza.';
+
+  @override
+  String get scanExpiryCaptureAction => 'Scatta foto della data di scadenza';
+
+  @override
+  String get scanExpiryNoDateRecognized =>
+      'Nessuna data riconosciuta nella foto. Inseriscila manualmente qui sotto.';
+
+  @override
+  String get scanExpiryCaptureFailed =>
+      'Impossibile leggere la foto. Inserisci la data manualmente qui sotto.';
 }
