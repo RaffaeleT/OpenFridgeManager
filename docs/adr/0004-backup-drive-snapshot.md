@@ -1,7 +1,32 @@
 # ADR-04 / ADR-20260813-backup-drive-snapshot: Backup e restore su Google Drive come snapshot integrale
 
 **Date**: 2026-08-13
-**Status**: accepted
+**Status**: superseded
+**Superseded by**: ADR-05 (`0005-backup-saf-cartella-utente.md`), 2026-08-14
+
+> **Nota di stato (2026-08-14).** ADR-05 sostituisce questo ADR su
+> **destinazione** (una cartella scelta dall'utente via Storage Access
+> Framework, non `appDataFolder` su Google Drive), **modello di
+> autorizzazione** (un grant SAF persistito, non OAuth con scope
+> `drive.appdata`), **visibilità del file** (gli snapshot sono visibili e
+> manipolabili dall'utente) e **retention** (configurabile, con `0` =
+> "conserva tutto"). In particolare, il rifiuto dello scope `drive.file`
+> motivato più sotto è stato **deliberatamente invertito**: ADR-05 accetta
+> quel costo come prezzo della proprietà dell'utente sui propri dati, e
+> spiega con quali mitigazioni.
+>
+> Restano invece **in vigore, invariate**: lo snapshot integrale invece del
+> sync, `VACUUM INTO`, la predisposizione al merge LWW, il debounce, e
+> soprattutto l'**invariante del restore** ("in ogni istante esiste su disco
+> almeno un database completo e apribile") con tutte le mitigazioni della
+> tabella *Rischi del restore e mitigazioni* qui sotto, che ADR-05 conserva
+> per riferimento invece di riscriverle.
+>
+> Il testo che segue è conservato **così com'era**: è la ragione storica della
+> scelta di allora, e serve a leggere ADR-05. Alcuni percorsi di file citati
+> nelle *References* non esistono più (rinominati o eliminati dal refactoring
+> SAF) e sono annotati come tali in fondo; il resto del contenuto non è stato
+> modificato.
 
 > Nota sull'identificatore: vedi la nota in ADR-01 riguardo alla coesistenza
 > della numerazione `ADR-0N` richiesta dal piano e del formato
@@ -216,13 +241,21 @@ oggi un permesso che serve domani.
 
 ## References
 
-- `lib/data/drive/drive_backup_service.dart`
-- `lib/data/drive/database_file_swapper.dart`
-- `lib/data/drive/snapshot_validator.dart`
-- `lib/data/drive/backup_scheduler.dart`
-- `lib/data/drive/drive_auth.dart`
-- `lib/data/drive/drive_providers.dart`
-- `lib/data/db/database_providers.dart`
-- `test/drive/`
-- `docs/drive-setup.md` (configurazione Google Cloud lato utente)
+I percorsi seguenti sono quelli **validi quando questo ADR è stato scritto**.
+Il refactoring SAF (ADR-05) ne ha rinominati alcuni ed eliminati altri; la
+colonna a destra dice dove guardare oggi.
+
+| Riferimento originale | Oggi |
+|---|---|
+| `lib/data/drive/drive_backup_service.dart` | `lib/data/drive/backup_service.dart` |
+| `lib/data/drive/database_file_swapper.dart` | invariato |
+| `lib/data/drive/snapshot_validator.dart` | invariato |
+| `lib/data/drive/backup_scheduler.dart` | invariato |
+| `lib/data/drive/drive_auth.dart` | **eliminato** (non c'è più autenticazione) |
+| `lib/data/drive/drive_providers.dart` | `lib/data/drive/backup_providers.dart` |
+| `lib/data/db/database_providers.dart` | invariato |
+| `test/drive/` | invariato |
+| `docs/drive-setup.md` (configurazione Google Cloud lato utente) | **eliminato**: nessuna configurazione esterna è più necessaria |
+
+- ADR-05 (`0005-backup-saf-cartella-utente.md`) — sostituisce questo ADR
 - ADR-01 (`0001-schema-dati-e-predisposizione-sync.md`)

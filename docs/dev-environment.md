@@ -1,8 +1,10 @@
 # Manuale di setup dell'ambiente di sviluppo
 
-Guida completa per portare una macchina **Windows 11** da zero a "posso compilare ed eseguire OpenFridgeManager su un dispositivo Android", includendo la configurazione dei servizi esterni (Google Cloud / Google Drive, Open Food Facts).
+Guida completa per portare una macchina **Windows 11** da zero a "posso compilare ed eseguire OpenFridgeManager su un dispositivo Android", inclusa la configurazione dell'unico servizio esterno rimasto (Open Food Facts).
 
 > **Stato del progetto**: OpenFridgeManager è in fase di design, il codice Flutter non è ancora stato generato. Le sezioni [6](#6-creazione-del-progetto-flutter) e successive descrivono quindi anche il *bootstrap* del progetto, non solo la sua compilazione.
+
+> **Aggiornamento 2026-08-14 — niente più Google Cloud.** Questo manuale è stato scritto quando il backup usava il Google Drive dell'utente. Con [ADR-05](adr/0005-backup-saf-cartella-utente.md) il backup scrive in una cartella scelta dall'utente sul dispositivo (Storage Access Framework): **non servono più progetto Google Cloud, Drive API, OAuth client né account Google**, e non c'è alcun legame tra chiave di firma e funzionamento del backup. La ex sezione 8 è conservata solo come nota storica, e con essa gli accenni al login Google in [§5.1](#51-emulatore-android) e [§12](#12-troubleshooting), che riguardano un flusso non più presente nell'app.
 
 **Versioni di riferimento** (aggiornate al 2026-08-12 — verifica sempre le pagine ufficiali linkate):
 
@@ -28,7 +30,7 @@ Guida completa per portare una macchina **Windows 11** da zero a "posso compilar
 5. [Dispositivo di test: emulatore o telefono](#5-dispositivo-di-test-emulatore-o-telefono)
 6. [Creazione del progetto Flutter](#6-creazione-del-progetto-flutter)
 7. [Firma dell'app: keystore di debug e di release](#7-firma-dellapp-keystore-di-debug-e-di-release)
-8. [Google Cloud: progetto, Drive API e credenziali OAuth](#8-google-cloud-progetto-drive-api-e-credenziali-oauth)
+8. [~~Google Cloud: progetto, Drive API e credenziali OAuth~~ — non più necessario](#8-google-cloud-progetto-drive-api-e-credenziali-oauth--non-più-necessario)
 9. [Open Food Facts](#9-open-food-facts)
 10. [Configurazione del repository](#10-configurazione-del-repository)
 11. [Checklist finale di verifica](#11-checklist-finale-di-verifica)
@@ -55,12 +57,11 @@ Guida completa per portare una macchina **Windows 11** da zero a "posso compilar
 
 | Account | Serve per | Costo |
 |---|---|---|
-| **Google account** | creare il progetto Google Cloud e testare il sync su Drive | gratuito |
 | **Open Food Facts** | contribuire nuovi prodotti al database (feature opt-in nelle Settings) | gratuito |
 | **GitHub** | repository | gratuito |
 | **Google Play Console** | pubblicare la prima release Android | 25 USD una volta |
 
-> ⚠️ **Account aziendale vs personale.** Se usi un account Google Workspace aziendale, la creazione di progetti Cloud e la configurazione di un OAuth consent screen di tipo *External* possono essere bloccate dalle policy dell'organizzazione. Dato che OpenFridgeManager sincronizza sul Drive *dell'utente finale* e non ha backend, **usa un account Google personale** per il progetto Cloud: è la scelta corretta anche a lungo termine, perché l'app sarà distribuita a utenti esterni all'organizzazione.
+> **Nessun account Google serve allo sviluppo.** L'app non ha backend e non usa servizi Google: il backup scrive in una cartella scelta dall'utente sul dispositivo (vedi [ADR-05](adr/0005-backup-saf-cartella-utente.md)). Un account Google resta necessario soltanto per la Play Console, se e quando si pubblica.
 
 > ⚠️ **Google Play Console.** Gli account developer *personali* creati di recente devono completare un closed testing con un numero minimo di tester per un periodo continuativo prima di poter pubblicare in produzione. Verifica i requisiti aggiornati sulla Play Console prima di pianificare la data di release.
 
@@ -244,14 +245,14 @@ Lo scan di codici a barre è la funzione centrale dell'app: **serve un dispositi
    Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -All
    ```
    Serve anche che la virtualizzazione sia attiva nel BIOS/UEFI. Poi riavvia.
-2. `Tools → Device Manager → Create Virtual Device`, scegli un telefono recente (es. Pixel 8), system image **API 36** (variante *Google Play* se vuoi testare i servizi Google, necessaria per il login Google), e in *Additional settings* abilita l'accelerazione grafica hardware.
+2. `Tools → Device Manager → Create Virtual Device`, scegli un telefono recente (es. Pixel 8), system image **API 36**, e in *Additional settings* abilita l'accelerazione grafica hardware.
 3. Avvio da terminale:
    ```powershell
    flutter emulators
    flutter emulators --launch <emulator_id>
    ```
 
-> Per testare il login Google e il sync su Drive, l'emulatore **deve** avere i Google Play Services: scegli una system image con etichetta *Google Play* (non *Google APIs* o *AOSP*).
+> **L'emulatore non basta per il backup.** Il selettore di cartella dello Storage Access Framework, la persistenza del grant e il comportamento dei document provider variano per versione di Android, OEM e provider: l'emulatore ne copre una configurazione sola e non è rappresentativo. La verifica end-to-end di backup e restore va fatta su un dispositivo fisico (vedi [ADR-05](adr/0005-backup-saf-cartella-utente.md)).
 
 ### 5.2 Dispositivo fisico via USB
 
@@ -283,7 +284,7 @@ flutter devices
 
 ### 6.1 Decidere l'applicationId — prima di scrivere codice
 
-L'`applicationId` Android (es. `com.esempio.openfridgemanager`) è **difficile da cambiare dopo**: identifica l'app sul Play Store, è parte della configurazione del client OAuth Android su Google Cloud, e cambiarlo dopo la prima pubblicazione significa pubblicare un'app diversa. Scegli un dominio reverse-DNS che controlli (o `io.github.<utente>` se ti appoggi a GitHub) e **fissa la scelta ora**: la userai identica in [§8.6](#86-client-oauth-android).
+L'`applicationId` Android (es. `com.esempio.openfridgemanager`) è **difficile da cambiare dopo**: identifica l'app sul Play Store, e cambiarlo dopo la prima pubblicazione significa pubblicare un'app diversa. Scegli un dominio reverse-DNS che controlli (o `io.github.<utente>` se ti appoggi a GitHub) e **fissa la scelta ora**.
 
 ### 6.2 Generazione dello scaffold
 
@@ -324,7 +325,7 @@ Lo scan richiede il permesso camera in `android/app/src/main/AndroidManifest.xml
 <uses-feature android:name="android.hardware.camera" android:required="false" />
 ```
 
-I plugin scelti (scanner di barcode, camera, storage locale, Google Sign-In) possono imporre un `minSdk` superiore al default del template: verifica il requisito di ciascun plugin quando lo aggiungi e alza `minSdk` in `android/app/build.gradle.kts` di conseguenza. La scelta dei plugin è materia di ADR, non di questo manuale.
+I plugin scelti (scanner di barcode, camera, storage locale, Storage Access Framework) possono imporre un `minSdk` superiore al default del template: verifica il requisito di ciascun plugin quando lo aggiungi e alza `minSdk` in `android/app/build.gradle.kts` di conseguenza. La scelta dei plugin è materia di ADR, non di questo manuale.
 
 ---
 
@@ -332,7 +333,7 @@ I plugin scelti (scanner di barcode, camera, storage locale, Google Sign-In) pos
 
 ### 7.1 SHA-1 del keystore di debug
 
-Serve per registrare il client OAuth Android ([§8.6](#86-client-oauth-android)) e far funzionare il login Google in sviluppo. Il keystore di debug viene creato automaticamente al primo build in `%USERPROFILE%\.android\debug.keystore`.
+Il keystore di debug viene creato automaticamente al primo build in `%USERPROFILE%\.android\debug.keystore`.
 
 Metodo A — `keytool` (dal JDK di Android Studio):
 
@@ -412,93 +413,23 @@ android/key.properties
 *.keystore
 ```
 
-L'SHA-1 della chiave di release (e, se usi Play App Signing, anche quello della chiave di firma generata da Google e visibile in Play Console) va aggiunto come **ulteriore client OAuth Android** su Google Cloud, altrimenti il login Google funziona in debug e fallisce in release.
+Nessun servizio esterno va informato di questo fingerprint: da [ADR-05](adr/0005-backup-saf-cartella-utente.md) l'app non ha alcuna identità presso Google, e il backup funziona identicamente in debug e in release. L'SHA-1 serve solo a Play Console (Play App Signing) quando si pubblica.
 
 ---
 
-## 8. Google Cloud: progetto, Drive API e credenziali OAuth
+## 8. Google Cloud: progetto, Drive API e credenziali OAuth — non più necessario
 
-OpenFridgeManager non ha backend: il sync usa il **Google Drive dell'utente**, autorizzato via OAuth direttamente dall'app. Serve quindi un progetto Google Cloud che faccia da "identità" dell'app verso Google.
-
-> ⚠️ **Non usare un service account.** I service account hanno un loro Drive, non quello dell'utente. Il flusso corretto è OAuth utente (Google Sign-In + scope Drive).
-
-### 8.1 Creazione del progetto
-
-1. Vai su [console.cloud.google.com](https://console.cloud.google.com/) con l'account scelto in [§1.2](#12-account-necessari).
-2. Selettore progetti in alto → **New Project**.
-3. Nome: `OpenFridgeManager`. Annota il **Project ID** generato (es. `openfridgemanager-471203`).
-
-### 8.2 Abilitazione della Drive API
-
-`APIs & Services → Library` → cerca **Google Drive API** → **Enable**.
-
-(Da CLI, se hai gcloud: `gcloud services enable drive.googleapis.com --project <PROJECT_ID>`. La gcloud CLI non è necessaria per questo progetto; se la vuoi: `winget install --id Google.CloudSDK`.)
-
-### 8.3 Google Auth Platform — configurazione iniziale
-
-Nella console: **Google Auth platform → Get started** (è la sezione che nelle versioni precedenti si chiamava *OAuth consent screen*).
-
-- **App name**: `OpenFridgeManager`
-- **User support email**: la tua
-- **Audience**: **External** (l'app è per utenti Google qualsiasi, non per un'organizzazione)
-- **Contact information**: la tua email
-
-### 8.4 Audience e test users
-
-In **Google Auth platform → Audience**:
-
-- Publishing status resta **Testing** durante lo sviluppo.
-- Aggiungi come **Test users** tutti gli account Google che userai per provare il login (fino a 100).
-
-> ⚠️ **Gotcha da conoscere subito.** Con app *External* in stato **Testing**, i refresh token rilasciati **scadono dopo 7 giorni**: durante lo sviluppo l'utente di test si troverà periodicamente disconnesso. Non è un bug dell'app. Il comportamento cessa quando l'app passa in *In production*.
-
-### 8.5 Data Access — scope
-
-In **Google Auth platform → Data access → Add or remove scopes**, aggiungi:
-
-| Scope | A cosa serve | Classificazione |
-|---|---|---|
-| `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` | identificare l'account collegato | non sensibile |
-| `.../auth/drive.appdata` | cartella applicativa nascosta sul Drive dell'utente: ideale per il backup/sync del database dell'app | **non sensibile** |
-| `.../auth/drive.file` | accesso ai soli file creati o aperti dall'app: utile se l'utente deve poter vedere/gestire i file (es. il RAG di ricette) | **non sensibile** (raccomandato da Google) |
-
-> ✅ Entrambi gli scope Drive sopra sono documentati da Google come **non sensibili**: non innescano il processo di verifica pesante. **Evita lo scope `.../auth/drive`** (accesso completo), classificato *restricted*: richiede verifica e un security assessment annuale a pagamento. Per il sync di OpenFridgeManager `drive.appdata` è sufficiente — scelta da formalizzare in un ADR.
-
-### 8.6 Client OAuth Android
-
-**Google Auth platform → Clients → Create client**:
-
-- **Application type**: Android
-- **Name**: `OpenFridgeManager Android (debug)`
-- **Package name**: esattamente l'`applicationId` deciso in [§6.1](#61-decidere-lapplicationid--prima-di-scrivere-codice)
-- **SHA-1 certificate fingerprint**: quello ottenuto in [§7.1](#71-sha-1-del-keystore-di-debug)
-
-Ripeti la creazione per ogni fingerprint aggiuntivo (release, Play App Signing, macchina di un altro sviluppatore, CI).
-
-### 8.7 Client OAuth Web (obbligatorio anche senza web app)
-
-**Create client → Web application**, nome `OpenFridgeManager server client`.
-
-Sembra controintuitivo, ma serve: il plugin `google_sign_in` 7.x su Android richiede il **client ID di tipo Web** come `serverClientId` in fase di inizializzazione (a meno che non si usi un `google-services.json` contenente un `oauth_client` con `client_type: 3`). Senza, il login fallisce con `serverClientId must be provided on Android`.
-
-### 8.8 Dove tenere i client ID
-
-I client ID **non sono segreti** (sono visibili in chiaro nell'APK), ma non conviene comunque incollarli hardcoded nel codice. Approccio consigliato:
-
-```powershell
-flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=<il-client-id-web>.apps.googleusercontent.com
-```
-
-letti nel codice con `String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID')`, e per comodità un file `.vscode/launch.json` (committabile) o `dart_defines.json` locale. Il **client secret** del client Web, invece, non serve e non va distribuito con l'app.
-
-### 8.9 Riepilogo di ciò che devi aver annotato
-
-- [ ] Project ID Google Cloud
-- [ ] Drive API abilitata
-- [ ] Audience External + test users aggiunti
-- [ ] Scope: `drive.appdata` (+ eventuale `drive.file`) e i tre scope identità
-- [ ] Client OAuth Android per SHA-1 di debug
-- [ ] Client OAuth Web (→ `serverClientId`)
+> **Sezione superata.** Fino al 2026-08-14 il backup dell'app usava il Google Drive dell'utente via OAuth, e questa sezione descriveva come creare il progetto Google Cloud, abilitare la Drive API, configurare gli scope (`drive.appdata`) e registrare un client OAuth Android per **ogni** fingerprint di firma, più un client Web per `serverClientId`.
+>
+> Con [ADR-05](adr/0005-backup-saf-cartella-utente.md) tutto questo è stato **rimosso dall'app**: il backup scrive in una cartella che l'utente sceglie sul dispositivo tramite Storage Access Framework, senza account, senza rete e senza alcuna identità presso Google. Non c'è nulla da configurare qui, e nessun passo di questo manuale dipende più da un progetto Cloud.
+>
+> Cosa resta vero e dove trovarlo:
+>
+> - la **firma dell'app** serve ancora, ma solo per la distribuzione: vedi [§7](#7-firma-dellapp-keystore-di-debug-e-di-release) e [`docs/release.md`](release.md);
+> - l'unico servizio esterno rimasto è **Open Food Facts**, in [§9](#9-open-food-facts);
+> - il vincolo di piattaforma che ha determinato la scelta (su Android 11+ `dart:io` non può scrivere in una cartella scelta dall'utente, perché `File` non indirizza URI `content://`) è documentato in ADR-05, non qui.
+>
+> La sezione è conservata come segnaposto per non rompere i riferimenti numerici alle sezioni successive.
 
 ---
 
@@ -559,7 +490,7 @@ android/app/google-services.json
 
 - [`docs/housekeeping.md`](housekeeping.md) — note di lavoro e requisiti UX/UI
 - [`docs/adr/`](adr/) — architecture decision records ([template](adr/template.md))
-- Le decisioni prese durante il setup che vincolano il progetto (applicationId, scope Drive, uso di FVM, `minSdk`) vanno registrate come ADR, non lasciate in questo manuale.
+- Le decisioni prese durante il setup che vincolano il progetto (applicationId, destinazione del backup, uso di FVM, `minSdk`) vanno registrate come ADR, non lasciate in questo manuale.
 
 ---
 
@@ -580,8 +511,7 @@ flutter build apk --debug  # il build Android completa
 
 Verifiche funzionali, una volta implementate le feature corrispondenti:
 
-- [ ] Login Google riuscito sul device di test (account presente tra i test users)
-- [ ] Scrittura e rilettura di un file nella cartella `appDataFolder` del Drive di test
+- [ ] Scelta di una cartella di backup dal selettore SAF, backup e restore riusciti **su dispositivo fisico** (non in emulatore)
 - [ ] Lettura di un prodotto da Open Food Facts a partire da un barcode reale
 - [ ] Scan di un barcode con la camera del dispositivo fisico
 
@@ -596,11 +526,6 @@ Verifiche funzionali, una volta implementate le feature corrispondenti:
 | `flutter doctor`: *Android license status unknown* | `flutter doctor --android-licenses`. Se il comando stesso fallisce, è un problema di JDK: `flutter config --jdk-dir "C:\Program Files\Android\Android Studio\jbr"`. |
 | Errori Gradle su versioni Java / *Unsupported class file major version* | `JAVA_HOME` punta a un JDK vecchio installato da altri tool. Rimuovilo o allinealo al JBR di Android Studio. |
 | Emulatore lentissimo o non parte | Accelerazione hardware assente: abilita *Windows Hypervisor Platform* e la virtualizzazione nel BIOS ([§5.1](#51-emulatore-android)). |
-| Il login Google fallisce solo sull'emulatore | System image senza Google Play Services: ricrea l'AVD scegliendo un'immagine *Google Play*. |
-| `serverClientId must be provided on Android` | Manca il client OAuth **Web** ([§8.7](#87-client-oauth-web-obbligatorio-anche-senza-web-app)) o non è passato in inizializzazione. |
-| Login Google: `ApiException: 10` (DEVELOPER_ERROR) | Mismatch tra applicationId/SHA-1 del build in esecuzione e quanto registrato nel client OAuth Android. Rileggi l'SHA-1 con `.\gradlew signingReport` e confronta: quasi sempre stai eseguendo un build firmato con una chiave non registrata (tipico passando da debug a release). |
-| Utente di test disconnesso ogni settimana | Comportamento previsto delle app *External* in *Testing*: i refresh token scadono dopo 7 giorni ([§8.4](#84-audience-e-test-users)). |
-| `access_denied` / *App has not been verified* al login | L'account usato non è tra i **test users** dell'Audience. |
 | Errori di rete su `flutter pub get`, Gradle o `sdkmanager` in rete aziendale | Proxy/ispezione TLS. Imposta `HTTP_PROXY`/`HTTPS_PROXY`, `git config --global http.proxy`, in `android/gradle.properties` le `systemProp.http(s).proxyHost/proxyPort`, e per Dart la CA aziendale via `SSL_CERT_FILE`. |
 | Build lentissime | Escludi dalle scansioni realtime di Windows Defender le cartelle dell'SDK Flutter, `%USERPROFILE%\.gradle` e la `build/` del progetto. |
 | Errori su path lunghi | `git config --global core.longpaths true` e tieni il repo in un path corto (`C:\Repos\...`). |
@@ -618,7 +543,7 @@ flutter clean              # quando il build cache dà problemi inspiegabili
 
 - Aggiorna Android Studio e i componenti SDK dal SDK Manager quando esce una nuova API level: il vincolo `targetSdk` di Google Play si sposta ogni anno (agosto).
 - Dopo ogni `flutter upgrade`, rilancia `flutter doctor -v` e `flutter test`.
-- Se aggiungi macchine o sviluppatori, ricorda che **ogni keystore di debug ha un SHA-1 diverso**: va aggiunto un client OAuth Android per ciascuno.
+- Se aggiungi macchine o sviluppatori, ricorda che **ogni keystore di debug ha un SHA-1 diverso**: irrilevante per il funzionamento dell'app, ma va tenuto presente per Play App Signing.
 
 ---
 
@@ -631,11 +556,10 @@ flutter clean              # quando il build cache dà problemi inspiegabili
 - [Android Studio downloads](https://developer.android.com/studio) · [Release notes](https://androidstudio.googleblog.com/)
 - [Target API level requirements for Google Play](https://support.google.com/googleplay/android-developer/answer/11926878)
 
-**Google Cloud / Drive**
-- [Create access credentials (Google Auth platform → Clients)](https://developers.google.com/workspace/guides/create-credentials)
-- [Choose Google Drive API scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)
-- [Requesting minimum scopes](https://support.google.com/cloud/answer/13807380)
-- [`google_sign_in`](https://pub.dev/packages/google_sign_in) · [`google_sign_in_android` (setup Android)](https://pub.dev/packages/google_sign_in_android)
+**Storage Access Framework (backup)**
+- [Open files using the Storage Access Framework](https://developer.android.com/guide/topics/providers/document-provider) · [Persistable URI permissions](https://developer.android.com/reference/android/content/ContentResolver#takePersistableUriPermission(android.net.Uri,%20int))
+- [`saf_util`](https://pub.dev/packages/saf_util) · [`saf_stream`](https://pub.dev/packages/saf_stream)
+- [ADR-05](adr/0005-backup-saf-cartella-utente.md) — perché SAF e non Google Drive, e cosa comporta
 
 **Open Food Facts**
 - [Open Food Facts](https://world.openfoodfacts.org/) · [package `openfoodfacts`](https://pub.dev/packages/openfoodfacts) · [openfoodfacts-dart su GitHub](https://github.com/openfoodfacts/openfoodfacts-dart)

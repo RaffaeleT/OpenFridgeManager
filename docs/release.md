@@ -1,13 +1,15 @@
-# Release Android: firma, checklist e collegamento con Google Drive
+# Release Android: firma e checklist
 
-Questa pagina copre **solo** ciò che serve per produrre un `flutter build apk --release` (o `appbundle`) firmato correttamente e funzionante con il login Google/Drive. Per il setup completo dell'ambiente di sviluppo (Flutter, Android SDK, JDK, emulatore) vedi [`docs/dev-environment.md`](dev-environment.md) (in particolare [§7 Firma dell'app](dev-environment.md#7-firma-dellapp-keystore-di-debug-e-di-release)); per la configurazione del progetto Google Cloud e degli OAuth client necessari a Drive vedi [`docs/drive-setup.md`](drive-setup.md).
+Questa pagina copre **solo** ciò che serve per produrre un `flutter build apk --release` (o `appbundle`) firmato correttamente. Per il setup completo dell'ambiente di sviluppo (Flutter, Android SDK, JDK, emulatore) vedi [`docs/dev-environment.md`](dev-environment.md), in particolare [§7 Firma dell'app](dev-environment.md#7-firma-dellapp-keystore-di-debug-e-di-release).
+
+> **Nessun servizio esterno da configurare.** Dal refactoring del backup ([ADR-05](adr/0005-backup-saf-cartella-utente.md)) l'app non usa più Google Drive né alcun account: il backup scrive in una cartella che l'utente sceglie sul dispositivo tramite Storage Access Framework. Non esistono più progetto Google Cloud, OAuth client per fingerprint di firma, né dipendenze tra keystore e funzionamento del backup — la firma di release serve ora **solo** alla distribuzione.
 
 ## Stato attuale della signing config
 
 `android/app/build.gradle.kts` legge una signing config di release da `android/key.properties`, un file **non committato** (è in `.gitignore`, insieme a `*.jks`/`*.keystore`). Se il file non esiste:
 
 - `flutter build apk --debug` e `flutter test` **funzionano normalmente** — non dipendono in alcun modo dal keystore di release.
-- `flutter build apk --release` **completa comunque**, ma firma l'APK con la **chiave di debug** e stampa un warning inequivocabile in console:
+- `flutter build apk --release` **completa comunque**, ma firma l'APK con la **chiave di debug** e stampa un warning inequivocabile in console (il testo attuale menziona ancora il sign-in Google, residuo pre-[ADR-05](adr/0005-backup-saf-cartella-utente.md): il messaggio va aggiornato in `android/app/build.gradle.kts`, la sostanza — *questa build non è distribuibile* — resta valida):
 
   ```
   WARNING: android/key.properties not found; signing the release build with the DEBUG key.
@@ -17,13 +19,14 @@ Questa pagina copre **solo** ciò che serve per produrre un `flutter build apk -
 
 Questo comportamento è intenzionale: un contributor o una CI che compila solo debug non deve essere bloccato dall'assenza di un keystore di release, ma un build release firmato con la chiave sbagliata **non deve mai passare inosservato**.
 
-## Perché non basta "far compilare" la release: il collegamento con Drive
+## Perché la firma conta, ora che non c'è più Drive
 
-Google Sign-In verifica l'identità dell'app anche tramite il **fingerprint SHA-1 del certificato di firma**, registrato lato Google Cloud come client OAuth Android (vedi [`docs/drive-setup.md` §4](drive-setup.md#4-creare-loauth-client-android)). Il client OAuth Android per il fingerprint di **debug** non copre il fingerprint di **release**: sono certificati diversi, con SHA-1 diversi.
+Prima di [ADR-05](adr/0005-backup-saf-cartella-utente.md) il fingerprint SHA-1 della chiave di firma era registrato su Google Cloud come client OAuth Android, e una chiave non registrata faceva fallire il login Google — e con esso il backup — **solo nella build di release**. Era l'errore più comune di questo setup, e non esiste più: l'app non ha più alcuna identità presso Google, e il backup su una cartella scelta dall'utente funziona identicamente in debug e in release.
 
-Conseguenza pratica, ed è l'errore più comune in questo tipo di setup: **l'app builda, si installa, ma il login Google (e quindi il backup/restore su Drive) fallisce silenziosamente o con `ApiException: 10` (DEVELOPER_ERROR) solo nella build di release**, mentre in debug ha sempre funzionato. Non è un bug del codice: è un client OAuth mancante per quel fingerprint.
+Resta ciò che la firma significa per Android e per il Play Store:
 
-**Ogni volta che generi o cambi il keystore di release, registra il suo SHA-1 come client OAuth Android aggiuntivo** (stesso `applicationId`, nuovo fingerprint) prima di distribuire quella build — vedi la checklist sotto.
+- Il keystore di release identifica l'app per gli aggiornamenti: **perderlo significa non poter più aggiornare l'app** con lo stesso `applicationId` (mitigabile con Play App Signing, dove la chiave che generi qui è la *upload key*).
+- Reinstallare un APK firmato con una chiave diversa richiede la disinstallazione, che **cancella i dati dell'app** — inclusi il database e il grant SAF sulla cartella di backup. Passando da una build debug a una release su un dispositivo di test, i backup nella cartella scelta restano (sono file dell'utente), ma la cartella va ri-selezionata.
 
 ## 1. Generare il keystore di release
 
@@ -70,11 +73,7 @@ Cerca la sezione `Variant: release` e annota la riga `SHA1:` (formato `AB:CD:EF:
   -alias ofm-upload -keystore "$env:USERPROFILE\keys\ofm-upload.jks"
 ```
 
-## 4. Registrare l'SHA-1 su Google Cloud
-
-Segui [`docs/drive-setup.md` §4](drive-setup.md#4-creare-loauth-client-android): crea un **nuovo** client OAuth Android (non modificare quello di debug) con lo stesso `applicationId` (`com.openfridgemanager.app` — **non** il `namespace` Kotlin, sono valori diversi, vedi la nota in `drive-setup.md`) e l'SHA-1 ottenuto al punto 3. Se in futuro abiliti **Google Play App Signing**, ripeti l'operazione anche per l'SHA-1 della chiave di firma generata da Google (visibile in Play Console → *App integrity*), perché è quella che firma davvero l'APK distribuito agli utenti.
-
-## 5. Buildare e verificare
+## 4. Buildare e verificare
 
 ```powershell
 flutter build apk --release
@@ -87,14 +86,13 @@ Se il warning sul debug key **non** compare, la signing config di release è sta
   build\app\outputs\flutter-apk\app-release.apk
 ```
 
-Il fingerprint SHA-1 stampato deve coincidere con quello registrato al punto 4.
+Il fingerprint SHA-1 stampato deve coincidere con quello del keystore usato al punto 3.
 
 ## Checklist prima di ogni release firmata
 
 - [ ] `android/key.properties` presente e corretto (non nel repository)
 - [ ] Build release completata **senza** il warning sulla debug key
-- [ ] SHA-1 della chiave di release registrato come client OAuth Android su Google Cloud
-- [ ] Login Google e backup/restore su Drive testati su un dispositivo con l'**APK di release** (non di debug) installato
+- [ ] Backup e restore provati su un dispositivo **fisico** con l'**APK di release** (non di debug) installato: scelta della cartella, backup manuale, verifica del file con un file manager, restore. Il selettore SAF e la persistenza del grant non sono verificabili in emulatore in modo rappresentativo (vedi [ADR-05](adr/0005-backup-saf-cartella-utente.md))
 - [ ] Keystore di release e relative password salvati in un backup sicuro fuori dal repository
 
 ## Nota su minify/R8 e `google_mlkit_text_recognition`
