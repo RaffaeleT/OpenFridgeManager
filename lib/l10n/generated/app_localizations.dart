@@ -230,43 +230,43 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get actionEdit;
 
-  /// Settings section header: Google Drive account
+  /// Settings section header: backup destination and options
   ///
   /// In en, this message translates to:
-  /// **'Google Drive account'**
+  /// **'Backup'**
   String get settingsSectionDrive;
 
-  /// Settings: Drive account status when signed out
+  /// Settings: backup destination status when no folder has been chosen yet
   ///
   /// In en, this message translates to:
-  /// **'Not connected'**
-  String get settingsDriveNotConnected;
+  /// **'No backup folder chosen'**
+  String get settingsBackupFolderNotChosen;
 
-  /// Settings: Drive account status when signed in
+  /// Settings: backup destination status showing the chosen folder's name
   ///
   /// In en, this message translates to:
-  /// **'Connected as {email}'**
-  String settingsDriveConnectedAs(String email);
+  /// **'Backup folder: {folderName}'**
+  String settingsBackupFolderChosen(String folderName);
 
-  /// Settings: button to connect the Drive account
+  /// Settings: button to pick the backup destination folder for the first time
   ///
   /// In en, this message translates to:
-  /// **'Connect'**
-  String get settingsDriveConnect;
+  /// **'Choose folder'**
+  String get settingsBackupChooseFolder;
 
-  /// Settings: button to disconnect the Drive account
+  /// Settings: button to pick a different backup destination folder
   ///
   /// In en, this message translates to:
-  /// **'Disconnect'**
-  String get settingsDriveDisconnect;
+  /// **'Change'**
+  String get settingsBackupChangeFolder;
 
-  /// Settings: error shown when connecting to Drive fails
+  /// Settings: button to clear the chosen backup destination folder
   ///
   /// In en, this message translates to:
-  /// **'Could not connect to Google Drive.'**
-  String get settingsDriveConnectFailed;
+  /// **'Forget'**
+  String get settingsBackupForgetFolder;
 
-  /// Settings: toggle label for automatic Drive backup
+  /// Settings: toggle label for automatic backup
   ///
   /// In en, this message translates to:
   /// **'Automatic backup'**
@@ -289,6 +289,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back up now'**
   String get settingsBackupNow;
+
+  /// Settings: label for the snapshot retention selector
+  ///
+  /// In en, this message translates to:
+  /// **'Keep old backups'**
+  String get settingsBackupRetentionLabel;
+
+  /// Settings: retention option that deletes older snapshots beyond the given count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Keep last 1 backup} other{Keep last {count} backups}}'**
+  String settingsBackupRetentionCount(int count);
+
+  /// Settings: retention option that keeps every snapshot forever (retainedSnapshots = 0)
+  ///
+  /// In en, this message translates to:
+  /// **'Never delete old backups'**
+  String get settingsBackupRetentionNever;
 
   /// Settings section header: status rules (expiring threshold)
   ///
@@ -824,123 +842,99 @@ abstract class AppLocalizations {
   /// **'Could not save this product: {message}'**
   String scanSaveFailed(String message);
 
-  /// Settings/Drive: title of the restore snapshot picker
+  /// Settings/Backup: title of the restore snapshot picker
   ///
   /// In en, this message translates to:
   /// **'Restore from backup'**
-  String get driveRestoreTitle;
+  String get backupRestoreTitle;
 
-  /// Settings/Drive: button label opening the restore picker, and confirming the restore
+  /// Settings/Backup: button label opening the restore picker, and confirming the restore
   ///
   /// In en, this message translates to:
   /// **'Restore'**
-  String get driveRestoreAction;
+  String get backupRestoreAction;
 
-  /// Settings/Drive: shown when the appDataFolder holds no snapshot
+  /// Settings/Backup: shown when the backup folder holds no snapshot
   ///
   /// In en, this message translates to:
-  /// **'No backups found in your Google Drive.'**
-  String get driveRestoreEmpty;
+  /// **'No backups found in this folder.'**
+  String get backupRestoreEmpty;
 
-  /// Settings/Drive: shown when listing snapshots fails
-  ///
-  /// In en, this message translates to:
-  /// **'Could not list your backups.'**
-  String get driveRestoreLoadFailed;
-
-  /// Settings/Drive: secondary line of a snapshot entry in the restore picker
+  /// Settings/Backup: secondary line of a snapshot entry in the restore picker
   ///
   /// In en, this message translates to:
   /// **'{size} · schema v{schemaVersion} · device {deviceId}'**
-  String driveRestoreSnapshotSubtitle(
+  String backupRestoreSnapshotSubtitle(
     String size,
     String schemaVersion,
     String deviceId,
   );
 
-  /// Settings/Drive: title of the destructive restore confirmation dialog
+  /// Settings/Backup: title of the destructive restore confirmation dialog
   ///
   /// In en, this message translates to:
   /// **'Replace all local data?'**
-  String get driveRestoreConfirmTitle;
+  String get backupRestoreConfirmTitle;
 
-  /// Settings/Drive: body of the destructive restore confirmation, stating exactly what is lost
+  /// Settings/Backup: body of the destructive restore confirmation, stating exactly what is lost
   ///
   /// In en, this message translates to:
   /// **'The backup from {createdAt} will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.'**
-  String driveRestoreConfirmBody(String createdAt);
+  String backupRestoreConfirmBody(String createdAt);
 
-  /// Settings/Drive: progress message while the restore runs
-  ///
-  /// In en, this message translates to:
-  /// **'Restoring backup…'**
-  String get driveRestoreInProgress;
-
-  /// Settings/Drive: confirmation after a successful restore
+  /// Settings/Backup: confirmation after a successful restore
   ///
   /// In en, this message translates to:
   /// **'Backup restored.'**
-  String get driveRestoreSucceeded;
+  String get backupRestoreSucceeded;
 
-  /// Settings/Drive: confirmation after a successful manual backup
+  /// Settings/Backup: confirmation after a successful manual backup
   ///
   /// In en, this message translates to:
-  /// **'Backup uploaded.'**
-  String get driveBackupSucceeded;
+  /// **'Backup completed.'**
+  String get backupUploadSucceeded;
 
-  /// Settings/Drive: no account connected, or the session expired
+  /// Settings/Backup: no backup folder has been chosen yet
   ///
   /// In en, this message translates to:
-  /// **'Connect a Google account first.'**
-  String get driveErrorNotAuthenticated;
+  /// **'Choose a backup folder first.'**
+  String get backupErrorFolderNotChosen;
 
-  /// Settings/Drive: the drive.appdata scope was not granted
+  /// Settings/Backup: the persisted access grant to the chosen folder is no longer valid
   ///
   /// In en, this message translates to:
-  /// **'Open Fridge Manager needs permission to use your Drive backup folder.'**
-  String get driveErrorNotAuthorized;
+  /// **'Open Fridge Manager no longer has permission to use this backup folder. Choose it again.'**
+  String get backupErrorPermissionRevoked;
 
-  /// Settings/Drive: the device is offline
-  ///
-  /// In en, this message translates to:
-  /// **'No connection to Google Drive.'**
-  String get driveErrorNetwork;
-
-  /// Settings/Drive: storage or API quota exhausted
-  ///
-  /// In en, this message translates to:
-  /// **'Your Google Drive is full, or the app hit a usage limit.'**
-  String get driveErrorQuota;
-
-  /// Settings/Drive: the downloaded snapshot failed validation
+  /// Settings/Backup: the downloaded snapshot failed validation
   ///
   /// In en, this message translates to:
   /// **'This backup is damaged and cannot be restored. Your data has not been changed.'**
-  String get driveErrorCorruptedSnapshot;
+  String get backupErrorCorruptedSnapshot;
 
-  /// Settings/Drive: the snapshot schema is newer than this build supports
+  /// Settings/Backup: the snapshot schema is newer than this build supports
   ///
   /// In en, this message translates to:
   /// **'This backup was made by a newer version of the app. Update Open Fridge Manager before restoring it.'**
-  String get driveErrorIncompatibleSchema;
+  String get backupErrorIncompatibleSchema;
 
-  /// Settings/Drive: local filesystem failure
+  /// Settings/Backup: local filesystem failure
   ///
   /// In en, this message translates to:
   /// **'Could not read or write the database file on this device.'**
-  String get driveErrorIo;
+  String get backupErrorIo;
 
-  /// Settings/Drive: the chosen snapshot was deleted before it could be restored
+  /// Settings/Backup: the chosen snapshot was deleted before it could be restored
   ///
   /// In en, this message translates to:
   /// **'This backup no longer exists.'**
-  String get driveErrorSnapshotNotFound;
+  String get backupErrorSnapshotNotFound;
 
-  /// Settings/Drive: unclassified Drive failure
+  /// Settings/Backup: unclassified backup failure
   ///
   /// In en, this message translates to:
-  /// **'Google Drive returned an unexpected error.'**
-  String get driveErrorUnexpected;
+  /// **'The backup folder returned an unexpected error.'**
+  String get backupErrorUnexpected;
 
   /// Scan (remove): title shown when the scanned barcode matches no product currently in the inventory
   ///

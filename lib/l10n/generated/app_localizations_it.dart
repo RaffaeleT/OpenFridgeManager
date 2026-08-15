@@ -76,25 +76,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionEdit => 'Modifica';
 
   @override
-  String get settingsSectionDrive => 'Account Google Drive';
+  String get settingsSectionDrive => 'Backup';
 
   @override
-  String get settingsDriveNotConnected => 'Non connesso';
+  String get settingsBackupFolderNotChosen =>
+      'Nessuna cartella di backup scelta';
 
   @override
-  String settingsDriveConnectedAs(String email) {
-    return 'Connesso come $email';
+  String settingsBackupFolderChosen(String folderName) {
+    return 'Cartella di backup: $folderName';
   }
 
   @override
-  String get settingsDriveConnect => 'Connetti';
+  String get settingsBackupChooseFolder => 'Scegli cartella';
 
   @override
-  String get settingsDriveDisconnect => 'Disconnetti';
+  String get settingsBackupChangeFolder => 'Cambia';
 
   @override
-  String get settingsDriveConnectFailed =>
-      'Impossibile connettersi a Google Drive.';
+  String get settingsBackupForgetFolder => 'Dimentica';
 
   @override
   String get settingsAutoBackup => 'Backup automatico';
@@ -109,6 +109,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsBackupNow => 'Esegui backup ora';
+
+  @override
+  String get settingsBackupRetentionLabel => 'Conserva i backup precedenti';
+
+  @override
+  String settingsBackupRetentionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mantieni gli ultimi $count backup',
+      one: 'Mantieni l\'ultimo backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsBackupRetentionNever =>
+      'Non eliminare mai i vecchi backup';
 
   @override
   String get settingsSectionStatusRules => 'Soglie di stato';
@@ -431,19 +449,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get driveRestoreTitle => 'Ripristina da backup';
+  String get backupRestoreTitle => 'Ripristina da backup';
 
   @override
-  String get driveRestoreAction => 'Ripristina';
+  String get backupRestoreAction => 'Ripristina';
 
   @override
-  String get driveRestoreEmpty => 'Nessun backup trovato nel tuo Google Drive.';
+  String get backupRestoreEmpty => 'Nessun backup trovato in questa cartella.';
 
   @override
-  String get driveRestoreLoadFailed => 'Impossibile elencare i backup.';
-
-  @override
-  String driveRestoreSnapshotSubtitle(
+  String backupRestoreSnapshotSubtitle(
     String size,
     String schemaVersion,
     String deviceId,
@@ -452,54 +467,45 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get driveRestoreConfirmTitle => 'Sostituire tutti i dati locali?';
+  String get backupRestoreConfirmTitle => 'Sostituire tutti i dati locali?';
 
   @override
-  String driveRestoreConfirmBody(String createdAt) {
+  String backupRestoreConfirmBody(String createdAt) {
     return 'Il backup del $createdAt sostituirà tutto ciò che si trova ora su questo dispositivo.\n\nProdotti, posizioni, categorie e impostazioni aggiunti o modificati dopo quel backup andranno persi definitivamente. L\'operazione non può essere annullata.';
   }
 
   @override
-  String get driveRestoreInProgress => 'Ripristino del backup in corso…';
+  String get backupRestoreSucceeded => 'Backup ripristinato.';
 
   @override
-  String get driveRestoreSucceeded => 'Backup ripristinato.';
+  String get backupUploadSucceeded => 'Backup completato.';
 
   @override
-  String get driveBackupSucceeded => 'Backup caricato.';
+  String get backupErrorFolderNotChosen =>
+      'Scegli prima una cartella di backup.';
 
   @override
-  String get driveErrorNotAuthenticated => 'Collega prima un account Google.';
+  String get backupErrorPermissionRevoked =>
+      'Open Fridge Manager non ha più l\'autorizzazione per usare questa cartella di backup. Scegliela di nuovo.';
 
   @override
-  String get driveErrorNotAuthorized =>
-      'Open Fridge Manager ha bisogno dell\'autorizzazione per usare la cartella di backup su Drive.';
-
-  @override
-  String get driveErrorNetwork => 'Nessuna connessione a Google Drive.';
-
-  @override
-  String get driveErrorQuota =>
-      'Il tuo Google Drive è pieno, oppure l\'app ha raggiunto un limite di utilizzo.';
-
-  @override
-  String get driveErrorCorruptedSnapshot =>
+  String get backupErrorCorruptedSnapshot =>
       'Questo backup è danneggiato e non può essere ripristinato. I tuoi dati non sono stati modificati.';
 
   @override
-  String get driveErrorIncompatibleSchema =>
+  String get backupErrorIncompatibleSchema =>
       'Questo backup è stato creato da una versione più recente dell\'app. Aggiorna Open Fridge Manager prima di ripristinarlo.';
 
   @override
-  String get driveErrorIo =>
+  String get backupErrorIo =>
       'Impossibile leggere o scrivere il file del database su questo dispositivo.';
 
   @override
-  String get driveErrorSnapshotNotFound => 'Questo backup non esiste più.';
+  String get backupErrorSnapshotNotFound => 'Questo backup non esiste più.';
 
   @override
-  String get driveErrorUnexpected =>
-      'Google Drive ha restituito un errore imprevisto.';
+  String get backupErrorUnexpected =>
+      'La cartella di backup ha restituito un errore imprevisto.';
 
   @override
   String get scanRemoveNoMatchTitle => 'Nessun prodotto corrispondente';

@@ -95,39 +95,39 @@
     "description": "Action label: edit an item"
   },
 
-  "settingsSectionDrive": "Google Drive account",
+  "settingsSectionDrive": "Backup",
   "@settingsSectionDrive": {
-    "description": "Settings section header: Google Drive account"
+    "description": "Settings section header: backup destination and options"
   },
-  "settingsDriveNotConnected": "Not connected",
-  "@settingsDriveNotConnected": {
-    "description": "Settings: Drive account status when signed out"
+  "settingsBackupFolderNotChosen": "No backup folder chosen",
+  "@settingsBackupFolderNotChosen": {
+    "description": "Settings: backup destination status when no folder has been chosen yet"
   },
-  "settingsDriveConnectedAs": "Connected as {email}",
-  "@settingsDriveConnectedAs": {
-    "description": "Settings: Drive account status when signed in",
+  "settingsBackupFolderChosen": "Backup folder: {folderName}",
+  "@settingsBackupFolderChosen": {
+    "description": "Settings: backup destination status showing the chosen folder's name",
     "placeholders": {
-      "email": {
+      "folderName": {
         "type": "String",
-        "example": "jane@example.com"
+        "example": "Backups"
       }
     }
   },
-  "settingsDriveConnect": "Connect",
-  "@settingsDriveConnect": {
-    "description": "Settings: button to connect the Drive account"
+  "settingsBackupChooseFolder": "Choose folder",
+  "@settingsBackupChooseFolder": {
+    "description": "Settings: button to pick the backup destination folder for the first time"
   },
-  "settingsDriveDisconnect": "Disconnect",
-  "@settingsDriveDisconnect": {
-    "description": "Settings: button to disconnect the Drive account"
+  "settingsBackupChangeFolder": "Change",
+  "@settingsBackupChangeFolder": {
+    "description": "Settings: button to pick a different backup destination folder"
   },
-  "settingsDriveConnectFailed": "Could not connect to Google Drive.",
-  "@settingsDriveConnectFailed": {
-    "description": "Settings: error shown when connecting to Drive fails"
+  "settingsBackupForgetFolder": "Forget",
+  "@settingsBackupForgetFolder": {
+    "description": "Settings: button to clear the chosen backup destination folder"
   },
   "settingsAutoBackup": "Automatic backup",
   "@settingsAutoBackup": {
-    "description": "Settings: toggle label for automatic Drive backup"
+    "description": "Settings: toggle label for automatic backup"
   },
   "settingsLastBackupAt": "Last backup: {dateTime}",
   "@settingsLastBackupAt": {
@@ -146,6 +146,24 @@
   "settingsBackupNow": "Back up now",
   "@settingsBackupNow": {
     "description": "Settings: button to trigger an on-demand backup"
+  },
+  "settingsBackupRetentionLabel": "Keep old backups",
+  "@settingsBackupRetentionLabel": {
+    "description": "Settings: label for the snapshot retention selector"
+  },
+  "settingsBackupRetentionCount": "{count, plural, =1{Keep last 1 backup} other{Keep last {count} backups}}",
+  "@settingsBackupRetentionCount": {
+    "description": "Settings: retention option that deletes older snapshots beyond the given count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "settingsBackupRetentionNever": "Never delete old backups",
+  "@settingsBackupRetentionNever": {
+    "description": "Settings: retention option that keeps every snapshot forever (retainedSnapshots = 0)"
   },
 
   "settingsSectionStatusRules": "Status thresholds",
@@ -578,89 +596,73 @@
       }
     }
   },
-  "driveRestoreTitle": "Restore from backup",
-  "@driveRestoreTitle": {
-    "description": "Settings/Drive: title of the restore snapshot picker"
+  "backupRestoreTitle": "Restore from backup",
+  "@backupRestoreTitle": {
+    "description": "Settings/Backup: title of the restore snapshot picker"
   },
-  "driveRestoreAction": "Restore",
-  "@driveRestoreAction": {
-    "description": "Settings/Drive: button label opening the restore picker, and confirming the restore"
+  "backupRestoreAction": "Restore",
+  "@backupRestoreAction": {
+    "description": "Settings/Backup: button label opening the restore picker, and confirming the restore"
   },
-  "driveRestoreEmpty": "No backups found in your Google Drive.",
-  "@driveRestoreEmpty": {
-    "description": "Settings/Drive: shown when the appDataFolder holds no snapshot"
+  "backupRestoreEmpty": "No backups found in this folder.",
+  "@backupRestoreEmpty": {
+    "description": "Settings/Backup: shown when the backup folder holds no snapshot"
   },
-  "driveRestoreLoadFailed": "Could not list your backups.",
-  "@driveRestoreLoadFailed": {
-    "description": "Settings/Drive: shown when listing snapshots fails"
-  },
-  "driveRestoreSnapshotSubtitle": "{size} · schema v{schemaVersion} · device {deviceId}",
-  "@driveRestoreSnapshotSubtitle": {
-    "description": "Settings/Drive: secondary line of a snapshot entry in the restore picker",
+  "backupRestoreSnapshotSubtitle": "{size} · schema v{schemaVersion} · device {deviceId}",
+  "@backupRestoreSnapshotSubtitle": {
+    "description": "Settings/Backup: secondary line of a snapshot entry in the restore picker",
     "placeholders": {
       "size": { "type": "String", "example": "2.4 MB" },
       "schemaVersion": { "type": "String", "example": "1" },
       "deviceId": { "type": "String", "example": "3f2a9c1b" }
     }
   },
-  "driveRestoreConfirmTitle": "Replace all local data?",
-  "@driveRestoreConfirmTitle": {
-    "description": "Settings/Drive: title of the destructive restore confirmation dialog"
+  "backupRestoreConfirmTitle": "Replace all local data?",
+  "@backupRestoreConfirmTitle": {
+    "description": "Settings/Backup: title of the destructive restore confirmation dialog"
   },
-  "driveRestoreConfirmBody": "The backup from {createdAt} will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.",
-  "@driveRestoreConfirmBody": {
-    "description": "Settings/Drive: body of the destructive restore confirmation, stating exactly what is lost",
+  "backupRestoreConfirmBody": "The backup from {createdAt} will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.",
+  "@backupRestoreConfirmBody": {
+    "description": "Settings/Backup: body of the destructive restore confirmation, stating exactly what is lost",
     "placeholders": {
       "createdAt": { "type": "String", "example": "13 Aug 2026, 09:15" }
     }
   },
-  "driveRestoreInProgress": "Restoring backup…",
-  "@driveRestoreInProgress": {
-    "description": "Settings/Drive: progress message while the restore runs"
+  "backupRestoreSucceeded": "Backup restored.",
+  "@backupRestoreSucceeded": {
+    "description": "Settings/Backup: confirmation after a successful restore"
   },
-  "driveRestoreSucceeded": "Backup restored.",
-  "@driveRestoreSucceeded": {
-    "description": "Settings/Drive: confirmation after a successful restore"
+  "backupUploadSucceeded": "Backup completed.",
+  "@backupUploadSucceeded": {
+    "description": "Settings/Backup: confirmation after a successful manual backup"
   },
-  "driveBackupSucceeded": "Backup uploaded.",
-  "@driveBackupSucceeded": {
-    "description": "Settings/Drive: confirmation after a successful manual backup"
+  "backupErrorFolderNotChosen": "Choose a backup folder first.",
+  "@backupErrorFolderNotChosen": {
+    "description": "Settings/Backup: no backup folder has been chosen yet"
   },
-  "driveErrorNotAuthenticated": "Connect a Google account first.",
-  "@driveErrorNotAuthenticated": {
-    "description": "Settings/Drive: no account connected, or the session expired"
+  "backupErrorPermissionRevoked": "Open Fridge Manager no longer has permission to use this backup folder. Choose it again.",
+  "@backupErrorPermissionRevoked": {
+    "description": "Settings/Backup: the persisted access grant to the chosen folder is no longer valid"
   },
-  "driveErrorNotAuthorized": "Open Fridge Manager needs permission to use your Drive backup folder.",
-  "@driveErrorNotAuthorized": {
-    "description": "Settings/Drive: the drive.appdata scope was not granted"
+  "backupErrorCorruptedSnapshot": "This backup is damaged and cannot be restored. Your data has not been changed.",
+  "@backupErrorCorruptedSnapshot": {
+    "description": "Settings/Backup: the downloaded snapshot failed validation"
   },
-  "driveErrorNetwork": "No connection to Google Drive.",
-  "@driveErrorNetwork": {
-    "description": "Settings/Drive: the device is offline"
+  "backupErrorIncompatibleSchema": "This backup was made by a newer version of the app. Update Open Fridge Manager before restoring it.",
+  "@backupErrorIncompatibleSchema": {
+    "description": "Settings/Backup: the snapshot schema is newer than this build supports"
   },
-  "driveErrorQuota": "Your Google Drive is full, or the app hit a usage limit.",
-  "@driveErrorQuota": {
-    "description": "Settings/Drive: storage or API quota exhausted"
+  "backupErrorIo": "Could not read or write the database file on this device.",
+  "@backupErrorIo": {
+    "description": "Settings/Backup: local filesystem failure"
   },
-  "driveErrorCorruptedSnapshot": "This backup is damaged and cannot be restored. Your data has not been changed.",
-  "@driveErrorCorruptedSnapshot": {
-    "description": "Settings/Drive: the downloaded snapshot failed validation"
+  "backupErrorSnapshotNotFound": "This backup no longer exists.",
+  "@backupErrorSnapshotNotFound": {
+    "description": "Settings/Backup: the chosen snapshot was deleted before it could be restored"
   },
-  "driveErrorIncompatibleSchema": "This backup was made by a newer version of the app. Update Open Fridge Manager before restoring it.",
-  "@driveErrorIncompatibleSchema": {
-    "description": "Settings/Drive: the snapshot schema is newer than this build supports"
-  },
-  "driveErrorIo": "Could not read or write the database file on this device.",
-  "@driveErrorIo": {
-    "description": "Settings/Drive: local filesystem failure"
-  },
-  "driveErrorSnapshotNotFound": "This backup no longer exists.",
-  "@driveErrorSnapshotNotFound": {
-    "description": "Settings/Drive: the chosen snapshot was deleted before it could be restored"
-  },
-  "driveErrorUnexpected": "Google Drive returned an unexpected error.",
-  "@driveErrorUnexpected": {
-    "description": "Settings/Drive: unclassified Drive failure"
+  "backupErrorUnexpected": "The backup folder returned an unexpected error.",
+  "@backupErrorUnexpected": {
+    "description": "Settings/Backup: unclassified backup failure"
   },
 
   "scanRemoveNoMatchTitle": "No matching product",

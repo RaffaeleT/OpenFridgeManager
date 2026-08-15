@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import 'widgets/backup_destination_section.dart';
 import 'widgets/categories_section.dart';
-import 'widgets/drive_account_section.dart';
 import 'widgets/locations_section.dart';
 import 'widgets/off_contribution_section.dart';
 import 'widgets/status_rules_section.dart';
 
-/// Settings page: Google Drive account, taxonomies management, and Open Food
+/// Settings page: backup destination, taxonomies management, and Open Food
 /// Facts contribution preferences.
 ///
 /// Each concern is delegated to its own section widget so the page itself
 /// stays a simple layout shell:
-/// - [DriveAccountSection]: connect/disconnect, autoBackup, lastBackupAt.
+/// - [BackupDestinationSection]: choose/change/forget folder, retention,
+///   autoBackup, lastBackupAt.
 /// - [StatusRulesSection]: the "expiring" threshold (days).
 /// - [CategoriesSection] / [LocationsSection]: taxonomy CRUD, with built-in
 ///   and in-use rows protected from deletion.
@@ -29,7 +30,7 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DriveAccountSection(),
+            BackupDestinationSection(),
             Divider(),
             StatusRulesSection(),
             Divider(),

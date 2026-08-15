@@ -20,18 +20,18 @@ import '../backup_destination_controller.dart';
 ///
 /// The confirm button is deliberately *not* styled as the safe default; the
 /// dialog spells out what is lost rather than saying "are you sure?".
-class DriveRestoreDialog extends StatefulWidget {
+class BackupRestoreDialog extends StatefulWidget {
   /// Creates the restore picker for [controller].
-  const DriveRestoreDialog({required this.controller, super.key});
+  const BackupRestoreDialog({required this.controller, super.key});
 
   /// The controller used to list snapshots and perform the restore.
   final BackupDestinationController controller;
 
   @override
-  State<DriveRestoreDialog> createState() => _DriveRestoreDialogState();
+  State<BackupRestoreDialog> createState() => _BackupRestoreDialogState();
 }
 
-class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
+class _BackupRestoreDialogState extends State<BackupRestoreDialog> {
   late Future<Result<List<BackupSnapshot>>> _snapshots;
 
   @override
@@ -44,7 +44,7 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(l10n.driveRestoreTitle),
+      title: Text(l10n.backupRestoreTitle),
       content: SizedBox(
         width: double.maxFinite,
         child: FutureBuilder<Result<List<BackupSnapshot>>>(
@@ -59,10 +59,10 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
             final result = snapshot.data!;
             return switch (result) {
               FailureResult<List<BackupSnapshot>>(:final failure) => Text(
-                driveFailureMessage(l10n, failure),
+                backupFailureMessage(l10n, failure),
               ),
               Success<List<BackupSnapshot>>(:final value) when value.isEmpty =>
-                Text(l10n.driveRestoreEmpty),
+                Text(l10n.backupRestoreEmpty),
               Success<List<BackupSnapshot>>(:final value) => ListView.builder(
                 shrinkWrap: true,
                 itemCount: value.length,
@@ -75,7 +75,7 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
       ),
       actions: [
         TextButton(
-          key: const Key('drive_restore_cancel'),
+          key: const Key('backup_restore_cancel'),
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.actionCancel),
         ),
@@ -86,10 +86,10 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
   Widget _snapshotTile(BuildContext context, BackupSnapshot snapshot) {
     final l10n = AppLocalizations.of(context)!;
     return ListTile(
-      key: Key('drive_snapshot_${snapshot.uri}'),
+      key: Key('backup_snapshot_${snapshot.uri}'),
       title: Text(formatSnapshotDate(context, snapshot.createdAt)),
       subtitle: Text(
-        l10n.driveRestoreSnapshotSubtitle(
+        l10n.backupRestoreSnapshotSubtitle(
           formatBytes(snapshot.sizeBytes),
           '${snapshot.schemaVersion ?? '?'}',
           snapshot.deviceId ?? '?',
@@ -104,13 +104,13 @@ class _DriveRestoreDialogState extends State<DriveRestoreDialog> {
 ///
 /// Returns the [Result] of the restore, or `null` when the user backed out at
 /// either step.
-Future<Result<void>?> showDriveRestoreFlow({
+Future<Result<void>?> showBackupRestoreFlow({
   required BuildContext context,
   required BackupDestinationController controller,
 }) async {
   final selected = await showDialog<BackupSnapshot>(
     context: context,
-    builder: (_) => DriveRestoreDialog(controller: controller),
+    builder: (_) => BackupRestoreDialog(controller: controller),
   );
   if (selected == null || !context.mounted) {
     return null;
@@ -120,25 +120,25 @@ Future<Result<void>?> showDriveRestoreFlow({
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.driveRestoreConfirmTitle),
+      title: Text(l10n.backupRestoreConfirmTitle),
       content: Text(
-        l10n.driveRestoreConfirmBody(
+        l10n.backupRestoreConfirmBody(
           formatSnapshotDate(dialogContext, selected.createdAt),
         ),
       ),
       actions: [
         TextButton(
-          key: const Key('drive_restore_confirm_cancel'),
+          key: const Key('backup_restore_confirm_cancel'),
           onPressed: () => Navigator.of(dialogContext).pop(false),
           child: Text(l10n.actionCancel),
         ),
         TextButton(
-          key: const Key('drive_restore_confirm_ok'),
+          key: const Key('backup_restore_confirm_ok'),
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(dialogContext).colorScheme.error,
           ),
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.driveRestoreAction),
+          child: Text(l10n.backupRestoreAction),
         ),
       ],
     ),
@@ -171,18 +171,19 @@ String formatBytes(int bytes) {
 ///
 /// Switches on the typed [BackupFailureReason] rather than the message text so
 /// the user is told the one thing that differs between these cases: what *they*
-/// can do about it.
-///
-/// TODO(S5): `folderNotChosen` and `permissionRevoked` fall back to the
-/// generic message below because the SAF-specific l10n strings for them do
-/// not exist yet; wiring proper copy for those two reasons is S5's job, not
-/// this storage-layer refactor's.
-String driveFailureMessage(AppLocalizations l10n, Failure failure) {
+/// can do about it. `folderNotChosen` and `permissionRevoked` each name the
+/// specific remedy (choose a folder, re-grant access) rather than falling back
+/// to the generic "unexpected" message, since both are recoverable by a
+/// concrete action available right here in Settings.
+String backupFailureMessage(AppLocalizations l10n, Failure failure) {
   return switch (failure.cause) {
-    BackupFailureReason.corruptedSnapshot => l10n.driveErrorCorruptedSnapshot,
-    BackupFailureReason.incompatibleSchema => l10n.driveErrorIncompatibleSchema,
-    BackupFailureReason.io => l10n.driveErrorIo,
-    BackupFailureReason.snapshotNotFound => l10n.driveErrorSnapshotNotFound,
-    _ => l10n.driveErrorUnexpected,
+    BackupFailureReason.folderNotChosen => l10n.backupErrorFolderNotChosen,
+    BackupFailureReason.permissionRevoked => l10n.backupErrorPermissionRevoked,
+    BackupFailureReason.corruptedSnapshot => l10n.backupErrorCorruptedSnapshot,
+    BackupFailureReason.incompatibleSchema =>
+      l10n.backupErrorIncompatibleSchema,
+    BackupFailureReason.io => l10n.backupErrorIo,
+    BackupFailureReason.snapshotNotFound => l10n.backupErrorSnapshotNotFound,
+    _ => l10n.backupErrorUnexpected,
   };
 }

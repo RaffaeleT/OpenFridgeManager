@@ -66,7 +66,7 @@ void main() {
     testWidgets('renders every section', (tester) async {
       await _pumpSettingsPage(tester);
 
-      expect(find.text('Google Drive account'), findsOneWidget);
+      expect(find.text('Backup'), findsOneWidget);
       expect(find.text('Status thresholds'), findsOneWidget);
       expect(find.text('Categories'), findsOneWidget);
       expect(find.text('Storage locations'), findsOneWidget);
@@ -83,13 +83,16 @@ void main() {
       expect(find.text('Dairy'), findsOneWidget);
     });
 
-    testWidgets('shows "not connected" when no Drive account is set', (
+    testWidgets('shows no folder chosen when no backup folder is set', (
       tester,
     ) async {
       await _pumpSettingsPage(tester);
 
-      expect(find.text('Not connected'), findsOneWidget);
-      expect(find.byKey(const Key('settings_drive_connect')), findsOneWidget);
+      expect(find.text('No backup folder chosen'), findsOneWidget);
+      expect(
+        find.byKey(const Key('settings_backup_choose_folder')),
+        findsOneWidget,
+      );
     });
   });
 

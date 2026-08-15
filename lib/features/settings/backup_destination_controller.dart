@@ -49,7 +49,7 @@ abstract interface class BackupDestinationController {
   ///
   /// **Destructive.** Every change made on this device since [snapshot] was
   /// taken is lost, with no undo reachable from the UI. Callers must obtain an
-  /// explicit, informed confirmation first (see `DriveRestoreDialog`).
+  /// explicit, informed confirmation first (see `BackupRestoreDialog`).
   ///
   /// On success the database has been reopened against the restored file and
   /// the provider graph rebuilt; on failure the previous database is still in
