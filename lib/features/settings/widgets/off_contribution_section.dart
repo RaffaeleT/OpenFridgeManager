@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/repository_providers.dart';
+import '../../../data/secure/off_credentials_resolver.dart';
 import '../../../data/secure/off_credentials_store.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../settings_providers.dart';
@@ -36,7 +37,22 @@ class _OffContributionSectionState
     super.dispose();
   }
 
+  /// Pre-fills the form with the credentials the *user* saved, once.
+  ///
+  /// [store] must be the raw user store ([offCredentialsStoreProvider]), never
+  /// an [OffCredentialsResolver]: the resolver's `read()` returns the
+  /// build-time fallback account when the user has none, which would land the
+  /// fallback password in the password field and be written to the user's
+  /// keystore by the next "Save" — permanently promoting a shared developer
+  /// account to the user's own credentials. The assert makes that contract
+  /// fail loudly in debug if a future refactor rewires the provider.
   Future<void> _loadExistingCredentials(OffCredentialsStore store) async {
+    assert(
+      store is! OffCredentialsResolver,
+      'Settings must use the raw user credentials store, not the resolver: '
+      'the resolver would leak the build-time fallback password into the '
+      'form and the next save would persist it as the user\'s own.',
+    );
     if (_loadedExisting) {
       return;
     }
