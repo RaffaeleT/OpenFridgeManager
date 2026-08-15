@@ -34,7 +34,7 @@ class OffCredentials {
 }
 
 /// Persists the Open Food Facts account credentials outside of the app
-/// database, so they never end up in a SQLite file, a Drive backup, or a log.
+/// database, so they never end up in a SQLite file, a backup, or a log.
 ///
 /// This is the abstraction T12 (Open Food Facts contribution) is expected to
 /// read from when it submits data on the user's behalf; it does not perform

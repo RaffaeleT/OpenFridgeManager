@@ -21,7 +21,7 @@ part of 'database_providers.dart';
 /// first (since they depend on this provider) and only then this provider
 /// itself, closing the connection.
 ///
-/// This is the seam the Google Drive restore flow (T11) is expected to use:
+/// This is the seam the backup restore flow (T11) is expected to use:
 /// after overwriting the local database file with the restored one, the
 /// restore flow calls `ref.invalidate(databaseProvider)`. The next read
 /// creates a brand new [AppDatabase] instance backed by the restored file, and
@@ -46,7 +46,7 @@ final databaseProvider = DatabaseProvider._();
 /// first (since they depend on this provider) and only then this provider
 /// itself, closing the connection.
 ///
-/// This is the seam the Google Drive restore flow (T11) is expected to use:
+/// This is the seam the backup restore flow (T11) is expected to use:
 /// after overwriting the local database file with the restored one, the
 /// restore flow calls `ref.invalidate(databaseProvider)`. The next read
 /// creates a brand new [AppDatabase] instance backed by the restored file, and
@@ -71,7 +71,7 @@ final class DatabaseProvider
   /// first (since they depend on this provider) and only then this provider
   /// itself, closing the connection.
   ///
-  /// This is the seam the Google Drive restore flow (T11) is expected to use:
+  /// This is the seam the backup restore flow (T11) is expected to use:
   /// after overwriting the local database file with the restored one, the
   /// restore flow calls `ref.invalidate(databaseProvider)`. The next read
   /// creates a brand new [AppDatabase] instance backed by the restored file, and

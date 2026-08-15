@@ -70,21 +70,19 @@ android {
             // Falls back to the debug key when `key.properties` is absent so
             // `flutter build apk --debug`, `flutter test` and a first
             // `flutter build apk --release` on a fresh checkout keep working.
-            // A release APK signed with the debug key is not fit to publish —
-            // most visibly, Google Sign-In (used by the Drive backup feature)
-            // is bound to a SHA-1 certificate fingerprint, and the debug key's
-            // fingerprint is never the one registered for the app in the
-            // Google Cloud OAuth client, so Drive sign-in fails silently in
-            // that build. See `docs/release.md`, which this warning points to.
+            // A release APK signed with the debug key is not fit to publish:
+            // reinstalling a build signed with a different key over one
+            // already on a device requires uninstalling it first, which wipes
+            // the app's data. See `docs/release.md`, which this warning
+            // points to.
             if (hasReleaseKeystore) {
                 signingConfig = signingConfigs.getByName("release")
             } else {
                 logger.warn(
                     "WARNING: android/key.properties not found; signing the " +
                         "release build with the DEBUG key. This build is NOT " +
-                        "fit for distribution and Google Drive sign-in will " +
-                        "fail on it. See docs/release.md to generate a " +
-                        "release keystore."
+                        "fit for distribution. See docs/release.md to " +
+                        "generate a release keystore."
                 )
                 signingConfig = signingConfigs.getByName("debug")
             }

@@ -5,7 +5,7 @@ import 'package:open_fridge_manager/data/db/database_startup_recovery.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-import '../drive/drive_test_support.dart';
+import '../backup/backup_test_support.dart';
 
 /// A [PathProviderPlatform] that always resolves to a fixed directory,
 /// standing in for the platform channel `path_provider` would otherwise use.

@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/result.dart';
-import '../../data/drive/backup_failure_reason.dart';
-import '../../data/drive/backup_snapshot.dart';
+import '../../data/backup/backup_failure_reason.dart';
+import '../../data/backup/backup_snapshot.dart';
 import 'backup_destination_controller_impl.dart';
 
 part 'backup_destination_controller.g.dart';

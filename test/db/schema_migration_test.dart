@@ -6,7 +6,7 @@ import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
-import '../drive/drive_test_support.dart';
+import '../backup/backup_test_support.dart';
 
 /// Values written into the v1 settings row, so the assertions after the upgrade
 /// are about *this* data and not about column defaults that happen to match.
@@ -46,7 +46,7 @@ void main() {
     final raw = sqlite3.open(dbPath);
     try {
       raw.execute('PRAGMA user_version = 1;');
-      // The frozen v1 schema now lives in `drive_test_support.dart`, shared
+      // The frozen v1 schema now lives in `backup_test_support.dart`, shared
       // with the backup suite's "a v1 snapshot is still restorable" test. One
       // copy, so the two cannot disagree about what v1 was.
       raw.execute(kV1Schema);

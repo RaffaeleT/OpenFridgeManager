@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionEdit => 'Edit';
 
   @override
-  String get settingsSectionDrive => 'Backup';
+  String get settingsSectionBackup => 'Backup';
 
   @override
   String get settingsBackupFolderNotChosen => 'No backup folder chosen';

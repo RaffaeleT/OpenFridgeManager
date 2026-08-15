@@ -116,7 +116,7 @@ class AppDatabase extends _$AppDatabase {
   /// path it chose. Having the restore hardcode a second copy of the literal
   /// would mean renaming the database here silently pointed the restore at a
   /// file that no longer exists, and the failure would surface as data loss.
-  /// See `lib/data/drive/backup_providers.dart`.
+  /// See `lib/data/backup/backup_providers.dart`.
   static const String databaseName = 'open_fridge_manager';
 
   static String _generateDeviceId() => const Uuid().v4();

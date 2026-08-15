@@ -44,7 +44,7 @@ class BackupDestinationSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.settingsSectionDrive,
+            l10n.settingsSectionBackup,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),

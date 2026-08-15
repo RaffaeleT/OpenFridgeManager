@@ -1,6 +1,6 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_fridge_manager/data/drive/backup_scheduler.dart';
+import 'package:open_fridge_manager/data/backup/backup_scheduler.dart';
 
 /// Tests for the automatic-backup debounce.
 ///

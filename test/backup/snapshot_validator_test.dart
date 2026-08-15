@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
-import 'package:open_fridge_manager/data/drive/backup_failure_reason.dart';
-import 'package:open_fridge_manager/data/drive/snapshot_validator.dart';
+import 'package:open_fridge_manager/data/backup/backup_failure_reason.dart';
+import 'package:open_fridge_manager/data/backup/snapshot_validator.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
-import 'drive_test_support.dart';
+import 'backup_test_support.dart';
 
 void main() {
   late Directory dir;

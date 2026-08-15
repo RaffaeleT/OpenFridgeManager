@@ -7,7 +7,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 /// Creates a unique temporary directory for a test, and removes it afterwards.
 ///
-/// Every Drive test that touches the filesystem works inside one of these:
+/// Every backup test that touches the filesystem works inside one of these:
 /// the restore code moves and deletes database files, so a test that used a
 /// shared path could destroy another test's fixture — or, worse, a real file.
 Directory createTempDir(String prefix) =>

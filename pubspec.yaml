@@ -42,18 +42,14 @@ dependencies:
   mobile_scanner: ^7.4.0
   google_mlkit_text_recognition: ^0.16.0
   openfoodfacts: ^3.30.2
-  google_sign_in: ^7.2.0
-  googleapis: ^16.0.0
   flutter_secure_storage: ^10.0.0
   intl: ^0.20.3
   uuid: ^4.6.0
-  # Direct dependencies of the Drive backup layer (T11). All three were already
-  # present transitively (via googleapis, drift_flutter and path_provider's own
-  # chain), but they are imported directly by `lib/data/drive/`, so they are
-  # declared here: relying on a transitive dependency means an unrelated
-  # upgrade of googleapis or drift could remove an import this app compiles
-  # against.
-  http: ^1.6.0
+  # Direct dependency of the backup layer (T11). Already present transitively
+  # (via drift_flutter and path_provider's own chain), but imported directly
+  # by `lib/data/backup/`, so it is declared here: relying on a transitive
+  # dependency means an unrelated upgrade of drift could remove an import this
+  # app compiles against.
   path: ^1.9.1
   path_provider: ^2.1.6
   # Storage Access Framework client for the backup destination (S2): lets the
@@ -79,7 +75,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # Imported directly by `test/drive/backup_scheduler_test.dart` to drive the
+  # Imported directly by `test/backup/backup_scheduler_test.dart` to drive the
   # automatic-backup debounce without waiting real minutes. Present
   # transitively via flutter_test, but declared here for the same reason as the
   # runtime dependencies above: a direct import must not rest on another

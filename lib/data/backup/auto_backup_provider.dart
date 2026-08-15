@@ -9,7 +9,7 @@ import 'backup_scheduler.dart';
 
 part 'auto_backup_provider.g.dart';
 
-/// Schedules a debounced Drive backup whenever the inventory changes and
+/// Schedules a debounced backup whenever the inventory changes and
 /// automatic backup is enabled.
 ///
 /// # Why the trigger is a table stream and not the write paths
@@ -35,9 +35,10 @@ BackupScheduler autoBackupScheduler(Ref ref) {
       final settings = await ref
           .read(appSettingsRepositoryProvider)
           .ensureSettings();
-      // The "is backup configured" gate moved from the Drive account email to
-      // the granted backup folder URI in schema v2: the URI is now the only
-      // durable handle to a destination the app is allowed to write to.
+      // The "is backup configured" gate moved from the Google Drive account
+      // email to the granted backup folder URI in schema v2: the URI is now
+      // the only durable handle to a destination the app is allowed to
+      // write to.
       if (!settings.autoBackup || settings.backupFolderUri == null) {
         return;
       }

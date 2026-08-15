@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/result.dart';
-import '../../../data/drive/backup_failure_reason.dart';
-import '../../../data/drive/backup_snapshot.dart';
+import '../../../data/backup/backup_failure_reason.dart';
+import '../../../data/backup/backup_snapshot.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../backup_destination_controller.dart';
 

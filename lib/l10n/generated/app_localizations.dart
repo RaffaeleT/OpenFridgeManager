@@ -234,7 +234,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Backup'**
-  String get settingsSectionDrive;
+  String get settingsSectionBackup;
 
   /// Settings: backup destination status when no folder has been chosen yet
   ///

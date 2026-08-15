@@ -29,7 +29,7 @@
   "actionCancel": "Annulla",
   "actionEdit": "Modifica",
 
-  "settingsSectionDrive": "Backup",
+  "settingsSectionBackup": "Backup",
   "settingsBackupFolderNotChosen": "Nessuna cartella di backup scelta",
   "settingsBackupFolderChosen": "Cartella di backup: {folderName}",
   "settingsBackupChooseFolder": "Scegli cartella",

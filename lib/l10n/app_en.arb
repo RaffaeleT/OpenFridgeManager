@@ -95,8 +95,8 @@
     "description": "Action label: edit an item"
   },
 
-  "settingsSectionDrive": "Backup",
-  "@settingsSectionDrive": {
+  "settingsSectionBackup": "Backup",
+  "@settingsSectionBackup": {
     "description": "Settings section header: backup destination and options"
   },
   "settingsBackupFolderNotChosen": "No backup folder chosen",

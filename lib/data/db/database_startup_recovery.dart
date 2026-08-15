@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../drive/database_file_swapper.dart';
+import '../backup/database_file_swapper.dart';
 import 'app_database.dart';
 
-/// Repairs an interrupted Google Drive restore before the database is opened.
+/// Repairs an interrupted backup restore before the database is opened.
 ///
 /// # Why this has to run here, and why it must never throw
 ///
@@ -56,7 +56,7 @@ Future<bool> runDatabaseStartupRecovery() async {
     return await swapper.recoverIfInterrupted();
   } on FileSystemException catch (e, stackTrace) {
     developer.log(
-      'Startup recovery of an interrupted Drive restore failed; the app will '
+      'Startup recovery of an interrupted backup restore failed; the app will '
       'still start. If the database looks wrong, this is why.',
       name: 'ofm.startup.recovery',
       error: e,

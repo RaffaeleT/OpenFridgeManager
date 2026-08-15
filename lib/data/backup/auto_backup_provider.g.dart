@@ -8,7 +8,7 @@ part of 'auto_backup_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Schedules a debounced Drive backup whenever the inventory changes and
+/// Schedules a debounced backup whenever the inventory changes and
 /// automatic backup is enabled.
 ///
 /// # Why the trigger is a table stream and not the write paths
@@ -28,7 +28,7 @@ part of 'auto_backup_provider.dart';
 @ProviderFor(autoBackupScheduler)
 final autoBackupSchedulerProvider = AutoBackupSchedulerProvider._();
 
-/// Schedules a debounced Drive backup whenever the inventory changes and
+/// Schedules a debounced backup whenever the inventory changes and
 /// automatic backup is enabled.
 ///
 /// # Why the trigger is a table stream and not the write paths
@@ -49,7 +49,7 @@ final class AutoBackupSchedulerProvider
     extends
         $FunctionalProvider<BackupScheduler, BackupScheduler, BackupScheduler>
     with $Provider<BackupScheduler> {
-  /// Schedules a debounced Drive backup whenever the inventory changes and
+  /// Schedules a debounced backup whenever the inventory changes and
   /// automatic backup is enabled.
   ///
   /// # Why the trigger is a table stream and not the write paths

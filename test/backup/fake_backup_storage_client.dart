@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:open_fridge_manager/data/drive/backup_snapshot.dart';
-import 'package:open_fridge_manager/data/drive/backup_storage_client.dart';
+import 'package:open_fridge_manager/data/backup/backup_snapshot.dart';
+import 'package:open_fridge_manager/data/backup/backup_storage_client.dart';
 
 /// An in-memory [BackupStorageClient].
 ///
-/// Every test in `test/drive/` goes through this: nothing here opens a socket,
+/// Every test in `test/backup/` goes through this: nothing here opens a socket,
 /// reads a credential, or touches a real SAF-backed folder. Uploaded bytes are
 /// kept in memory so a test can round-trip a real database through "storage"
 /// and assert on what comes back.

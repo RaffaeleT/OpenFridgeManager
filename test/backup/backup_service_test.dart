@@ -5,14 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/core/result.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
-import 'package:open_fridge_manager/data/drive/backup_failure_reason.dart';
-import 'package:open_fridge_manager/data/drive/backup_service.dart';
-import 'package:open_fridge_manager/data/drive/backup_snapshot.dart';
-import 'package:open_fridge_manager/data/drive/backup_storage_client.dart';
+import 'package:open_fridge_manager/data/backup/backup_failure_reason.dart';
+import 'package:open_fridge_manager/data/backup/backup_service.dart';
+import 'package:open_fridge_manager/data/backup/backup_snapshot.dart';
+import 'package:open_fridge_manager/data/backup/backup_storage_client.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
-import 'drive_test_support.dart';
+import 'backup_test_support.dart';
 import 'fake_backup_storage_client.dart';
 
 void main() {
@@ -420,7 +420,7 @@ void main() {
       );
     }
 
-    /// Seeds Drive with a valid snapshot whose marker product is [marker].
+    /// Seeds storage with a valid snapshot whose marker product is [marker].
     Future<BackupSnapshot> seedValidSnapshot(String marker) async {
       final path = p.join(dir.path, 'seed-$marker.sqlite');
       await buildDatabaseFile(path, marker);

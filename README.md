@@ -56,7 +56,7 @@ List views stay compact: each row shows the product name plus a status dot and a
 A navigation rail ties these pages together.
 
 ### Settings
-- Manage the connected Google Drive account.
+- Choose and manage the on-device folder used as the backup destination.
 - Edit the status, category, and location lists.
 - Opt in to automatically contribute newly added products back to Open Food Facts.
 
@@ -65,7 +65,7 @@ A navigation rail ties these pages together.
 - **Framework**: [Flutter](https://flutter.dev/) 3.47.x / Dart 3.13.x
 - **UI**: Material 3, [go_router](https://pub.dev/packages/go_router) for navigation, [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) for state management
 - **Storage**: local, on-device SQLite via [drift](https://pub.dev/packages/drift)
-- **Sync**: the user's own Google Drive (`drive.appdata` scope, via [google_sign_in](https://pub.dev/packages/google_sign_in) and [googleapis](https://pub.dev/packages/googleapis)) — no external backend; see [ADR-04](docs/adr/0004-backup-drive-snapshot.md)
+- **Backup**: a user-chosen on-device folder via Storage Access Framework ([saf_util](https://pub.dev/packages/saf_util) and [saf_stream](https://pub.dev/packages/saf_stream)) — no external backend or account; see [ADR-05](docs/adr/0005-backup-saf-cartella-utente.md)
 - **Barcode scanning**: [mobile_scanner](https://pub.dev/packages/mobile_scanner)
 - **Expiry date OCR**: [google_mlkit_text_recognition](https://pub.dev/packages/google_mlkit_text_recognition)
 - **Product data**: [Open Food Facts](https://world.openfoodfacts.org/) (read, and opt-in write via the [`openfoodfacts`](https://pub.dev/packages/openfoodfacts) package)
@@ -76,7 +76,7 @@ A navigation rail ties these pages together.
 ```
 lib/
   core/        # theme, router, cross-cutting utilities (e.g. Result type)
-  data/        # drift database, DAOs, migrations, Drive backup/restore, OCR, repositories
+  data/        # drift database, DAOs, migrations, backup/restore, OCR, repositories
   domain/      # entities and pure business logic (expiry status, inventory queries)
   features/    # one folder per screen/flow (home, overview, inventory, scan, settings, detail)
   l10n/        # generated localizations
@@ -86,8 +86,7 @@ android/       # Android embedding (the only platform target so far)
 docs/
   adr/         # architecture decision records — read these before changing schema, sync, status logic, or the OFF category mapping
   dev-environment.md   # full environment setup: Flutter/Android SDK, emulator, Open Food Facts
-  drive-setup.md       # Google Cloud project / Drive API / OAuth client setup
-  release.md           # Android release signing and its link to Google Drive OAuth
+  release.md           # Android release signing
   housekeeping.md      # working notes and UX/UI requirements behind this README
 ```
 
@@ -106,20 +105,21 @@ flutter build apk --release # release APK — see docs/release.md before distrib
 
 ### External prerequisites not yet configured in this repository
 
-Two features depend on external accounts/projects that must be set up separately — the app runs and is usable without them, but these specific features will not work until configured:
+One feature depends on an external account that must be set up separately — the app runs and is usable without it, but this specific feature will not work until configured:
 
-- **Google Drive backup/restore** — needs a Google Cloud project with the Drive API enabled and OAuth clients registered (one per signing key: debug and release have different SHA-1 fingerprints). See [`docs/drive-setup.md`](docs/drive-setup.md) for the setup and [`docs/release.md`](docs/release.md) for what changes once you build a signed release.
 - **Contributing new products to Open Food Facts** — an opt-in Settings feature that needs an [Open Food Facts](https://world.openfoodfacts.org/) account for authenticated writes. See [`docs/dev-environment.md` §9](docs/dev-environment.md#9-open-food-facts).
+
+Backup/restore needs no external account or project: it writes to a folder the user picks on-device via Storage Access Framework. See [`docs/release.md`](docs/release.md) for what changes once you build a signed release.
 
 ## Roadmap
 
-- 🍳 **Recipe suggestions** based on what's in your pantry, prioritizing ingredients that are close to expiring. Recipes can come from curated sources or from a personal RAG (e.g., a recipe collection kept in your own Google Drive).
+- 🍳 **Recipe suggestions** based on what's in your pantry, prioritizing ingredients that are close to expiring. Recipes can come from curated sources or from a personal RAG (e.g., a recipe collection kept in your own cloud storage).
 - 🛒 **Shopping list**
 - 🎙️ **Voice control** for adding and removing items
 - 🧾 **Add items by scanning a receipt**
 
 ## Project status
 
-OpenFridgeManager's first release is in active development on Android. The core inventory workflow (scan-first add/remove/expiry, dashboards, Open Food Facts recognition, Google Drive backup/restore) is implemented and tested; see [`docs/adr/`](docs/adr) (index: [`docs/adr/README.md`](docs/adr/README.md)) for the architectural decisions behind the schema/sync design, the computed product status, the Open Food Facts category mapping, and the Drive backup strategy. [`docs/housekeeping.md`](docs/housekeeping.md) has the working notes and UX/UI requirements behind this README.
+OpenFridgeManager's first release is in active development on Android. The core inventory workflow (scan-first add/remove/expiry, dashboards, Open Food Facts recognition, backup/restore to a user-chosen folder) is implemented and tested; see [`docs/adr/`](docs/adr) (index: [`docs/adr/README.md`](docs/adr/README.md)) for the architectural decisions behind the schema/sync design, the computed product status, the Open Food Facts category mapping, and the backup strategy. [`docs/housekeeping.md`](docs/housekeeping.md) has the working notes and UX/UI requirements behind this README.
 
-To set up a development machine from scratch (Flutter SDK, Android toolchain, Google Cloud project, Open Food Facts), follow [`docs/dev-environment.md`](docs/dev-environment.md). To produce and sign a release build, follow [`docs/release.md`](docs/release.md).
+To set up a development machine from scratch (Flutter SDK, Android toolchain, Open Food Facts), follow [`docs/dev-environment.md`](docs/dev-environment.md). To produce and sign a release build, follow [`docs/release.md`](docs/release.md).

@@ -9,12 +9,11 @@ Questa pagina copre **solo** ciò che serve per produrre un `flutter build apk -
 `android/app/build.gradle.kts` legge una signing config di release da `android/key.properties`, un file **non committato** (è in `.gitignore`, insieme a `*.jks`/`*.keystore`). Se il file non esiste:
 
 - `flutter build apk --debug` e `flutter test` **funzionano normalmente** — non dipendono in alcun modo dal keystore di release.
-- `flutter build apk --release` **completa comunque**, ma firma l'APK con la **chiave di debug** e stampa un warning inequivocabile in console (il testo attuale menziona ancora il sign-in Google, residuo pre-[ADR-05](adr/0005-backup-saf-cartella-utente.md): il messaggio va aggiornato in `android/app/build.gradle.kts`, la sostanza — *questa build non è distribuibile* — resta valida):
+- `flutter build apk --release` **completa comunque**, ma firma l'APK con la **chiave di debug** e stampa un warning inequivocabile in console:
 
   ```
   WARNING: android/key.properties not found; signing the release build with the DEBUG key.
-  This build is NOT fit for distribution and Google Drive sign-in will fail on it.
-  See docs/release.md to generate a release keystore.
+  This build is NOT fit for distribution. See docs/release.md to generate a release keystore.
   ```
 
 Questo comportamento è intenzionale: un contributor o una CI che compila solo debug non deve essere bloccato dall'assenza di un keystore di release, ma un build release firmato con la chiave sbagliata **non deve mai passare inosservato**.

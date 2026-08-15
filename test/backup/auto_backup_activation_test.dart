@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:open_fridge_manager/app.dart';
 import 'package:open_fridge_manager/data/db/database_providers.dart';
-import 'package:open_fridge_manager/data/drive/auto_backup_provider.dart';
-import 'package:open_fridge_manager/data/drive/backup_scheduler.dart';
+import 'package:open_fridge_manager/data/backup/auto_backup_provider.dart';
+import 'package:open_fridge_manager/data/backup/backup_scheduler.dart';
 
 import '../features/test_database_helper.dart';
 

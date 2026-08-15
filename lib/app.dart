@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
-import 'data/drive/auto_backup_provider.dart';
+import 'data/backup/auto_backup_provider.dart';
 import 'l10n/generated/app_localizations.dart';
 
 /// The root widget of the application.

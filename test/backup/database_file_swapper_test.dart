@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_fridge_manager/data/drive/database_file_swapper.dart';
+import 'package:open_fridge_manager/data/backup/database_file_swapper.dart';
 import 'package:path/path.dart' as p;
 
-import 'drive_test_support.dart';
+import 'backup_test_support.dart';
 
 void main() {
   late Directory dir;
