@@ -40,7 +40,7 @@ class RemoteOffWriteClient implements OffWriteClient {
   /// [timeout].
   ///
   /// By default, [useTestEnvironment] mirrors [kDebugMode]: debug builds
-  /// write to the OFF staging environment (`net.openfoodfacts.org`) instead
+  /// write to the OFF staging environment (`openfoodfacts.net`) instead
   /// of production, per `docs/dev-environment.md`, so running/debugging the
   /// app locally never burns writes against the real database (and, in the
   /// hybrid credentials model, never burns the shared fallback account).
@@ -55,7 +55,7 @@ class RemoteOffWriteClient implements OffWriteClient {
   final Duration timeout;
 
   /// Whether writes are sent to the OFF staging environment
-  /// (`net.openfoodfacts.org`) rather than production.
+  /// (`openfoodfacts.net`) rather than production.
   final bool useTestEnvironment;
 
   @override

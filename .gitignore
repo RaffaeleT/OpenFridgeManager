@@ -15,3 +15,6 @@ android/key.properties
 *.keystore
 *.iml
 .idea/
+
+# Configurazione locale con segreti (--dart-define, vedi docs/dev-environment.md §9.3)
+dart_defines.json

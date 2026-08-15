@@ -7,6 +7,7 @@
 | [ADR-03](0003-mapping-tassonomia-off.md) | Mapping della tassonomia Open Food Facts sulle categorie built-in | accepted | 2026-08-13 |
 | [ADR-04](0004-backup-drive-snapshot.md) | Backup e restore su Google Drive come snapshot integrale | superseded da [ADR-05](0005-backup-saf-cartella-utente.md) | 2026-08-13 |
 | [ADR-05](0005-backup-saf-cartella-utente.md) | Backup su una cartella scelta dall'utente via Storage Access Framework | accepted | 2026-08-14 |
+| [ADR-06](0006-credenziali-off-ibride.md) | Credenziali Open Food Facts in modello ibrido (account utente con precedenza, fallback di build) | accepted | 2026-08-15 |
 
 ADR-05 sostituisce ADR-04 su **destinazione, modello di autorizzazione,
 visibilità del file e retention**; l'**invariante del restore** di ADR-04 e le

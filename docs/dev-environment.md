@@ -453,7 +453,50 @@ OpenFoodAPIConfiguration.userAgent = UserAgent(
 La feature "contribuisci automaticamente i nuovi prodotti a Open Food Facts" scrive sul database pubblico. Per svilupparla:
 
 1. Registra un account su [world.openfoodfacts.org](https://world.openfoodfacts.org/) (necessario per le scritture autenticate).
-2. **Non testare le scritture in produzione.** OFF mette a disposizione un ambiente di staging (`net.openfoodfacts.org`) con una copia del database; il package Dart permette di dirigere le query verso l'ambiente di test invece di quello di produzione (`QueryType.TEST` / configurazione globale — verifica l'API esatta nella versione del package che adotti). Configura lo staging come default nelle build di debug.
+2. **Non testare le scritture in produzione.** OFF mette a disposizione un ambiente di staging con una copia del database, su un **dominio diverso**: `openfoodfacts.net` (host `world.openfoodfacts.net`), non un sottodominio di `openfoodfacts.org`.
+
+Su `openfoodfacts: 3.30.2` — la versione in `pubspec.lock` — l'ambiente si sceglie **per chiamata**, con il parametro `uriHelper` di `OpenFoodAPIClient`, usando una delle due costanti del package:
+
+| Costante | Dominio | Note |
+|---|---|---|
+| `uriHelperFoodProd` | `openfoodfacts.org` | default di tutti i metodi del client |
+| `uriHelperFoodTest` | `openfoodfacts.net` | `isTestMode: true`, include le credenziali HTTP di base dello staging |
+
+```dart
+await OpenFoodAPIClient.saveProduct(
+  user,
+  product,
+  uriHelper: useTestEnvironment ? uriHelperFoodTest : uriHelperFoodProd,
+);
+```
+
+> **Nota su una vecchia API.** Versioni precedenti del package selezionavano l'ambiente globalmente con `QueryType.TEST` / `OpenFoodAPIConfiguration.globalQueryType`. **In 3.30.2 non esistono più**: `QueryType` sopravvive solo in un commento del sorgente e non c'è alcun `globalQueryType`. Documentazione o esempi che li citano si riferiscono a versioni superate.
+
+Nell'app la scelta è incapsulata in `RemoteOffWriteClient.useTestEnvironment`, che vale **`kDebugMode` per default**: le build di debug scrivono sullo staging, quelle di release in produzione. Il campo è sovrascrivibile dal costruttore, così i test fissano il comportamento indipendentemente dalla modalità in cui gira il test runner.
+
+### 9.3 `--dart-define` dell'account di fallback OFF
+
+Le contribuzioni usano il modello ibrido di [ADR-06](adr/0006-credenziali-off-ibride.md): se l'utente ha configurato il proprio account OFF in Impostazioni si usa quello, altrimenti si ripiega su un account **compilato nella build** tramite due `--dart-define`.
+
+| Define | Contenuto |
+|---|---|
+| `OFF_FALLBACK_USERNAME` | username dell'account OFF di fallback |
+| `OFF_FALLBACK_PASSWORD` | password dello stesso account |
+
+```powershell
+flutter run --dart-define=OFF_FALLBACK_USERNAME=<utente> --dart-define=OFF_FALLBACK_PASSWORD=<password>
+flutter build apk --release --dart-define=OFF_FALLBACK_USERNAME=<utente> --dart-define=OFF_FALLBACK_PASSWORD=<password>
+```
+
+Il fallback è attivo **solo se entrambi i valori sono non vuoti** dopo il trim: mezza configurazione equivale a nessuna configurazione. Omettendoli entrambi — il caso normale di una build da sorgente — l'app degrada al comportamento solo-utente, senza errori né avvisi: chi non ha un account OFF configurato semplicemente non contribuisce.
+
+> **Attenzione: questi sono segreti veri, a differenza degli identificatori di configurazione.** Un client ID OAuth è un identificatore pubblico; una password OFF no. E `--dart-define` **non è un meccanismo di segretezza**: il valore finisce nel binario ed è estraibile da un APK con strumenti banali (`strings`, decompilazione). Di conseguenza:
+>
+> - **non committare mai** questi valori, né in `dart_defines.json`, né in uno script, né in un file di configurazione dell'IDE;
+> - in CI vanno passati come **secret della pipeline**, iniettati nel comando di build, mai stampati nei log;
+> - usa un account OFF **dedicato all'app**, senza privilegi di moderazione e la cui compromissione non tocchi nient'altro; considera la sua password come pubblicata e ruotabile.
+>
+> Il rischio di estrazione del segreto e quello di ban dell'account condiviso sono **accettati e documentati** in ADR-06, che riporta anche la **questione aperta sulla conformità ai termini d'uso di OFF**: da risolvere **prima** di pubblicare una release che porti davvero questi define.
 
 ---
 
