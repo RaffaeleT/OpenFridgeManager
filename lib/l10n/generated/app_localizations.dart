@@ -446,6 +446,24 @@ abstract class AppLocalizations {
   /// **'Open Food Facts password'**
   String get settingsOffPasswordLabel;
 
+  /// Settings: indicator shown when the user's own OFF credentials are configured and will be used for contributions
+  ///
+  /// In en, this message translates to:
+  /// **'Contributions are sent under your own account.'**
+  String get settingsOffAccountUser;
+
+  /// Settings: indicator shown when no user OFF credentials are configured and contributions fall back to the developer's shared account
+  ///
+  /// In en, this message translates to:
+  /// **'Contributions are sent under the app\'s shared account.'**
+  String get settingsOffAccountFallback;
+
+  /// Settings: indicator shown when neither the user's OFF credentials nor a fallback account are available
+  ///
+  /// In en, this message translates to:
+  /// **'No account configured: contributions cannot be sent.'**
+  String get settingsOffAccountNone;
+
   /// Settings: confirmation shown after saving OFF credentials
   ///
   /// In en, this message translates to:

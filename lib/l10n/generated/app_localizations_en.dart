@@ -205,6 +205,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsOffPasswordLabel => 'Open Food Facts password';
 
   @override
+  String get settingsOffAccountUser =>
+      'Contributions are sent under your own account.';
+
+  @override
+  String get settingsOffAccountFallback =>
+      'Contributions are sent under the app\'s shared account.';
+
+  @override
+  String get settingsOffAccountNone =>
+      'No account configured: contributions cannot be sent.';
+
+  @override
   String get settingsOffCredentialsSaved => 'Credentials saved.';
 
   @override

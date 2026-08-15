@@ -93,6 +93,7 @@ Il fingerprint SHA-1 stampato deve coincidere con quello del keystore usato al p
 - [ ] Build release completata **senza** il warning sulla debug key
 - [ ] Backup e restore provati su un dispositivo **fisico** con l'**APK di release** (non di debug) installato: scelta della cartella, backup manuale, verifica del file con un file manager, restore. Il selettore SAF e la persistenza del grant non sono verificabili in emulatore in modo rappresentativo (vedi [ADR-05](adr/0005-backup-saf-cartella-utente.md))
 - [ ] Keystore di release e relative password salvati in un backup sicuro fuori dal repository
+- [ ] `url`/`comment` di `RemoteOffClient.buildUserAgent()` (`lib/data/off/off_client.dart`) aggiornati con l'homepage/contatto reali di questa app, sostituendo i placeholder marcati `TODO(release)` — Open Food Facts può limitare o bloccare le richieste di client non identificati o con dati segnaposto
 
 ## Nota su minify/R8 e `google_mlkit_text_recognition`
 

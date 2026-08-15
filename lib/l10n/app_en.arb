@@ -282,6 +282,18 @@
   "@settingsOffPasswordLabel": {
     "description": "Settings: label for the OFF password text field"
   },
+  "settingsOffAccountUser": "Contributions are sent under your own account.",
+  "@settingsOffAccountUser": {
+    "description": "Settings: indicator shown when the user's own OFF credentials are configured and will be used for contributions"
+  },
+  "settingsOffAccountFallback": "Contributions are sent under the app's shared account.",
+  "@settingsOffAccountFallback": {
+    "description": "Settings: indicator shown when no user OFF credentials are configured and contributions fall back to the developer's shared account"
+  },
+  "settingsOffAccountNone": "No account configured: contributions cannot be sent.",
+  "@settingsOffAccountNone": {
+    "description": "Settings: indicator shown when neither the user's OFF credentials nor a fallback account are available"
+  },
   "settingsOffCredentialsSaved": "Credentials saved.",
   "@settingsOffCredentialsSaved": {
     "description": "Settings: confirmation shown after saving OFF credentials"

@@ -208,6 +208,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsOffPasswordLabel => 'Password Open Food Facts';
 
   @override
+  String get settingsOffAccountUser =>
+      'I contributi vengono inviati con il tuo account personale.';
+
+  @override
+  String get settingsOffAccountFallback =>
+      'I contributi vengono inviati con l\'account condiviso dell\'app.';
+
+  @override
+  String get settingsOffAccountNone =>
+      'Nessun account configurato: i contributi non possono essere inviati.';
+
+  @override
   String get settingsOffCredentialsSaved => 'Credenziali salvate.';
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:openfoodfacts/openfoodfacts.dart';
 
 import '../../core/result.dart';
@@ -37,10 +38,25 @@ abstract interface class OffWriteClient {
 class RemoteOffWriteClient implements OffWriteClient {
   /// Creates a client that writes to the OFF API, aborting requests after
   /// [timeout].
-  const RemoteOffWriteClient({this.timeout = const Duration(seconds: 10)});
+  ///
+  /// By default, [useTestEnvironment] mirrors [kDebugMode]: debug builds
+  /// write to the OFF staging environment (`net.openfoodfacts.org`) instead
+  /// of production, per `docs/dev-environment.md`, so running/debugging the
+  /// app locally never burns writes against the real database (and, in the
+  /// hybrid credentials model, never burns the shared fallback account).
+  /// Overridable so tests can pin the behaviour regardless of the mode the
+  /// test runner happens to build in.
+  const RemoteOffWriteClient({
+    this.timeout = const Duration(seconds: 10),
+    this.useTestEnvironment = kDebugMode,
+  });
 
   /// Network timeout applied to every request.
   final Duration timeout;
+
+  /// Whether writes are sent to the OFF staging environment
+  /// (`net.openfoodfacts.org`) rather than production.
+  final bool useTestEnvironment;
 
   @override
   Future<Result<void>> saveProduct(
@@ -65,6 +81,7 @@ class RemoteOffWriteClient implements OffWriteClient {
       status = await OpenFoodAPIClient.saveProduct(
         user,
         product,
+        uriHelper: useTestEnvironment ? uriHelperFoodTest : uriHelperFoodProd,
       ).timeout(timeout);
     } on TimeoutException {
       return Result.failure(

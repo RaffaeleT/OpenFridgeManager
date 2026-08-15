@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/off/off_contribution_providers.dart';
 import '../../../data/repositories/repository_providers.dart';
 import '../../../data/secure/off_credentials_resolver.dart';
 import '../../../data/secure/off_credentials_store.dart';
@@ -29,6 +30,11 @@ class _OffContributionSectionState
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loadedExisting = false;
+
+  /// Bumped after every save/clear so the [FutureBuilder] backing the account
+  /// indicator below re-runs [OffCredentialsResolver.currentAccountKind]
+  /// instead of showing the stale result from before the write.
+  int _accountKindRefreshToken = 0;
 
   @override
   void dispose() {
@@ -71,6 +77,10 @@ class _OffContributionSectionState
     final l10n = AppLocalizations.of(context)!;
     final settingsRepository = ref.watch(appSettingsRepositoryProvider);
     final credentialsStore = ref.watch(offCredentialsStoreProvider);
+    // Separate from credentialsStore above, and read-only here: this is only
+    // for the account indicator below. See _loadExistingCredentials for why
+    // the form itself must never read or write through the resolver.
+    final credentialsResolver = ref.watch(offCredentialsResolverProvider);
     final settingsAsync = ref.watch(watchAppSettingsProvider);
     final settings = settingsAsync.value;
 
@@ -126,6 +136,7 @@ class _OffContributionSectionState
                   messenger.showSnackBar(
                     SnackBar(content: Text(l10n.settingsOffCredentialsSaved)),
                   );
+                  setState(() => _accountKindRefreshToken++);
                 },
                 child: Text(l10n.settingsOffCredentialsSave),
               ),
@@ -137,14 +148,49 @@ class _OffContributionSectionState
                   setState(() {
                     _usernameController.clear();
                     _passwordController.clear();
+                    _accountKindRefreshToken++;
                   });
                 },
                 child: Text(l10n.settingsOffCredentialsClear),
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          _OffAccountIndicator(
+            key: ValueKey(_accountKindRefreshToken),
+            resolver: credentialsResolver,
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Shows which Open Food Facts account contributions are currently
+/// attributed to: the user's own, the app's shared fallback, or none.
+///
+/// Rebuilt (via its [Key]) whenever the parent bumps
+/// `_accountKindRefreshToken`, so it always reflects the latest save/clear
+/// instead of the stale kind from before the write.
+class _OffAccountIndicator extends StatelessWidget {
+  const _OffAccountIndicator({super.key, required this.resolver});
+
+  final OffCredentialsResolver resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FutureBuilder<OffAccountKind>(
+      future: resolver.currentAccountKind(),
+      builder: (context, snapshot) {
+        final kind = snapshot.data;
+        final text = switch (kind) {
+          OffAccountKind.user => l10n.settingsOffAccountUser,
+          OffAccountKind.fallback => l10n.settingsOffAccountFallback,
+          OffAccountKind.none || null => l10n.settingsOffAccountNone,
+        };
+        return Text(text, style: Theme.of(context).textTheme.bodySmall);
+      },
     );
   }
 }
