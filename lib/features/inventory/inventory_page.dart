@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/inventory_query_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/product_list_tile.dart';
 import '../settings/settings_providers.dart';
 import 'inventory_filter.dart';
@@ -85,6 +86,9 @@ class InventoryPage extends ConsumerWidget {
                 child: filtered.isEmpty
                     ? Center(child: Text(l10n.inventoryEmptyTitle))
                     : ListView.builder(
+                        padding: const EdgeInsets.only(
+                          bottom: FabStack.clearanceBelowContent,
+                        ),
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final entry = filtered[index];

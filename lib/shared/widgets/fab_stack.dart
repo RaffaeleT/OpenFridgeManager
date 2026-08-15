@@ -29,6 +29,22 @@ class FabStack extends StatelessWidget {
   /// Vertical spacing between stacked FABs.
   static const double _spacing = 12;
 
+  /// The [Scaffold]'s default margin around a floating action button.
+  static const double _scaffoldFabMargin = 16;
+
+  /// Bottom clearance a scrollable body should reserve so its last item
+  /// isn't hidden behind this stack: the stack's own height (two secondary
+  /// FABs + one primary + the spacing between them) plus the FAB's standard
+  /// margin on each side. The stack floats in the app shell's [Scaffold],
+  /// not the branch pages' own, so branch pages must reserve this
+  /// themselves — nothing does it for them automatically.
+  static const double clearanceBelowContent =
+      _scaffoldFabMargin +
+      _primaryDiameter +
+      2 * (_primaryDiameter * _secondaryScale) +
+      2 * _spacing +
+      _scaffoldFabMargin;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

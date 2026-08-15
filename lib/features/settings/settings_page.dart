@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/widgets/fab_stack.dart';
 import 'widgets/backup_destination_section.dart';
 import 'widgets/categories_section.dart';
 import 'widgets/locations_section.dart';
@@ -27,6 +28,9 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navSettings)),
       body: const SingleChildScrollView(
+        padding: EdgeInsets.only(
+          bottom: FabStack.clearanceBelowContent,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

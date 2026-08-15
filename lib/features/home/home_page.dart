@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/inventory_query_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/product_list_tile.dart';
 import '../settings/settings_providers.dart';
 
@@ -36,6 +37,9 @@ class HomePage extends ConsumerWidget {
           final locationsById = {for (final loc in locations) loc.id: loc};
 
           return ListView.builder(
+            padding: const EdgeInsets.only(
+              bottom: FabStack.clearanceBelowContent,
+            ),
             itemCount: entries.length,
             itemBuilder: (context, index) {
               final entry = entries[index];

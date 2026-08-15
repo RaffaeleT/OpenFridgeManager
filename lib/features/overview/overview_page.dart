@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/inventory_query_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/location_dot.dart';
 import '../../shared/widgets/status_dot.dart';
 import '../inventory/inventory_filter.dart';
@@ -55,7 +56,12 @@ class OverviewPage extends ConsumerWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + FabStack.clearanceBelowContent,
+            ),
             children: [
               Text(
                 l10n.overviewByLocation,
