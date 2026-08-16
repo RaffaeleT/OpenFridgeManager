@@ -37,8 +37,8 @@ class HomePage extends ConsumerWidget {
           final locationsById = {for (final loc in locations) loc.id: loc};
 
           return ListView.builder(
-            padding: const EdgeInsets.only(
-              bottom: FabStack.clearanceBelowContent,
+            padding: EdgeInsets.only(
+              bottom: FabStack.clearanceBelowContentOf(context),
             ),
             itemCount: entries.length,
             itemBuilder: (context, index) {

@@ -45,6 +45,13 @@ class FabStack extends StatelessWidget {
       2 * _spacing +
       _scaffoldFabMargin;
 
+  /// [clearanceBelowContent] più l'inset di sistema in basso (barra a 3
+  /// pulsanti o handle gestuale). Flutter disegna edge-to-edge su Android per
+  /// default, quindi un body scrollabile deve riservarselo: la costante da
+  /// sola non basta, e il FAB stack stesso viene già spinto in su dall'inset.
+  static double clearanceBelowContentOf(BuildContext context) =>
+      clearanceBelowContent + MediaQuery.paddingOf(context).bottom;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

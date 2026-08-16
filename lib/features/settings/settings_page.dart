@@ -27,11 +27,11 @@ class SettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navSettings)),
-      body: const SingleChildScrollView(
+      body: SingleChildScrollView(
         padding: EdgeInsets.only(
-          bottom: FabStack.clearanceBelowContent,
+          bottom: FabStack.clearanceBelowContentOf(context),
         ),
-        child: Column(
+        child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             BackupDestinationSection(),

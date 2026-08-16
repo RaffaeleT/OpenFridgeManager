@@ -56,11 +56,11 @@ class OverviewPage extends ConsumerWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               16,
               16,
               16,
-              16 + FabStack.clearanceBelowContent,
+              16 + FabStack.clearanceBelowContentOf(context),
             ),
             children: [
               Text(

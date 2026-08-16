@@ -86,8 +86,8 @@ class InventoryPage extends ConsumerWidget {
                 child: filtered.isEmpty
                     ? Center(child: Text(l10n.inventoryEmptyTitle))
                     : ListView.builder(
-                        padding: const EdgeInsets.only(
-                          bottom: FabStack.clearanceBelowContent,
+                        padding: EdgeInsets.only(
+                          bottom: FabStack.clearanceBelowContentOf(context),
                         ),
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {

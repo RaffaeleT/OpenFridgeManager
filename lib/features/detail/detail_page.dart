@@ -8,6 +8,7 @@ import '../../domain/services/expiry_status_service.dart';
 import '../../domain/services/service_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/expiry_text.dart';
+import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/location_dot.dart';
 import '../../shared/widgets/status_dot.dart';
 import '../settings/settings_providers.dart';
@@ -144,7 +145,12 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + FabStack.clearanceBelowContentOf(context),
+        ),
         children: [
           Row(
             children: [
