@@ -128,6 +128,39 @@ class ProductItemsRepositoryImpl implements ProductItemsRepository {
     return _dao.updateItem(id, companion, deviceId: deviceId, now: now);
   }
 
+  /// Consumes [amount] units from the product with [id].
+  ///
+  /// Returns the entity as it was before the mutation plus which branch ran
+  /// (quantity decrement or soft delete), or `null` when [id] does not exist
+  /// or is already deleted. The decision between the two branches is taken
+  /// inside the DAO transaction, together with the read of the current
+  /// quantity, so it cannot be based on a stale value.
+  ///
+  /// Not part of the [ProductItemsRepository] interface, for the same reason
+  /// as the other mutating methods: consumption goes through
+  /// `InventoryActions`, which owns validation and the undo contract.
+  Future<({ProductItem before, bool wasDeleted})?> consume(
+    String id,
+    double amount, {
+    required double residualEpsilon,
+    DateTime? now,
+  }) async {
+    final outcome = await _dao.consume(
+      id,
+      amount,
+      deviceId: deviceId,
+      residualEpsilon: residualEpsilon,
+      now: now,
+    );
+    if (outcome == null) {
+      return null;
+    }
+    return (
+      before: productItemFromRow(outcome.before),
+      wasDeleted: outcome.wasDeleted,
+    );
+  }
+
   /// Soft deletes the product with [id].
   Future<bool> softDelete(String id, {DateTime? now}) =>
       _dao.softDelete(id, deviceId: deviceId, now: now);

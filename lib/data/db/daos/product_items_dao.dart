@@ -140,6 +140,58 @@ class ProductItemsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  /// Consumes [amount] units from the product with [id], in one transaction.
+  ///
+  /// Returns the row **as it was before** the mutation, or `null` when [id]
+  /// does not exist or is already a tombstone. When the remaining quantity
+  /// would fall to (or below) [residualEpsilon], the row is soft deleted
+  /// instead of being left with a phantom residue; otherwise its quantity is
+  /// decremented.
+  ///
+  /// The read and the write share a transaction on purpose. The read-then-write
+  /// variant has the same lost-update race described in `sync_write.dart`: two
+  /// concurrent consumptions of 1 unit from a lot of 3 would both read 3 and
+  /// both write 2, so one unit would silently reappear in the inventory. Under
+  /// SQLite's write-transaction serialization the second consumption here
+  /// observes the first one's result instead.
+  ///
+  /// [wasDeleted] reports which branch ran, so the caller does not have to
+  /// re-derive it from floating point arithmetic it did not perform.
+  Future<({ProductItem before, bool wasDeleted})?> consume(
+    String id,
+    double amount, {
+    required String deviceId,
+    required double residualEpsilon,
+    DateTime? now,
+  }) {
+    return transaction(() async {
+      final before = await findById(id);
+      if (before == null) {
+        return null;
+      }
+
+      final remaining = before.quantity - amount;
+      if (remaining <= residualEpsilon) {
+        final deleted = await softDelete(id, deviceId: deviceId, now: now);
+        if (!deleted) {
+          return null;
+        }
+        return (before: before, wasDeleted: true);
+      }
+
+      final updated = await updateItem(
+        id,
+        ProductItemsCompanion(quantity: Value(remaining)),
+        deviceId: deviceId,
+        now: now,
+      );
+      if (!updated) {
+        return null;
+      }
+      return (before: before, wasDeleted: false);
+    });
+  }
+
   /// Soft deletes the product with [id] by setting its tombstone.
   ///
   /// Returns `true` when a row was affected. The statement additionally

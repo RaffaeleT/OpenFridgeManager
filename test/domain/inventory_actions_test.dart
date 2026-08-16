@@ -106,6 +106,191 @@ void main() {
     });
   });
 
+  group('consume', () {
+    test('decrements the quantity on a partial consumption', () async {
+      final added = await actions.add(newItem(quantity: 3), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      final result = await actions.consume(id, 1, now: testNow);
+
+      expect(result.isSuccess, isTrue);
+      final outcome = result.valueOrNull!;
+      expect(outcome.before.quantity, 3);
+      expect(outcome.after, isNotNull);
+      expect(outcome.wasRemoved, isFalse);
+      expect(outcome.after!.quantity, 2);
+
+      final stored = await db.productItemsDao.findById(id);
+      expect(stored?.quantity, 2);
+    });
+
+    test('soft deletes the lot when the consumption empties it', () async {
+      final added = await actions.add(newItem(quantity: 2), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      final result = await actions.consume(id, 2, now: testNow);
+
+      expect(result.isSuccess, isTrue);
+      final outcome = result.valueOrNull!;
+      expect(outcome.before.quantity, 2);
+      expect(outcome.after, isNull);
+      expect(outcome.wasRemoved, isTrue);
+      expect(await db.productItemsDao.findById(id), isNull);
+    });
+
+    test('soft deletes the lot when the amount exceeds the quantity', () async {
+      final added = await actions.add(newItem(quantity: 2), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      final result = await actions.consume(id, 5, now: testNow);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.valueOrNull?.before.quantity, 2);
+      expect(result.valueOrNull?.after, isNull);
+      expect(await db.productItemsDao.findById(id), isNull);
+    });
+
+    test('collapses a floating point residue to a delete, leaving no '
+        'phantom lot', () async {
+      final added = await actions.add(newItem(quantity: 0.3), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      // 0.3 - 0.1 - 0.1 - 0.1 is ~5.6e-17, not 0: a `<= 0` test would keep the
+      // row alive with an invisible residue.
+      await actions.consume(id, 0.1, now: testNow);
+      await actions.consume(id, 0.1, now: testNow);
+      final last = await actions.consume(id, 0.1, now: testNow);
+
+      expect(last.isSuccess, isTrue);
+      expect(last.valueOrNull?.after, isNull);
+      expect(last.valueOrNull!.before.quantity, greaterThan(0));
+      expect(last.valueOrNull!.before.quantity, lessThan(0.1000001));
+      expect(await db.productItemsDao.findById(id), isNull);
+    });
+
+    test('keeps a residue that is above the epsilon', () async {
+      final added = await actions.add(newItem(quantity: 1), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      final result = await actions.consume(id, 1 - 1e-6, now: testNow);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.valueOrNull?.after, isNotNull);
+      expect(result.valueOrNull?.after?.quantity, closeTo(1e-6, 1e-12));
+    });
+
+    test('rejects a zero amount', () async {
+      final added = await actions.add(newItem(quantity: 2), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      final result = await actions.consume(id, 0, now: testNow);
+
+      expect(result.isFailure, isTrue);
+      expect(result.failureOrNull?.message, contains('greater than zero'));
+      final stored = await db.productItemsDao.findById(id);
+      expect(stored?.quantity, 2, reason: 'the lot must be left untouched');
+    });
+
+    test('rejects a negative amount', () async {
+      final added = await actions.add(newItem(quantity: 2), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      final result = await actions.consume(id, -1, now: testNow);
+
+      expect(result.isFailure, isTrue);
+      expect(result.failureOrNull?.message, contains('greater than zero'));
+      expect((await db.productItemsDao.findById(id))?.quantity, 2);
+    });
+
+    test('fails for a non-existent product', () async {
+      final result = await actions.consume('missing', 1, now: testNow);
+      expect(result.isFailure, isTrue);
+    });
+
+    test('fails for an already removed product', () async {
+      final added = await actions.add(newItem(quantity: 3), now: testNow);
+      final id = added.valueOrNull!.id;
+      await actions.remove(id, now: testNow);
+
+      final result = await actions.consume(id, 1, now: testNow);
+      expect(result.isFailure, isTrue);
+    });
+
+    test('undoes a partial consumption by restoring before.quantity', () async {
+      final added = await actions.add(newItem(quantity: 3), now: testNow);
+      final id = added.valueOrNull!.id;
+      final outcome = (await actions.consume(id, 1, now: testNow)).valueOrNull!;
+
+      expect(outcome.after, isNotNull);
+      final undone = await actions.update(
+        outcome.before.id,
+        ProductItemChanges(quantity: outcome.before.quantity),
+        now: testNow,
+      );
+
+      expect(undone.isSuccess, isTrue);
+      expect(undone.valueOrNull?.quantity, 3);
+      expect((await db.productItemsDao.findById(id))?.quantity, 3);
+    });
+
+    test('undoes an emptying consumption via undoRemove', () async {
+      final added = await actions.add(newItem(quantity: 2), now: testNow);
+      final id = added.valueOrNull!.id;
+      final outcome = (await actions.consume(id, 2, now: testNow)).valueOrNull!;
+
+      expect(outcome.after, isNull);
+      final undone = await actions.undoRemove(outcome.before.id, now: testNow);
+
+      expect(undone.isSuccess, isTrue);
+      expect(undone.valueOrNull?.quantity, 2);
+      final stored = await db.productItemsDao.findById(id);
+      expect(stored, isNotNull);
+      expect(stored?.quantity, 2);
+    });
+
+    test('reports the removed branch when the lot disappears before the '
+        'read back, instead of failing a committed write', () async {
+      final added = await actions.add(newItem(quantity: 3), now: testNow);
+      final id = added.valueOrNull!.id;
+
+      // Stands in for a concurrent consumption that empties the lot between
+      // the decrement's commit and the read back of the new state.
+      final repository = ProductItemsRepositoryImpl(
+        db.productItemsDao,
+        deviceId: 'device-a',
+      );
+      final consumption = actions.consume(id, 1, now: testNow);
+      await repository.softDelete(id, now: testNow);
+      final result = await consumption;
+
+      // The decrement did happen, so the caller must still get `before` and
+      // therefore a usable undo, never a failure.
+      expect(result.isSuccess, isTrue);
+      expect(result.valueOrNull?.before.quantity, 3);
+      expect(await db.productItemsDao.findById(id), isNull);
+    });
+
+    test(
+      'leaves the lot consistent across two sequential consumptions',
+      () async {
+        final added = await actions.add(newItem(quantity: 3), now: testNow);
+        final id = added.valueOrNull!.id;
+
+        final first = await actions.consume(id, 1, now: testNow);
+        final second = await actions.consume(id, 1, now: testNow);
+
+        expect(first.valueOrNull?.after?.quantity, 2);
+        expect(
+          second.valueOrNull?.before.quantity,
+          2,
+          reason: 'the second consumption must see the first one committed',
+        );
+        expect(second.valueOrNull?.after?.quantity, 1);
+        expect((await db.productItemsDao.findById(id))?.quantity, 1);
+      },
+    );
+  });
+
   group('setExpiry', () {
     test('sets a new expiry date', () async {
       final added = await actions.add(newItem(), now: testNow);
