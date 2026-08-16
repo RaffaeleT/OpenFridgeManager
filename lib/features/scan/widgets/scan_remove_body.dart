@@ -10,7 +10,7 @@ import '../camera/barcode_scanner.dart';
 import '../scan_remove_controller.dart';
 import '../scan_remove_providers.dart';
 import '../scan_remove_state.dart';
-import 'scan_camera_preview.dart';
+import 'scan_camera_section.dart';
 
 /// Body of [ScanPage] in [ScanMode.remove]: resolves a scanned barcode
 /// against the active inventory (never Open Food Facts) and, once the user
@@ -40,23 +40,13 @@ class ScanRemoveBody extends ConsumerWidget {
           child: ListenableBuilder(
             listenable: controller,
             builder: (context, _) {
-              return Column(
-                children: [
-                  Expanded(
-                    child: ScanCameraPreview(
-                      scanner: scanner,
-                      status: scanner.status.value,
-                      onRetry: scanner.start,
-                    ),
-                  ),
-                  Expanded(
-                    child: _ScanRemovePanel(
-                      controller: controller,
-                      locations:
-                          locationsAsync.value ?? const <StorageLocation>[],
-                    ),
-                  ),
-                ],
+              return ScanCameraSection(
+                scanner: scanner,
+                collapsed: !controller.state.isAwaitingBarcode,
+                panel: _ScanRemovePanel(
+                  controller: controller,
+                  locations: locationsAsync.value ?? const <StorageLocation>[],
+                ),
               );
             },
           ),
@@ -113,10 +103,7 @@ class _RemoveBarcodeListenerState extends State<_RemoveBarcodeListener> {
     // different barcode read must not open a second one: only accept new
     // detections while idle (or after a no-match/removed outcome, where the
     // user is deliberately expected to scan again).
-    final step = widget.controller.state.step;
-    if (step != ScanRemoveStep.idle &&
-        step != ScanRemoveStep.noMatch &&
-        step != ScanRemoveStep.removed) {
+    if (!widget.controller.state.isAwaitingBarcode) {
       return;
     }
     widget.controller.onBarcodeDetected(barcode);

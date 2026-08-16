@@ -361,6 +361,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get scanCameraStarting => 'Avvio della fotocamera…';
 
   @override
+  String get scanCameraExpand => 'Espandi la fotocamera';
+
+  @override
+  String get scanCameraCollapse => 'Riduci la fotocamera';
+
+  @override
   String get scanCameraPermissionDenied =>
       'Accesso alla fotocamera negato. Consenti l\'accesso alla fotocamera per scansionare un codice a barre.';
 

@@ -113,6 +113,8 @@
 
   "scanFocusHint": "Inquadra un codice a barre",
   "scanCameraStarting": "Avvio della fotocamera…",
+  "scanCameraExpand": "Espandi la fotocamera",
+  "scanCameraCollapse": "Riduci la fotocamera",
   "scanCameraPermissionDenied": "Accesso alla fotocamera negato. Consenti l'accesso alla fotocamera per scansionare un codice a barre.",
   "scanCameraPermissionPermanentlyDenied": "L'accesso alla fotocamera è bloccato. Abilitalo dalle impostazioni di sistema per scansionare un codice a barre.",
   "scanCameraUnavailable": "Nessuna fotocamera disponibile su questo dispositivo.",

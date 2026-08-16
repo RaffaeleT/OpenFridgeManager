@@ -54,8 +54,11 @@ abstract interface class BarcodeScanner {
 
   /// Builds the camera preview widget.
   ///
-  /// Only meaningful once [status] is [BarcodeScannerStatus.ready]; callers
-  /// are expected to show a status-appropriate placeholder otherwise.
+  /// Callers must keep this widget mounted across every [status], not just
+  /// [BarcodeScannerStatus.ready]: implementations backed by a platform view
+  /// (e.g. [MobileBarcodeScanner]) require it to already be in the tree when
+  /// [start] is called, and layer their own status-appropriate placeholder on
+  /// top of it instead of replacing it.
   Widget buildPreview(BuildContext context);
 
   /// Requests the camera permission (if not already granted) and starts the

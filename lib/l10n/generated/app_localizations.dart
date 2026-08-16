@@ -686,6 +686,18 @@ abstract class AppLocalizations {
   /// **'Starting camera…'**
   String get scanCameraStarting;
 
+  /// Scan: tooltip for the button that expands the collapsed camera strip back to full height
+  ///
+  /// In en, this message translates to:
+  /// **'Expand the camera'**
+  String get scanCameraExpand;
+
+  /// Scan: tooltip for the button that collapses the full-height camera to a thin strip
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse the camera'**
+  String get scanCameraCollapse;
+
   /// Scan: shown when the camera permission was denied
   ///
   /// In en, this message translates to:

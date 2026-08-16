@@ -8,7 +8,7 @@ import '../settings/settings_providers.dart';
 import 'camera/barcode_scanner.dart';
 import 'scan_add_controller.dart';
 import 'scan_providers.dart';
-import 'widgets/scan_camera_preview.dart';
+import 'widgets/scan_camera_section.dart';
 import 'widgets/scan_expiry_body.dart';
 import 'widgets/scan_expiry_card.dart';
 import 'widgets/scan_product_card.dart';
@@ -143,62 +143,49 @@ class _AddScanBody extends ConsumerWidget {
           child: ListenableBuilder(
             listenable: controller,
             builder: (context, _) {
-              return Column(
-                children: [
-                  Expanded(
-                    child: ScanCameraPreview(
-                      scanner: scanner,
-                      status: scanner.status.value,
-                      onRetry: scanner.start,
-                    ),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          ScanProductCard(
-                            controller: controller,
-                            state: controller.state,
-                            categories:
-                                categoriesAsync.value ??
-                                const <ProductCategory>[],
-                            locations:
-                                locationsAsync.value ??
-                                const <StorageLocation>[],
-                          ),
-                          const SizedBox(height: 12),
-                          ScanExpiryCard(
-                            controller: controller,
-                            state: controller.state,
-                          ),
-                          const SizedBox(height: 12),
-                          if (controller.state.saveError != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.scanSaveFailed(controller.state.saveError!),
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                            ),
-                          FilledButton(
-                            key: const Key('scan_save_button'),
-                            onPressed: controller.state.isSaving
-                                ? null
-                                : () => _save(context, controller),
-                            child: Text(
-                              AppLocalizations.of(context)!.scanSaveAction,
-                            ),
-                          ),
-                        ],
+              return ScanCameraSection(
+                scanner: scanner,
+                collapsed: controller.state.barcode != null,
+                panel: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      ScanProductCard(
+                        controller: controller,
+                        state: controller.state,
+                        categories:
+                            categoriesAsync.value ?? const <ProductCategory>[],
+                        locations:
+                            locationsAsync.value ?? const <StorageLocation>[],
                       ),
-                    ),
+                      const SizedBox(height: 12),
+                      ScanExpiryCard(
+                        controller: controller,
+                        state: controller.state,
+                      ),
+                      const SizedBox(height: 12),
+                      if (controller.state.saveError != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.scanSaveFailed(controller.state.saveError!),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      FilledButton(
+                        key: const Key('scan_save_button'),
+                        onPressed: controller.state.isSaving
+                            ? null
+                            : () => _save(context, controller),
+                        child: Text(AppLocalizations.of(context)!.scanSaveAction),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               );
             },
           ),

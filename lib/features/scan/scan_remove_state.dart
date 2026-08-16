@@ -59,6 +59,19 @@ class ScanRemoveState {
   /// Message describing why the last remove/undo attempt failed, if any.
   final String? errorMessage;
 
+  /// Whether the flow is between a barcode read and a terminal outcome the
+  /// user must react to by scanning again ([ScanRemoveStep.noMatch],
+  /// [ScanRemoveStep.removed]) or by sitting idle ([ScanRemoveStep.idle]).
+  ///
+  /// Mirrors exactly the condition `_RemoveBarcodeListener._onBarcode` uses
+  /// to decide whether a new detection is accepted (see its doc comment):
+  /// both must stay in sync, so this is the single place either reads it
+  /// from.
+  bool get isAwaitingBarcode =>
+      step == ScanRemoveStep.idle ||
+      step == ScanRemoveStep.noMatch ||
+      step == ScanRemoveStep.removed;
+
   /// Returns a copy of this state with the given fields replaced.
   ScanRemoveState copyWith({
     ScanRemoveStep? step,

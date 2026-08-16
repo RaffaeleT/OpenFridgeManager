@@ -7,7 +7,7 @@ import '../camera/barcode_scanner.dart';
 import '../scan_expiry_controller.dart';
 import '../scan_expiry_providers.dart';
 import '../scan_expiry_state.dart';
-import 'scan_camera_preview.dart';
+import 'scan_camera_section.dart';
 
 /// Body of [ScanPage] in [ScanMode.expiry]: resolves a scanned barcode
 /// against the active inventory (see [ScanExpiryController] for why a
@@ -70,22 +70,13 @@ class ScanExpiryBody extends ConsumerWidget {
           child: ListenableBuilder(
             listenable: controller,
             builder: (context, _) {
-              return Column(
-                children: [
-                  Expanded(
-                    child: ScanCameraPreview(
-                      scanner: scanner,
-                      status: scanner.status.value,
-                      onRetry: scanner.start,
-                    ),
-                  ),
-                  Expanded(
-                    child: _ScanExpiryPanel(
-                      controller: controller,
-                      capturePhoto: capturePhoto,
-                    ),
-                  ),
-                ],
+              return ScanCameraSection(
+                scanner: scanner,
+                collapsed: controller.state.barcode != null,
+                panel: _ScanExpiryPanel(
+                  controller: controller,
+                  capturePhoto: capturePhoto,
+                ),
               );
             },
           ),

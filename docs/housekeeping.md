@@ -35,7 +35,10 @@ Sync dei dati su google drive dell'utente
     - FAB secondario 1: avvia scansione per riconoscere data scadenza (icona: calendario o calendario con punto esclamativo, dimensione 70% del principale, posizione sopra al principale)
     - FAB secondario 2: avvia scansione per rimuovere prodotto (icona -;  dimensione 70% del principale, posizione sopra al secondario 1)  
   - scansione
-    - nella metà superiore dello schermo compare rettangolo di focus 
+    - durante l'attesa di un barcode: nella metà superiore dello schermo compare il rettangolo di focus della fotocamera
+    - dopo la lettura di un barcode: la fotocamera si riduce a una striscia alta 48dp con un'icona di espansione a destra (la fotocamera rimane attiva, ma il rettangolo di focus e i messaggi di stato non vengono disegnati)
+    - tap sull'icona o sulla striscia alterna lo stato tra espanso e compresso
+    - una nuova scansione o reset all'attesa del barcode riporta la fotocamera al formato espanso e nasconde l'icona
     - nella metà inferiore vengono visualizzati i dati riconosciuti, editabili con il componente adeguato:
       - una card con text box per la descrizione prodotto + combo per il tagging
       - una card con datepicker per la data di scadenza

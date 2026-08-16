@@ -471,6 +471,14 @@
   "@scanCameraStarting": {
     "description": "Scan: shown while the camera is initializing"
   },
+  "scanCameraExpand": "Expand the camera",
+  "@scanCameraExpand": {
+    "description": "Scan: tooltip for the button that expands the collapsed camera strip back to full height"
+  },
+  "scanCameraCollapse": "Collapse the camera",
+  "@scanCameraCollapse": {
+    "description": "Scan: tooltip for the button that collapses the full-height camera to a thin strip"
+  },
   "scanCameraPermissionDenied": "Camera access was denied. Allow camera access to scan a barcode.",
   "@scanCameraPermissionDenied": {
     "description": "Scan: shown when the camera permission was denied"
