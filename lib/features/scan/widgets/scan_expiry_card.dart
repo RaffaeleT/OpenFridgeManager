@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../scan_add_controller.dart';
 import '../scan_add_state.dart';
+import '../scan_expiry_state.dart' show ScanExpiryOcrNotice;
 
 /// Card with the expiry-date picker.
 ///
@@ -19,6 +20,7 @@ class ScanExpiryCard extends StatelessWidget {
   const ScanExpiryCard({
     required this.controller,
     required this.state,
+    required this.capturePhoto,
     super.key,
   });
 
@@ -28,6 +30,13 @@ class ScanExpiryCard extends StatelessWidget {
   /// The current form state.
   final ScanAddState state;
 
+  /// Captures a still photo of the package's expiry print and returns its
+  /// file path, or `null` if no photo could be captured (cancelled, refused,
+  /// or failed — all equivalent here). Mirrors the same-named parameter on
+  /// `ScanExpiryBody`/`_ScanExpiryPanel`: the owning page builds and injects
+  /// the real implementation, coordinating with the shared barcode scanner.
+  final Future<String?> Function() capturePhoto;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -36,6 +45,7 @@ class ScanExpiryCard extends StatelessWidget {
     final dateText = expiryDate == null
         ? l10n.scanExpiryDateNotSet
         : DateFormat.yMMMd().format(expiryDate);
+    final isRecognizingText = state.isRecognizingText ?? false;
 
     return Card(
       key: const Key('scan_expiry_card'),
@@ -70,6 +80,14 @@ class ScanExpiryCard extends StatelessWidget {
                       key: const Key('scan_expiry_date_text'),
                     ),
                   ),
+                  IconButton(
+                    key: const Key('scan_expiry_capture_button'),
+                    onPressed: (locked || isRecognizingText)
+                        ? null
+                        : () => _capture(context),
+                    icon: const Icon(Icons.camera_alt),
+                    tooltip: l10n.scanExpiryCaptureAction,
+                  ),
                   TextButton(
                     key: const Key('scan_pick_date_button'),
                     onPressed: locked
@@ -85,11 +103,41 @@ class ScanExpiryCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (isRecognizingText) ...[
+                const SizedBox(height: 12),
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ],
+              if (state.ocrNotice == ScanExpiryOcrNotice.noDateRecognized) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.scanExpiryNoDateRecognized,
+                  key: const Key('scan_expiry_no_date_notice'),
+                ),
+              ],
+              if (state.ocrNotice == ScanExpiryOcrNotice.captureFailed) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.scanExpiryCaptureFailed,
+                  key: const Key('scan_expiry_capture_failed_notice'),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _capture(BuildContext context) async {
+    final imagePath = await capturePhoto();
+    if (imagePath == null) {
+      return;
+    }
+    await controller.recognizeExpiryDate(imagePath);
   }
 
   Future<void> _pickDate(

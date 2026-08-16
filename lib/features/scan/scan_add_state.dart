@@ -1,4 +1,6 @@
 import '../../data/off/off_failure_reason.dart';
+import '../../data/ocr/expiry_date_parser.dart';
+import 'scan_expiry_state.dart' show ScanExpiryOcrNotice;
 
 /// Non-fatal notice shown alongside the product card, explaining why the
 /// prefilled data (or lack of it) looks the way it does.
@@ -53,6 +55,10 @@ class ScanAddState {
     this.isLocked = false,
     this.notice,
     this.isLookingUp = false,
+    this.isRecognizingText,
+    this.recognizedDate,
+    this.recognizedGranularity,
+    this.ocrNotice,
     this.isSaving = false,
     this.saveError,
   });
@@ -80,8 +86,8 @@ class ScanAddState {
   /// Unit of [quantity].
   final String unit;
 
-  /// Expiry date picked by the user (never prefilled by the lookup; date
-  /// recognition from a package photo is T8's job, not T7's).
+  /// Expiry date picked by the user, prefilled from [recognizedDate] when OCR
+  /// succeeds, otherwise edited/confirmed by the user.
   final DateTime? expiryDate;
 
   /// Whether the product/expiry cards are locked (view-only, recognized
@@ -95,6 +101,25 @@ class ScanAddState {
 
   /// Whether a barcode lookup is in flight.
   final bool isLookingUp;
+
+  /// Whether OCR + parsing is in flight. `null` before any capture has been
+  /// attempted (as opposed to `false`, "attempted and finished"), so the UI
+  /// can tell "never tried" apart from "tried and done".
+  final bool? isRecognizingText;
+
+  /// The date recognized by [ExpiryDateParser], if any. Kept alongside
+  /// [expiryDate] (the value actually shown/edited in the datepicker) since
+  /// [expiryDate] may since have been overridden by the user; this field
+  /// only reflects what OCR found.
+  final DateTime? recognizedDate;
+
+  /// The granularity of [recognizedDate] (exact day vs. month-only,
+  /// resolved to the last day of the month). `null` iff [recognizedDate] is.
+  final ExpiryDateGranularity? recognizedGranularity;
+
+  /// Explains why no date was prefilled after an OCR attempt completed.
+  /// `null` while no attempt has completed, or a date was found.
+  final ScanExpiryOcrNotice? ocrNotice;
 
   /// Whether a save (`InventoryActions.add`) is in flight.
   final bool isSaving;
@@ -123,6 +148,12 @@ class ScanAddState {
     ScanLookupNotice? notice,
     bool clearNotice = false,
     bool? isLookingUp,
+    bool? isRecognizingText,
+    DateTime? recognizedDate,
+    bool clearRecognizedDate = false,
+    ExpiryDateGranularity? recognizedGranularity,
+    ScanExpiryOcrNotice? ocrNotice,
+    bool clearOcrNotice = false,
     bool? isSaving,
     String? saveError,
     bool clearSaveError = false,
@@ -139,6 +170,14 @@ class ScanAddState {
       isLocked: isLocked ?? this.isLocked,
       notice: clearNotice ? null : (notice ?? this.notice),
       isLookingUp: isLookingUp ?? this.isLookingUp,
+      isRecognizingText: isRecognizingText ?? this.isRecognizingText,
+      recognizedDate: clearRecognizedDate
+          ? null
+          : (recognizedDate ?? this.recognizedDate),
+      recognizedGranularity: clearRecognizedDate
+          ? null
+          : (recognizedGranularity ?? this.recognizedGranularity),
+      ocrNotice: clearOcrNotice ? null : (ocrNotice ?? this.ocrNotice),
       isSaving: isSaving ?? this.isSaving,
       saveError: clearSaveError ? null : (saveError ?? this.saveError),
     );

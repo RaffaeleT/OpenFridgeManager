@@ -8,6 +8,7 @@
 | [ADR-04](0004-backup-drive-snapshot.md) | Backup e restore su Google Drive come snapshot integrale | superseded da [ADR-05](0005-backup-saf-cartella-utente.md) | 2026-08-13 |
 | [ADR-05](0005-backup-saf-cartella-utente.md) | Backup su una cartella scelta dall'utente via Storage Access Framework | accepted | 2026-08-14 |
 | [ADR-06](0006-credenziali-off-ibride.md) | Credenziali Open Food Facts in modello ibrido (account utente con precedenza, fallback di build) | accepted | 2026-08-15 |
+| [ADR-07](0007-cattura-foto-scadenza-via-intent.md) | Cattura della foto di scadenza via intent di sistema, con pausa esplicita dello scanner | accepted | 2026-08-16 |
 
 ADR-05 sostituisce ADR-04 su **destinazione, modello di autorizzazione,
 visibilità del file e retention**; l'**invariante del restore** di ADR-04 e le

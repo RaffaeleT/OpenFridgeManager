@@ -10,6 +10,7 @@ import '../settings/settings_providers.dart';
 import 'camera/barcode_scanner.dart';
 import 'camera/mobile_barcode_scanner.dart';
 import 'scan_add_controller.dart';
+import 'scan_expiry_providers.dart';
 
 part 'scan_providers.g.dart';
 
@@ -37,10 +38,12 @@ Future<ScanAddController> scanAddController(Ref ref) async {
   final lookupService = ref.watch(offLookupServiceProvider);
   final inventoryActions = await ref.watch(inventoryActionsProvider.future);
   final categories = await ref.watch(watchCategoriesProvider.future);
+  final textRecognition = ref.watch(textRecognitionServiceProvider);
 
   final controller = ScanAddController(
     lookupService: lookupService,
     inventoryActions: inventoryActions,
+    textRecognitionService: textRecognition,
   );
   final categoriesByOffTag = {
     for (final category in categories)
@@ -51,7 +54,8 @@ Future<ScanAddController> scanAddController(Ref ref) async {
   return controller;
 }
 
-// The [TextRecognitionService] and [ScanExpiryController] providers for the
-// expiry scan flow live in `scan_expiry_providers.dart` (see
-// `ScanExpiryBody`), mirroring how `scan_remove_providers.dart` keeps T9's
-// providers separate from this file.
+// The [ScanExpiryController] provider for the expiry scan flow lives in
+// `scan_expiry_providers.dart` (see `ScanExpiryBody`), mirroring how
+// `scan_remove_providers.dart` keeps T9's providers separate from this file.
+// `textRecognitionServiceProvider` is also defined there, but is reused above
+// by `scanAddController` rather than duplicated here.

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/core/result.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
+import 'package:open_fridge_manager/data/ocr/expiry_date_parser.dart';
+import 'package:open_fridge_manager/data/ocr/fake_text_recognition_service.dart';
 import 'package:open_fridge_manager/data/off/off_failure_reason.dart';
 import 'package:open_fridge_manager/data/off/off_lookup_service.dart';
 import 'package:open_fridge_manager/data/off/off_product.dart';
@@ -9,6 +11,8 @@ import 'package:open_fridge_manager/data/repositories/product_items_repository_i
 import 'package:open_fridge_manager/domain/services/inventory_actions.dart';
 import 'package:open_fridge_manager/features/scan/scan_add_controller.dart';
 import 'package:open_fridge_manager/features/scan/scan_add_state.dart';
+import 'package:open_fridge_manager/features/scan/scan_expiry_state.dart'
+    show ScanExpiryOcrNotice;
 
 import '../../db/test_database.dart';
 import '../../off/fake_off_client.dart';
@@ -18,6 +22,7 @@ void main() {
   late FakeOffClient offClient;
   late OffLookupService lookupService;
   late InventoryActions inventoryActions;
+  late FakeTextRecognitionService textRecognition;
   late ScanAddController controller;
 
   const barcode = '9999999999999';
@@ -34,9 +39,11 @@ void main() {
     inventoryActions = InventoryActions(
       ProductItemsRepositoryImpl(db.productItemsDao, deviceId: 'test-device'),
     );
+    textRecognition = FakeTextRecognitionService();
     controller = ScanAddController(
       lookupService: lookupService,
       inventoryActions: inventoryActions,
+      textRecognitionService: textRecognition,
     );
   });
   tearDown(() => db.close());
@@ -202,5 +209,59 @@ void main() {
       expect(saved, isNull);
       expect(controller.validate(), ScanValidationError.nameRequired);
     });
+  });
+
+  group('recognizeExpiryDate', () {
+    test('a recognizable date prefills expiryDate/recognizedDate', () async {
+      textRecognition.textToReturn = 'EXP 25/03/2026';
+
+      final future = controller.recognizeExpiryDate('/tmp/expiry.jpg');
+      expect(controller.state.isRecognizingText, isTrue);
+      await future;
+
+      expect(textRecognition.recognizedPaths, ['/tmp/expiry.jpg']);
+      expect(controller.state.isRecognizingText, isFalse);
+      expect(controller.state.expiryDate, DateTime(2026, 3, 25));
+      expect(controller.state.recognizedDate, DateTime(2026, 3, 25));
+      expect(
+        controller.state.recognizedGranularity,
+        ExpiryDateGranularity.day,
+      );
+      expect(controller.state.ocrNotice, isNull);
+    });
+
+    test(
+      'text with no recognizable date sets ocrNotice.noDateRecognized and '
+      'leaves expiryDate unset',
+      () async {
+        textRecognition.textToReturn = 'Ingredients: milk, salt.';
+
+        await controller.recognizeExpiryDate('/tmp/expiry.jpg');
+
+        expect(controller.state.isRecognizingText, isFalse);
+        expect(controller.state.expiryDate, isNull);
+        expect(controller.state.recognizedDate, isNull);
+        expect(
+          controller.state.ocrNotice,
+          ScanExpiryOcrNotice.noDateRecognized,
+        );
+      },
+    );
+
+    test(
+      'a recognition failure sets ocrNotice.captureFailed without throwing',
+      () async {
+        textRecognition.failureToReturn = const Failure('recognizer error');
+
+        await expectLater(
+          controller.recognizeExpiryDate('/tmp/expiry.jpg'),
+          completes,
+        );
+
+        expect(controller.state.isRecognizingText, isFalse);
+        expect(controller.state.expiryDate, isNull);
+        expect(controller.state.ocrNotice, ScanExpiryOcrNotice.captureFailed);
+      },
+    );
   });
 }

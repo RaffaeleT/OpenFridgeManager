@@ -6,6 +6,7 @@ import '../../domain/entities/entities.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../settings/settings_providers.dart';
 import 'camera/barcode_scanner.dart';
+import 'camera/expiry_photo_capture.dart';
 import 'scan_add_controller.dart';
 import 'scan_providers.dart';
 import 'widgets/scan_camera_section.dart';
@@ -102,26 +103,45 @@ class _ScanPageState extends ConsumerState<ScanPage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final scanner = ref.watch(barcodeScannerProvider);
+    // `scanner` is stable across rebuilds (it comes from a provider), and
+    // `createExpiryPhotoCapture` is purely a function of `scanner`: it holds
+    // no state of its own beyond a throwaway `ImagePicker()`, so rebuilding it
+    // on every build is safe (see its doc comment).
+    final capturePhoto = createExpiryPhotoCapture(scanner: scanner);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navScan)),
       body: switch (widget.mode) {
         ScanMode.add => _AddScanBody(
           scanner: scanner,
+          capturePhoto: capturePhoto,
           onBarcodeDetected: (barcode, controller) =>
               _onBarcodeDetected(barcode, controller),
         ),
         ScanMode.remove => ScanRemoveBody(scanner: scanner),
-        ScanMode.expiry => ScanExpiryBody(scanner: scanner),
+        ScanMode.expiry => ScanExpiryBody(
+          scanner: scanner,
+          capturePhoto: capturePhoto,
+        ),
       },
     );
   }
 }
 
 class _AddScanBody extends ConsumerWidget {
-  const _AddScanBody({required this.scanner, required this.onBarcodeDetected});
+  const _AddScanBody({
+    required this.scanner,
+    required this.capturePhoto,
+    required this.onBarcodeDetected,
+  });
 
   final BarcodeScanner scanner;
+
+  /// Captures a still photo of the package's expiry print for OCR; passed
+  /// through to [ScanExpiryCard]. Built once per build by [_ScanPageState]
+  /// (see its doc comment for why rebuilding it is safe).
+  final Future<String?> Function() capturePhoto;
+
   final void Function(String barcode, ScanAddController controller)
   onBarcodeDetected;
 
@@ -162,6 +182,7 @@ class _AddScanBody extends ConsumerWidget {
                       ScanExpiryCard(
                         controller: controller,
                         state: controller.state,
+                        capturePhoto: capturePhoto,
                       ),
                       const SizedBox(height: 12),
                       if (controller.state.saveError != null)

@@ -4,6 +4,10 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../camera/barcode_scanner.dart';
+// Imported for the doc references to [createExpiryPhotoCapture]: this widget
+// takes the capture function as a parameter and never constructs one itself
+// (the owning page does), so the import carries no runtime dependency.
+import '../camera/expiry_photo_capture.dart';
 import '../scan_expiry_controller.dart';
 import '../scan_expiry_providers.dart';
 import '../scan_expiry_state.dart';
@@ -20,20 +24,24 @@ import 'scan_camera_section.dart';
 /// minimal insertion point in the shared scan shell (see
 /// `ScanPage.build`'s `case ScanMode.expiry` branch).
 ///
-/// # Image capture is a pending seam
+/// # Image capture
 ///
 /// [capturePhoto] is where a still photo of the package is produced for OCR.
-/// This build injects [defaultCapturePhoto], a placeholder that always
-/// reports a capture failure: wiring an actual still-image capture requires
-/// either extending the shared `BarcodeScanner`/`MobileBarcodeScanner`
-/// (touching camera internals shared with T9, out of this task's declared
-/// perimeter) or adding a new capture package/permission flow, which is a
-/// design decision with side effects on the camera lifecycle beyond this
-/// task's scope — see the T8 final report for the escalation to the
-/// architect. Everything downstream of "a photo file path is available"
-/// (OCR -> parse -> prefill -> confirm -> save) is fully implemented and
-/// tested against [TextRecognitionService]/[ExpiryDateParser] directly and
-/// via a fake [TextRecognitionService] in the widget tests.
+/// The real implementation is [createExpiryPhotoCapture], which takes the
+/// photo with the system camera app and coordinates with the shared
+/// [BarcodeScanner] so the two cameras do not contend for the hardware; it is
+/// built and injected by the owning page, which is also what makes the
+/// pause/resume split in that function correct (read its doc comment before
+/// reusing it elsewhere: it pauses the scanner but relies on the page's app
+/// lifecycle observer to resume it).
+///
+/// [defaultCapturePhoto] remains the fallback used when no capture function is
+/// injected — notably in widget tests, which have no camera. It reports "no
+/// photo captured", so the flow degrades to manual date entry rather than
+/// failing. Everything downstream of "a photo file path is available" (OCR ->
+/// parse -> prefill -> confirm -> save) is implemented and tested against
+/// [TextRecognitionService]/[ExpiryDateParser] directly and via a fake
+/// [TextRecognitionService] in the widget tests.
 class ScanExpiryBody extends ConsumerWidget {
   /// Creates the expiry-flow body.
   const ScanExpiryBody({
@@ -47,13 +55,15 @@ class ScanExpiryBody extends ConsumerWidget {
   final BarcodeScanner scanner;
 
   /// Captures a still photo and returns its file path, or `null` if no photo
-  /// could be captured. See the class doc comment for why this defaults to
-  /// [defaultCapturePhoto] rather than a real implementation.
+  /// could be captured (cancelled, refused, or failed — all equivalent here).
+  /// Defaults to [defaultCapturePhoto]; callers with a camera available pass
+  /// [createExpiryPhotoCapture] instead. See the class doc comment.
   final Future<String?> Function() capturePhoto;
 
-  /// Placeholder capture function: always reports "no photo captured" (see
-  /// the class doc comment). Exposed so tests can assert the default
-  /// behaviour without a real camera.
+  /// Fallback capture function: always reports "no photo captured", so a
+  /// caller without a camera (widget tests, or any host that has not injected
+  /// a real capture) degrades to manual date entry instead of failing.
+  /// Exposed so tests can assert that default behaviour explicitly.
   static Future<String?> defaultCapturePhoto() async => null;
 
   @override

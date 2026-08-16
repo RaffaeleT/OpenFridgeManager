@@ -4,10 +4,13 @@ import '../../core/result.dart';
 import '../../data/off/off_failure_reason.dart';
 import '../../data/off/off_lookup_result.dart';
 import '../../data/off/off_lookup_service.dart';
+import '../../data/ocr/expiry_date_parser.dart';
+import '../../data/ocr/text_recognition_service.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/product_items_repository.dart';
 import '../../domain/services/inventory_actions.dart';
 import 'scan_add_state.dart';
+import 'scan_expiry_state.dart' show ScanExpiryOcrNotice;
 
 /// Drives the "add" scan flow: resolves a scanned barcode through
 /// [OffLookupService], exposes the resulting form as a [ScanAddState], and
@@ -21,14 +24,19 @@ import 'scan_add_state.dart';
 /// screen-scoped, discardable state (there is nothing to keep alive once the
 /// user leaves the scan page).
 class ScanAddController extends ChangeNotifier {
-  /// Creates a controller backed by [_lookupService] and [_inventoryActions].
+  /// Creates a controller backed by [_lookupService], [_inventoryActions],
+  /// [_textRecognitionService] and [_parser].
   ScanAddController({
     required this._lookupService,
     required this._inventoryActions,
+    required this._textRecognitionService,
+    this._parser = const ExpiryDateParser(),
   });
 
   final OffLookupService _lookupService;
   final InventoryActions _inventoryActions;
+  final TextRecognitionService _textRecognitionService;
+  final ExpiryDateParser _parser;
 
   ScanAddState _state = const ScanAddState();
 
@@ -153,6 +161,51 @@ class ScanAddController extends ChangeNotifier {
 
   /// Clears the expiry date.
   void clearExpiryDate() => _update((s) => s.copyWith(clearExpiryDate: true));
+
+  /// Runs OCR + [ExpiryDateParser] on the photo at [imagePath] and, if a
+  /// plausible date is found, prefills [ScanAddState.expiryDate] with it.
+  ///
+  /// Never throws and never leaves the datepicker in an inconsistent state:
+  /// a capture/recognition failure or "no date found" both simply report a
+  /// [ScanExpiryOcrNotice] and leave [ScanAddState.expiryDate] as it was
+  /// (`null` on a first attempt), for the user to fill in manually.
+  Future<void> recognizeExpiryDate(String imagePath, {DateTime? now}) async {
+    _update((s) => s.copyWith(isRecognizingText: true, clearOcrNotice: true));
+
+    final result = await _textRecognitionService.recognizeText(imagePath);
+    switch (result) {
+      case Success<String>(:final value):
+        _applyRecognizedText(value, now: now);
+      case FailureResult<String>():
+        _update(
+          (s) => s.copyWith(
+            isRecognizingText: false,
+            ocrNotice: ScanExpiryOcrNotice.captureFailed,
+          ),
+        );
+    }
+  }
+
+  void _applyRecognizedText(String text, {DateTime? now}) {
+    final match = _parser.parse(text, now: now);
+    if (match == null) {
+      _update(
+        (s) => s.copyWith(
+          isRecognizingText: false,
+          ocrNotice: ScanExpiryOcrNotice.noDateRecognized,
+        ),
+      );
+      return;
+    }
+    _update(
+      (s) => s.copyWith(
+        isRecognizingText: false,
+        recognizedDate: match.date,
+        recognizedGranularity: match.granularity,
+        expiryDate: match.date,
+      ),
+    );
+  }
 
   /// Validates the current form for a minimal set of required fields before
   /// attempting a save, returning a localized-message key the caller maps to
