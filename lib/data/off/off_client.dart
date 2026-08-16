@@ -70,21 +70,32 @@ class RemoteOffClient implements OffClient {
     ProductField.IMAGE_FRONT_URL,
   ];
 
+  /// Builds the query for [barcode].
+  ///
+  /// Exposed (rather than inlined in [getProduct]) so a test can construct it
+  /// with no network: `ProductQueryConfiguration` validates its arguments in
+  /// its own constructor and throws `ArgumentError` on an illegal combination
+  /// — notably `language` together with `languages`, which made every lookup
+  /// fail as a bogus [OffFailureReason.serverError] until it was caught by a
+  /// live probe rather than by the suite.
+  static ProductQueryConfiguration buildQueryConfiguration(String barcode) =>
+      ProductQueryConfiguration(
+        barcode,
+        version: ProductQueryVersion.v3,
+        // `languages` only, never combined with the singular `language`.
+        languages: const [
+          OpenFoodFactsLanguage.ENGLISH,
+          OpenFoodFactsLanguage.ITALIAN,
+        ],
+        fields: _fields,
+      );
+
   @override
   Future<Result<OffProduct>> getProduct(String barcode) async {
     final ProductResultV3 apiResult;
     try {
       apiResult = await OpenFoodAPIClient.getProductV3(
-        ProductQueryConfiguration(
-          barcode,
-          version: ProductQueryVersion.v3,
-          language: OpenFoodFactsLanguage.ENGLISH,
-          languages: const [
-            OpenFoodFactsLanguage.ENGLISH,
-            OpenFoodFactsLanguage.ITALIAN,
-          ],
-          fields: _fields,
-        ),
+        buildQueryConfiguration(barcode),
       ).timeout(timeout);
     } on TimeoutException {
       return Result.failure(
