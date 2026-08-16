@@ -5,6 +5,7 @@ import '../../../data/repositories/repository_providers.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../settings_providers.dart';
+import 'built_in_badge.dart';
 import 'taxonomy_deletion.dart';
 import 'taxonomy_edit_dialog.dart';
 
@@ -68,9 +69,9 @@ class LocationsSection extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (location.isBuiltIn)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Chip(label: Text(l10n.settingsBuiltInBadge)),
+                      const Padding(
+                        padding: EdgeInsets.only(right: 8),
+                        child: BuiltInBadge(),
                       ),
                     IconButton(
                       icon: const Icon(Icons.edit),

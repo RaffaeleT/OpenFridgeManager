@@ -12,6 +12,7 @@ class ProductCategory {
     required this.syncVersion,
     required this.sourceDeviceId,
     this.offTag,
+    this.defaultLocationId,
     this.deletedAt,
   });
 
@@ -23,6 +24,10 @@ class ProductCategory {
 
   /// Canonical Open Food Facts tag, e.g. `en:dairies`.
   final String? offTag;
+
+  /// Storage location suggested by default when this category is picked in
+  /// the scan Add flow, or `null` when there is no suggestion.
+  final String? defaultLocationId;
 
   /// Whether this category comes from the built-in seed.
   final bool isBuiltIn;
@@ -50,6 +55,7 @@ class ProductCategory {
     String? id,
     String? name,
     Object? offTag = _unset,
+    Object? defaultLocationId = _unset,
     bool? isBuiltIn,
     int? sortOrder,
     DateTime? updatedAt,
@@ -61,6 +67,9 @@ class ProductCategory {
       id: id ?? this.id,
       name: name ?? this.name,
       offTag: identical(offTag, _unset) ? this.offTag : offTag as String?,
+      defaultLocationId: identical(defaultLocationId, _unset)
+          ? this.defaultLocationId
+          : defaultLocationId as String?,
       isBuiltIn: isBuiltIn ?? this.isBuiltIn,
       sortOrder: sortOrder ?? this.sortOrder,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -79,6 +88,7 @@ class ProductCategory {
           other.id == id &&
           other.name == name &&
           other.offTag == offTag &&
+          other.defaultLocationId == defaultLocationId &&
           other.isBuiltIn == isBuiltIn &&
           other.sortOrder == sortOrder &&
           other.updatedAt == updatedAt &&
@@ -91,6 +101,7 @@ class ProductCategory {
     id,
     name,
     offTag,
+    defaultLocationId,
     isBuiltIn,
     sortOrder,
     updatedAt,

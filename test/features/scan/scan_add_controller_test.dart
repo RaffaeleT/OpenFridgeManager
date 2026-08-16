@@ -80,6 +80,43 @@ void main() {
 
       expect(controller.state.isLocked, isFalse);
     });
+
+    test("preselects the resolved category's default location when none is "
+        'set yet', () async {
+      offClient.productToReturn = const OffProduct(
+        barcode: barcode,
+        name: 'Whole milk',
+        categoriesTags: ['en:dairies'],
+      );
+      controller.categoryIdForOffTag = (tag) =>
+          tag == 'en:dairies' ? 'cat_dairy' : null;
+      controller.defaultLocationIdForCategory = (categoryId) =>
+          categoryId == 'cat_dairy' ? 'loc_fridge' : null;
+
+      await controller.onBarcodeDetected(barcode);
+
+      expect(controller.state.categoryId, 'cat_dairy');
+      expect(controller.state.locationId, 'loc_fridge');
+    });
+
+    test(
+      'never overwrites a location the user already picked before scanning',
+      () async {
+        controller.selectLocation('loc_pantry');
+        offClient.productToReturn = const OffProduct(
+          barcode: barcode,
+          name: 'Whole milk',
+          categoriesTags: ['en:dairies'],
+        );
+        controller.categoryIdForOffTag = (tag) =>
+            tag == 'en:dairies' ? 'cat_dairy' : null;
+        controller.defaultLocationIdForCategory = (_) => 'loc_fridge';
+
+        await controller.onBarcodeDetected(barcode);
+
+        expect(controller.state.locationId, 'loc_pantry');
+      },
+    );
   });
 
   group('not found', () {
@@ -155,6 +192,57 @@ void main() {
     );
   });
 
+  group('selectCategory', () {
+    test('preselects the default location when none is set yet', () {
+      controller.defaultLocationIdForCategory = (categoryId) =>
+          categoryId == 'cat_dairy' ? 'loc_fridge' : null;
+
+      controller.selectCategory('cat_dairy');
+
+      expect(controller.state.categoryId, 'cat_dairy');
+      expect(controller.state.locationId, 'loc_fridge');
+    });
+
+    test('never overwrites a location already chosen manually', () {
+      controller.selectLocation('loc_pantry');
+      controller.defaultLocationIdForCategory = (_) => 'loc_fridge';
+
+      controller.selectCategory('cat_dairy');
+
+      expect(controller.state.locationId, 'loc_pantry');
+    });
+
+    test(
+      'never overwrites the location preselected by a previous category',
+      () {
+        controller.defaultLocationIdForCategory = (categoryId) => {
+          'cat_dairy': 'loc_fridge',
+          'cat_frozen': 'loc_freezer',
+        }[categoryId];
+
+        controller.selectCategory('cat_dairy');
+        expect(controller.state.locationId, 'loc_fridge');
+
+        controller.selectCategory('cat_frozen');
+        expect(
+          controller.state.locationId,
+          'loc_fridge',
+          reason:
+              'switching category must not override a location the '
+              'first selection already preselected',
+        );
+      },
+    );
+
+    test('leaves the location unset when the category has no default', () {
+      controller.defaultLocationIdForCategory = (_) => null;
+
+      controller.selectCategory('cat_other');
+
+      expect(controller.state.locationId, isNull);
+    });
+  });
+
   group('save', () {
     test('calls InventoryActions.add with the form values', () async {
       offClient.productToReturn = const OffProduct(
@@ -223,30 +311,21 @@ void main() {
       expect(controller.state.isRecognizingText, isFalse);
       expect(controller.state.expiryDate, DateTime(2026, 3, 25));
       expect(controller.state.recognizedDate, DateTime(2026, 3, 25));
-      expect(
-        controller.state.recognizedGranularity,
-        ExpiryDateGranularity.day,
-      );
+      expect(controller.state.recognizedGranularity, ExpiryDateGranularity.day);
       expect(controller.state.ocrNotice, isNull);
     });
 
-    test(
-      'text with no recognizable date sets ocrNotice.noDateRecognized and '
-      'leaves expiryDate unset',
-      () async {
-        textRecognition.textToReturn = 'Ingredients: milk, salt.';
+    test('text with no recognizable date sets ocrNotice.noDateRecognized and '
+        'leaves expiryDate unset', () async {
+      textRecognition.textToReturn = 'Ingredients: milk, salt.';
 
-        await controller.recognizeExpiryDate('/tmp/expiry.jpg');
+      await controller.recognizeExpiryDate('/tmp/expiry.jpg');
 
-        expect(controller.state.isRecognizingText, isFalse);
-        expect(controller.state.expiryDate, isNull);
-        expect(controller.state.recognizedDate, isNull);
-        expect(
-          controller.state.ocrNotice,
-          ScanExpiryOcrNotice.noDateRecognized,
-        );
-      },
-    );
+      expect(controller.state.isRecognizingText, isFalse);
+      expect(controller.state.expiryDate, isNull);
+      expect(controller.state.recognizedDate, isNull);
+      expect(controller.state.ocrNotice, ScanExpiryOcrNotice.noDateRecognized);
+    });
 
     test(
       'a recognition failure sets ocrNotice.captureFailed without throwing',

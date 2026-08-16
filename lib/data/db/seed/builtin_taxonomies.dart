@@ -58,6 +58,7 @@ class BuiltInCategory {
     required this.name,
     required this.offTag,
     required this.sortOrder,
+    this.defaultLocationId,
   });
 
   /// Deterministic id, see [BuiltInCategoryIds].
@@ -71,6 +72,10 @@ class BuiltInCategory {
 
   /// Position in list views.
   final int sortOrder;
+
+  /// Location suggested by default in the scan Add flow, or null when this
+  /// category has no obvious default (e.g. the `other` fallback).
+  final String? defaultLocationId;
 }
 
 /// The four built-in storage locations.
@@ -143,54 +148,63 @@ const List<BuiltInCategory> builtInCategories = [
     name: 'Dairy',
     offTag: 'en:dairies',
     sortOrder: 0,
+    defaultLocationId: BuiltInLocationIds.fridge,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.meatFish,
     name: 'Meat & fish',
     offTag: 'en:meats-and-their-products',
     sortOrder: 1,
+    defaultLocationId: BuiltInLocationIds.fridge,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.produce,
     name: 'Produce',
     offTag: 'en:fruits-and-vegetables-based-foods',
     sortOrder: 2,
+    defaultLocationId: BuiltInLocationIds.fridge,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.baked,
     name: 'Baked goods',
     offTag: 'en:breads',
     sortOrder: 3,
+    defaultLocationId: BuiltInLocationIds.pantry,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.beverages,
     name: 'Beverages',
     offTag: 'en:beverages',
     sortOrder: 4,
+    defaultLocationId: BuiltInLocationIds.fridge,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.frozen,
     name: 'Frozen foods',
     offTag: 'en:frozen-foods',
     sortOrder: 5,
+    defaultLocationId: BuiltInLocationIds.freezer,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.pantryStaples,
     name: 'Pantry staples',
     offTag: 'en:groceries',
     sortOrder: 6,
+    defaultLocationId: BuiltInLocationIds.pantry,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.snacks,
     name: 'Snacks',
     offTag: 'en:snacks',
     sortOrder: 7,
+    defaultLocationId: BuiltInLocationIds.pantry,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.condiments,
     name: 'Condiments',
     offTag: 'en:condiments',
     sortOrder: 8,
+    defaultLocationId: BuiltInLocationIds.fridge,
   ),
   BuiltInCategory(
     id: BuiltInCategoryIds.other,

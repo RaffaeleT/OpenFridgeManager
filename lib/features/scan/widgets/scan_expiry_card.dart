@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/manual_date_dialog.dart';
 import '../scan_add_controller.dart';
 import '../scan_add_state.dart';
 import '../scan_expiry_state.dart' show ScanExpiryOcrNotice;
@@ -72,14 +73,17 @@ class ScanExpiryCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
+              Text(
+                '${l10n.scanExpiryDateLabel}: $dateText',
+                key: const Key('scan_expiry_date_text'),
+              ),
+              // A [Wrap], not a [Row]: with the added "type date" action there
+              // are up to four controls here, which overflow a [Row] on narrow
+              // screens once the labels are localized (the Italian labels are
+              // longer than the English ones).
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: Text(
-                      '${l10n.scanExpiryDateLabel}: $dateText',
-                      key: const Key('scan_expiry_date_text'),
-                    ),
-                  ),
                   IconButton(
                     key: const Key('scan_expiry_capture_button'),
                     onPressed: (locked || isRecognizingText)
@@ -87,6 +91,15 @@ class ScanExpiryCard extends StatelessWidget {
                         : () => _capture(context),
                     icon: const Icon(Icons.camera_alt),
                     tooltip: l10n.scanExpiryCaptureAction,
+                  ),
+                  // Typed entry sits next to (not instead of) the calendar:
+                  // see [showManualDateDialog].
+                  TextButton(
+                    key: const Key('scan_type_date_button'),
+                    onPressed: locked
+                        ? null
+                        : () => _typeDate(context, controller),
+                    child: Text(l10n.manualDateAction),
                   ),
                   TextButton(
                     key: const Key('scan_pick_date_button'),
@@ -138,6 +151,19 @@ class ScanExpiryCard extends StatelessWidget {
       return;
     }
     await controller.recognizeExpiryDate(imagePath);
+  }
+
+  Future<void> _typeDate(
+    BuildContext context,
+    ScanAddController controller,
+  ) async {
+    final typed = await showManualDateDialog(
+      context,
+      initialDate: state.expiryDate,
+    );
+    if (typed != null) {
+      controller.setExpiryDate(typed);
+    }
   }
 
   Future<void> _pickDate(

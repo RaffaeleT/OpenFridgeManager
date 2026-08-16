@@ -18,12 +18,22 @@ abstract interface class CategoriesRepository {
   Future<ProductCategory?> findByOffTag(String offTag);
 
   /// Inserts a user-created category and returns its id.
-  Future<String> add({required String name, String? offTag});
+  Future<String> add({
+    required String name,
+    String? offTag,
+    String? defaultLocationId,
+  });
 
   /// Renames the category [id].
   ///
   /// Returns `true` when a row was actually updated.
   Future<bool> rename(String id, String name);
+
+  /// Sets the default location suggested for category [id], or clears it
+  /// when [locationId] is `null`.
+  ///
+  /// Returns `true` when a row was actually updated.
+  Future<bool> setDefaultLocation(String id, String? locationId);
 
   /// Soft deletes the category [id].
   ///

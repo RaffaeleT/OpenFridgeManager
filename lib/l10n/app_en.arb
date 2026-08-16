@@ -219,6 +219,14 @@
   "@settingsOffTagLabel": {
     "description": "Settings: label for the OFF category tag text field"
   },
+  "settingsDefaultLocationLabel": "Default location",
+  "@settingsDefaultLocationLabel": {
+    "description": "Settings: label for the category's default storage location dropdown"
+  },
+  "settingsDefaultLocationNone": "None",
+  "@settingsDefaultLocationNone": {
+    "description": "Settings: option meaning \"no default location\" in the default location dropdown"
+  },
   "settingsBuiltInBadge": "Built-in",
   "@settingsBuiltInBadge": {
     "description": "Settings: badge shown next to a built-in taxonomy row"
@@ -563,6 +571,39 @@
   "scanClearDate": "Clear date",
   "@scanClearDate": {
     "description": "Scan: button to clear the picked expiry date"
+  },
+
+  "manualDateAction": "Type date",
+  "@manualDateAction": {
+    "description": "Manual date entry: button, next to the calendar picker, that opens the type-a-date dialog"
+  },
+  "manualDateTitle": "Type the date",
+  "@manualDateTitle": {
+    "description": "Manual date entry: title of the type-a-date dialog"
+  },
+  "manualDateFieldLabel": "Date",
+  "@manualDateFieldLabel": {
+    "description": "Manual date entry: label of the text field in the type-a-date dialog"
+  },
+  "manualDateHelper": "8 digits, e.g. 17012028, 01172028 or 20280117 for 17 Jan 2028.",
+  "@manualDateHelper": {
+    "description": "Manual date entry: helper text explaining the accepted digit-only formats"
+  },
+  "manualDateConfirm": "Set date",
+  "@manualDateConfirm": {
+    "description": "Manual date entry: confirm button of the type-a-date dialog"
+  },
+  "manualDateErrorEmpty": "Enter a date.",
+  "@manualDateErrorEmpty": {
+    "description": "Manual date entry: error shown when the field contains no digits"
+  },
+  "manualDateErrorWrongLength": "Enter exactly 8 digits: day, month and 4-digit year.",
+  "@manualDateErrorWrongLength": {
+    "description": "Manual date entry: error shown when the field does not contain exactly 8 digits"
+  },
+  "manualDateErrorInvalid": "That is not a valid date. Check the day, the month and the year.",
+  "@manualDateErrorInvalid": {
+    "description": "Manual date entry: error shown when the 8 digits form no valid or plausible calendar date"
   },
 
   "scanBarcodeLabel": "Barcode: {barcode}",

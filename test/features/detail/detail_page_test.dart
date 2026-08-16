@@ -161,5 +161,80 @@ void main() {
         expect(await repository.findById(item.id), isNotNull);
       },
     );
+
+    testWidgets(
+      'the type-date action accepts an unseparated 8-digit date and persists '
+      'it on save',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWith((ref) => openTestDatabase()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final actions = await container.read(inventoryActionsProvider.future);
+        final added = await actions.add(
+          const NewProductItem(
+            name: 'Milk',
+            categoryId: BuiltInCategoryIds.dairy,
+            locationId: BuiltInLocationIds.fridge,
+          ),
+        );
+        final item = added.valueOrNull!;
+
+        await _pumpDetailPage(tester, container, item.id);
+
+        await tester.tap(find.byKey(const Key('detail_edit')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('detail_type_expiry')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('manual_date_field')),
+          '17012028',
+        );
+        await tester.tap(find.byKey(const Key('manual_date_confirm')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('detail_save')));
+        await tester.pumpAndSettle();
+
+        final repository = await container.read(
+          productItemsRepositoryProvider.future,
+        );
+        final stored = await repository.findById(item.id);
+        expect(stored!.expiryDate, DateTime(2028, 1, 17));
+      },
+    );
+
+    testWidgets(
+      'the calendar picker action is still present next to the type-date one',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWith((ref) => openTestDatabase()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final actions = await container.read(inventoryActionsProvider.future);
+        final added = await actions.add(
+          const NewProductItem(
+            name: 'Milk',
+            categoryId: BuiltInCategoryIds.dairy,
+            locationId: BuiltInLocationIds.fridge,
+          ),
+        );
+        final item = added.valueOrNull!;
+
+        await _pumpDetailPage(tester, container, item.id);
+        await tester.tap(find.byKey(const Key('detail_edit')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('detail_pick_expiry')), findsOneWidget);
+        expect(find.byKey(const Key('detail_type_expiry')), findsOneWidget);
+      },
+    );
   });
 }

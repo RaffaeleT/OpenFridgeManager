@@ -5,6 +5,7 @@ import '../../../data/repositories/repository_providers.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../settings_providers.dart';
+import 'built_in_badge.dart';
 import 'taxonomy_deletion.dart';
 import 'taxonomy_edit_dialog.dart';
 
@@ -21,6 +22,7 @@ class CategoriesSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final categoriesAsync = ref.watch(watchCategoriesProvider);
     final repositoryAsync = ref.watch(categoriesRepositoryProvider);
+    final locationsAsync = ref.watch(watchLocationsProvider);
 
     return repositoryAsync.when(
       loading: () => const Padding(
@@ -31,6 +33,10 @@ class CategoriesSection extends ConsumerWidget {
           Padding(padding: const EdgeInsets.all(16), child: Text('$error')),
       data: (repository) {
         final categories = categoriesAsync.value ?? const <ProductCategory>[];
+        final locations = locationsAsync.value ?? const <StorageLocation>[];
+        final locationNameById = {
+          for (final location in locations) location.id: location.name,
+        };
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -52,11 +58,13 @@ class CategoriesSection extends ConsumerWidget {
                         context: context,
                         title: l10n.settingsAddCategory,
                         showOffTag: true,
+                        locations: locations,
                       );
                       if (result != null) {
                         await repository.add(
                           name: result.name,
                           offTag: result.offTag,
+                          defaultLocationId: result.defaultLocationId,
                         );
                       }
                     },
@@ -65,45 +73,72 @@ class CategoriesSection extends ConsumerWidget {
               ),
             ),
             for (final category in categories)
-              ListTile(
+              Padding(
                 key: Key('settings_category_${category.id}'),
-                title: Text(category.name),
-                subtitle: category.offTag != null
-                    ? Text(category.offTag!)
-                    : null,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (category.isBuiltIn)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Chip(label: Text(l10n.settingsBuiltInBadge)),
-                      ),
-                    IconButton(
-                      icon: const Icon(Icons.edit),
-                      tooltip: l10n.actionEdit,
-                      onPressed: () async {
-                        final result = await showTaxonomyEditDialog(
-                          context: context,
-                          title: l10n.settingsEditCategory,
-                          initialName: category.name,
-                        );
-                        if (result != null) {
-                          await repository.rename(category.id, result.name);
-                        }
-                      },
+                    Text(
+                      category.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: l10n.settingsDeleteAction,
-                      onPressed: () => confirmAndDeleteTaxonomyRow(
-                        context: context,
-                        name: category.name,
-                        isBuiltIn: category.isBuiltIn,
-                        countProductsIn: () =>
-                            repository.countProductsIn(category.id),
-                        remove: () => repository.remove(category.id),
-                      ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        if (_categorySubtitle(category, locationNameById)
+                            case final subtitle?)
+                          Expanded(
+                            child: Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          )
+                        else
+                          const Spacer(),
+                        if (category.isBuiltIn)
+                          const Padding(
+                            padding: EdgeInsets.only(right: 8),
+                            child: BuiltInBadge(),
+                          ),
+                        IconButton(
+                          icon: const Icon(Icons.edit),
+                          tooltip: l10n.actionEdit,
+                          onPressed: () async {
+                            final result = await showTaxonomyEditDialog(
+                              context: context,
+                              title: l10n.settingsEditCategory,
+                              initialName: category.name,
+                              locations: locations,
+                              initialDefaultLocationId:
+                                  category.defaultLocationId,
+                            );
+                            if (result != null) {
+                              await repository.rename(category.id, result.name);
+                              await repository.setDefaultLocation(
+                                category.id,
+                                result.defaultLocationId,
+                              );
+                            }
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: l10n.settingsDeleteAction,
+                          onPressed: () => confirmAndDeleteTaxonomyRow(
+                            context: context,
+                            name: category.name,
+                            isBuiltIn: category.isBuiltIn,
+                            countProductsIn: () =>
+                                repository.countProductsIn(category.id),
+                            remove: () => repository.remove(category.id),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -112,5 +147,20 @@ class CategoriesSection extends ConsumerWidget {
         );
       },
     );
+  }
+
+  /// The small text shown under a category's name: its OFF tag and/or its
+  /// default location's name, or `null` when neither is set.
+  String? _categorySubtitle(
+    ProductCategory category,
+    Map<String, String> locationNameById,
+  ) {
+    final parts = [
+      if (category.offTag != null) category.offTag!,
+      if (category.defaultLocationId != null)
+        locationNameById[category.defaultLocationId] ??
+            category.defaultLocationId!,
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 }

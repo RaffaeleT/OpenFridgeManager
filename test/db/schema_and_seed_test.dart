@@ -199,6 +199,26 @@ void main() {
       expect(other!.offTag, isNull);
     });
 
+    test('seeds the built-in categories with their default location', () async {
+      final dairy = await db.categoriesDao.findById(BuiltInCategoryIds.dairy);
+      expect(dairy!.defaultLocationId, BuiltInLocationIds.fridge);
+
+      final frozen = await db.categoriesDao.findById(BuiltInCategoryIds.frozen);
+      expect(frozen!.defaultLocationId, BuiltInLocationIds.freezer);
+
+      final pantryStaples = await db.categoriesDao.findById(
+        BuiltInCategoryIds.pantryStaples,
+      );
+      expect(pantryStaples!.defaultLocationId, BuiltInLocationIds.pantry);
+
+      final other = await db.categoriesDao.findById(BuiltInCategoryIds.other);
+      expect(
+        other!.defaultLocationId,
+        isNull,
+        reason: 'the fallback category has no obvious default location',
+      );
+    });
+
     test('creates the settings singleton with a device id', () async {
       final settings = await db.appSettingsDao.findSettings();
 

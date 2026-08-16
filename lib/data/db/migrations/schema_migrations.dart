@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart';
 
+import '../seed/builtin_ids.dart';
+
 /// The current schema version of the application database.
 ///
 /// Bump this by exactly one whenever the schema changes, and add the
 /// corresponding step to [SchemaMigrations.steps].
-const int kSchemaVersion = 2;
+const int kSchemaVersion = 3;
 
 /// A single, self-contained upgrade from [from] to `from + 1`.
 ///
@@ -34,6 +36,7 @@ abstract final class SchemaMigrations {
   /// The ordered upgrade steps, one per version transition.
   static const List<MigrationStep> steps = <MigrationStep>[
     MigrationStep(from: 1, apply: _v1ToV2),
+    MigrationStep(from: 2, apply: _v2ToV3),
   ];
 
   /// Runs every registered step needed to go from [from] to [to].
@@ -133,6 +136,62 @@ Future<void> _v1ToV2(Migrator m) async {
   );
 }
 
+/// Schema 2 → 3: adds `categories.default_location_id`, the location
+/// suggested by default when a category is picked in the scan Add flow.
+///
+/// # Why a plain `addColumn` instead of the v1→v2 rebuild
+///
+/// Unlike `_v1ToV2`, this step only *adds* a nullable column — no column is
+/// dropped and no `CHECK` constraint needs to be reproduced byte-for-byte.
+/// `Migrator.addColumn` emits a single `ALTER TABLE … ADD COLUMN`, which every
+/// sqlite version bundled with this app supports, so the full
+/// create-copy-drop-rename rebuild `_v1ToV2` needs would only add risk here
+/// for no benefit.
+///
+/// # Backfilling existing built-in categories
+///
+/// A device already on schema 2 has its built-in categories seeded (via
+/// `insertOrIgnore`, see `seed_data.dart`), so the seed running again after
+/// this upgrade will never touch their now-existing but still-`NULL`
+/// `default_location_id`. Built-in rows are user-editable, so an
+/// `insertOnConflictUpdate` re-seed is not an option (it would also stomp a
+/// renamed category or a user-picked default). Instead, this step runs
+/// targeted `UPDATE`s keyed by the same deterministic built-in ids the seed
+/// uses, mirroring `builtInCategories`' `defaultLocationId` values
+/// (`lib/data/db/seed/builtin_taxonomies.dart`) so upgraded and fresh installs
+/// end up in the same state. `other` is deliberately absent: it has no
+/// default location on a fresh install either.
+Future<void> _v2ToV3(Migrator m) async {
+  final table = _categoriesTable(m);
+  await m.addColumn(table, _column(table, 'default_location_id'));
+
+  for (final entry in _builtInDefaultLocations.entries) {
+    await m.database.customStatement(
+      'UPDATE categories SET default_location_id = ? WHERE id = ? AND '
+      'default_location_id IS NULL',
+      <Object?>[entry.value, entry.key],
+    );
+  }
+}
+
+/// Built-in category → built-in location defaults applied by [_v2ToV3] to
+/// categories seeded before the column existed. Kept in sync with
+/// `builtInCategories` by hand: the two cannot share a single source without
+/// either this migration importing the seed's data file (harmless, since
+/// `builtin_taxonomies.dart` does not import `AppDatabase`) or the seed
+/// importing a migration step, which would read backwards.
+const Map<String, String> _builtInDefaultLocations = {
+  BuiltInCategoryIds.dairy: BuiltInLocationIds.fridge,
+  BuiltInCategoryIds.meatFish: BuiltInLocationIds.fridge,
+  BuiltInCategoryIds.produce: BuiltInLocationIds.fridge,
+  BuiltInCategoryIds.baked: BuiltInLocationIds.pantry,
+  BuiltInCategoryIds.beverages: BuiltInLocationIds.fridge,
+  BuiltInCategoryIds.frozen: BuiltInLocationIds.freezer,
+  BuiltInCategoryIds.pantryStaples: BuiltInLocationIds.pantry,
+  BuiltInCategoryIds.snacks: BuiltInLocationIds.pantry,
+  BuiltInCategoryIds.condiments: BuiltInLocationIds.fridge,
+};
+
 /// Resolves the live `app_settings` [TableInfo] from the migrator's database.
 ///
 /// Looked up by SQL name rather than by importing `AppDatabase` and casting
@@ -155,6 +214,23 @@ TableInfo<Table, dynamic> _appSettingsTable(Migrator m) {
   return table;
 }
 
+/// Resolves the live `categories` [TableInfo] from the migrator's database.
+///
+/// See [_appSettingsTable]'s doc comment for why this is looked up by SQL name
+/// instead of importing `AppDatabase`.
+TableInfo<Table, dynamic> _categoriesTable(Migrator m) {
+  final table = m.database.allTables
+      .where((t) => t.actualTableName == 'categories')
+      .firstOrNull;
+  if (table == null) {
+    throw StateError(
+      'Cannot migrate schema 2 to 3: the categories table is not part of '
+      'the database schema.',
+    );
+  }
+  return table;
+}
+
 /// Returns the column of [table] whose SQL name is [sqlName].
 ///
 /// Throws instead of returning `null` so that renaming a column in the table
@@ -169,8 +245,8 @@ GeneratedColumn<Object> _column(
   final column = table.$columns.where((c) => c.name == sqlName).firstOrNull;
   if (column == null) {
     throw StateError(
-      'Cannot migrate schema 1 to 2: expected column "$sqlName" is not part '
-      'of the app_settings definition.',
+      'Expected column "$sqlName" is not part of the '
+      '${table.actualTableName} definition.',
     );
   }
   return column;

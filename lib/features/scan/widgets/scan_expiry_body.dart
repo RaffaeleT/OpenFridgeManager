@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/manual_date_dialog.dart';
 import '../camera/barcode_scanner.dart';
 // Imported for the doc references to [createExpiryPhotoCapture]: this widget
 // takes the capture function as a parameter and never constructs one itself
@@ -312,6 +313,14 @@ class _ExpiryDatePicker extends StatelessWidget {
                 key: const Key('scan_expiry_date_text'),
               ),
             ),
+            // Typed entry sits next to (not instead of) the calendar: see
+            // [showManualDateDialog]. Same pairing in `ScanExpiryCard` and the
+            // detail page.
+            TextButton(
+              key: const Key('scan_expiry_type_date_button'),
+              onPressed: () => _typeDate(context),
+              child: Text(l10n.manualDateAction),
+            ),
             TextButton(
               key: const Key('scan_expiry_pick_date_button'),
               onPressed: () => _pickDate(context),
@@ -321,6 +330,16 @@ class _ExpiryDatePicker extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _typeDate(BuildContext context) async {
+    final typed = await showManualDateDialog(
+      context,
+      initialDate: state.expiryDate,
+    );
+    if (typed != null) {
+      controller.setExpiryDate(typed);
+    }
   }
 
   Future<void> _pickDate(BuildContext context) async {

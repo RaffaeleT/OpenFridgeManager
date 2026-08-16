@@ -121,7 +121,9 @@ class _OffContributionSectionState
             ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               FilledButton(
                 key: const Key('settings_off_save_credentials'),
@@ -140,7 +142,6 @@ class _OffContributionSectionState
                 },
                 child: Text(l10n.settingsOffCredentialsSave),
               ),
-              const SizedBox(width: 8),
               TextButton(
                 key: const Key('settings_off_clear_credentials'),
                 onPressed: () async {

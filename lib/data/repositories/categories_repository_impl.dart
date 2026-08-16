@@ -40,13 +40,18 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
   }
 
   @override
-  Future<String> add({required String name, String? offTag}) async {
+  Future<String> add({
+    required String name,
+    String? offTag,
+    String? defaultLocationId,
+  }) async {
     final id = const Uuid().v4();
     await _dao.insertCategory(
       CategoriesCompanion.insert(
         id: id,
         name: name,
         offTag: Value(offTag),
+        defaultLocationId: Value(defaultLocationId),
         updatedAt: DateTime.now(),
         sourceDeviceId: deviceId,
       ),
@@ -61,6 +66,14 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     CategoriesCompanion(name: Value(name)),
     deviceId: deviceId,
   );
+
+  @override
+  Future<bool> setDefaultLocation(String id, String? locationId) =>
+      _dao.updateCategory(
+        id,
+        CategoriesCompanion(defaultLocationId: Value(locationId)),
+        deviceId: deviceId,
+      );
 
   @override
   Future<bool> remove(String id) => _dao.softDelete(id, deviceId: deviceId);

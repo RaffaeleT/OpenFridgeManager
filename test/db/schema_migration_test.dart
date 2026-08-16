@@ -3,10 +3,40 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
+import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../backup/backup_test_support.dart';
+
+/// The **verbatim** schema drift generates at `kSchemaVersion` 2: after
+/// `_v1ToV2` has run, before `default_location_id` existed on `categories`.
+///
+/// A frozen historical artifact, same rationale as [kV1Schema] (see its doc
+/// comment): this is the shape of every device that upgraded to v2 before v3
+/// shipped, so it must never be edited to match a later schema. Verified
+/// against drift's actual output (not hand-guessed) by diffing
+/// `sqlite_master` for a freshly created database against [kV1Schema]: only
+/// the `app_settings` line differs from v1 (the v1→v2 change), and it is
+/// reproduced here column-for-column in the Dart table's declared order.
+const String _kV2Schema = '''
+CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 1 CHECK (id = 1), "expiring_threshold_days" INTEGER NOT NULL DEFAULT 3, "backup_folder_uri" TEXT NULL, "backup_folder_name" TEXT NULL, "retained_snapshots" INTEGER NOT NULL DEFAULT 5, "auto_backup" INTEGER NOT NULL DEFAULT 0 CHECK ("auto_backup" IN (0, 1)), "last_backup_at" INTEGER NULL, "contribute_to_off" INTEGER NOT NULL DEFAULT 0 CHECK ("contribute_to_off" IN (0, 1)), "device_id" TEXT NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "categories" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "off_tag" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
+CREATE TABLE "locations" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_key" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
+CREATE TABLE "off_product_cache" ("barcode" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "off_category_tag" TEXT NULL, "quantity" TEXT NULL, "image_url" TEXT NULL, "raw_json" TEXT NULL, "fetched_at" INTEGER NOT NULL, PRIMARY KEY ("barcode"));
+CREATE TABLE "product_items" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "barcode" TEXT NULL, "category_id" TEXT NOT NULL REFERENCES categories (id) ON DELETE RESTRICT, "location_id" TEXT NOT NULL REFERENCES locations (id) ON DELETE RESTRICT, "quantity" REAL NOT NULL DEFAULT 1.0, "unit" TEXT NOT NULL DEFAULT 'pcs', "expiry_date" INTEGER NULL, "added_at" INTEGER NOT NULL, "image_path" TEXT NULL, "notes" TEXT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "status_rules" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "status_key" TEXT NOT NULL, "name" TEXT NOT NULL, "threshold_days" INTEGER NOT NULL DEFAULT 0, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"), UNIQUE ("status_key"));
+CREATE INDEX idx_categories_deleted_at ON categories (deleted_at);
+CREATE INDEX idx_categories_off_tag ON categories (off_tag);
+CREATE INDEX idx_locations_deleted_at ON locations (deleted_at);
+CREATE INDEX idx_off_cache_fetched_at ON off_product_cache (fetched_at);
+CREATE INDEX idx_product_items_barcode ON product_items (barcode);
+CREATE INDEX idx_product_items_category ON product_items (category_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_product_items_deleted_at ON product_items (deleted_at);
+CREATE INDEX idx_product_items_expiry ON product_items (expiry_date) WHERE deleted_at IS NULL;
+CREATE INDEX idx_product_items_location ON product_items (location_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_status_rules_deleted_at ON status_rules (deleted_at);
+''';
 
 /// Values written into the v1 settings row, so the assertions after the upgrade
 /// are about *this* data and not about column defaults that happen to match.
@@ -111,14 +141,17 @@ void main() {
   });
 
   group('upgrade 1 -> 2', () {
-    test('reports the new schema version', () async {
+    test('reports the current schema version', () async {
       createV1Database();
       final db = await openUpgraded();
       addTearDown(db.close);
 
+      // Opening a v1 database runs every registered step in one transaction
+      // (1→2, then 2→3, ...), landing on `kSchemaVersion` regardless of how
+      // many steps exist — not hardcoded to 2, so this keeps passing as
+      // later migrations are added.
       final row = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(row.read<int>('user_version'), 2);
-      expect(kSchemaVersion, 2);
+      expect(row.read<int>('user_version'), kSchemaVersion);
     });
 
     test('preserves every retained settings value', () async {
@@ -302,6 +335,145 @@ void main() {
       expect(settings.retainedSnapshots, 5);
       expect(settings.deviceId, _v1DeviceId);
       expect(await productNames(second), <String>['Yogurt']);
+    });
+  });
+
+  group('upgrade 2 -> 3', () {
+    String v2Path() => p.join(dir.path, 'v2.sqlite');
+
+    /// Creates a populated schema-v2 database file using raw SQL against
+    /// [_kV2Schema], and closes it so the file is complete on disk.
+    ///
+    /// Seeds one pre-existing built-in category (`cat_dairy`, matching
+    /// [BuiltInCategoryIds.dairy]) and one pre-existing user-created category,
+    /// both predating the `default_location_id` column, so the backfill can
+    /// be shown to fill in the former and leave the latter alone.
+    void createV2Database() {
+      final raw = sqlite3.open(v2Path());
+      try {
+        raw.execute('PRAGMA user_version = 2;');
+        raw.execute(_kV2Schema);
+        raw.execute(
+          'INSERT INTO locations (updated_at, sync_version, '
+          'source_device_id, id, name, is_built_in, sort_order) VALUES '
+          "(1, 1, '$_v1DeviceId', 'loc_fridge', 'Fridge', 1, 0);",
+        );
+        raw.execute(
+          'INSERT INTO categories (updated_at, sync_version, '
+          'source_device_id, id, name, is_built_in, sort_order) VALUES '
+          "(1, 1, '$_v1DeviceId', '${BuiltInCategoryIds.dairy}', 'Dairy', "
+          '1, 0);',
+        );
+        raw.execute(
+          'INSERT INTO categories (updated_at, sync_version, '
+          'source_device_id, id, name, is_built_in, sort_order) VALUES '
+          "(1, 1, '$_v1DeviceId', 'cat_custom', 'My custom category', 0, "
+          '50);',
+        );
+        raw.execute(
+          'INSERT INTO app_settings (id, expiring_threshold_days, '
+          'backup_folder_uri, backup_folder_name, retained_snapshots, '
+          'auto_backup, last_backup_at, contribute_to_off, device_id) '
+          "VALUES (1, 3, NULL, NULL, 5, 0, NULL, 0, '$_v1DeviceId');",
+        );
+      } finally {
+        raw.close();
+      }
+    }
+
+    Future<AppDatabase> openUpgradedV2() async {
+      final db = openFileDatabase(v2Path());
+      await db.appSettingsDao.findSettings();
+      return db;
+    }
+
+    test('the fixture really is at schema version 2', () {
+      createV2Database();
+
+      final raw = sqlite3.open(v2Path());
+      addTearDown(raw.close);
+
+      expect(raw.select('PRAGMA user_version').single['user_version'], 2);
+      expect(
+        raw
+            .select(
+              "SELECT name FROM pragma_table_info('categories') "
+              "WHERE name = 'default_location_id'",
+            )
+            .length,
+        0,
+        reason: 'a fixture with the column already would not test the add',
+      );
+    });
+
+    test('adds default_location_id to categories', () async {
+      createV2Database();
+      final db = await openUpgradedV2();
+      addTearDown(db.close);
+
+      final columns = await db
+          .customSelect("SELECT name FROM pragma_table_info('categories')")
+          .get();
+      expect(
+        columns.map((r) => r.read<String>('name')),
+        contains('default_location_id'),
+      );
+    });
+
+    test(
+      'backfills the default location of a pre-existing built-in category',
+      () async {
+        createV2Database();
+        final db = await openUpgradedV2();
+        addTearDown(db.close);
+
+        final dairy = await db.categoriesDao.findById(BuiltInCategoryIds.dairy);
+        expect(dairy!.defaultLocationId, BuiltInLocationIds.fridge);
+      },
+    );
+
+    test('leaves a user-created category without a default location', () async {
+      createV2Database();
+      final db = await openUpgradedV2();
+      addTearDown(db.close);
+
+      final custom = await db.categoriesDao.findById('cat_custom');
+      expect(custom!.defaultLocationId, isNull);
+    });
+
+    test('reports the current schema version', () async {
+      createV2Database();
+      final db = await openUpgradedV2();
+      addTearDown(db.close);
+
+      final row = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(row.read<int>('user_version'), kSchemaVersion);
+    });
+
+    test('leaves no foreign key violations', () async {
+      createV2Database();
+      final db = await openUpgradedV2();
+      addTearDown(db.close);
+
+      final violations = await db
+          .customSelect('PRAGMA foreign_key_check')
+          .get();
+      expect(violations, isEmpty);
+    });
+
+    test('is idempotent across a close and reopen', () async {
+      createV2Database();
+
+      final first = await openUpgradedV2();
+      await first.close();
+
+      final second = await openUpgradedV2();
+      addTearDown(second.close);
+
+      final dairy = await second.categoriesDao.findById(
+        BuiltInCategoryIds.dairy,
+      );
+      expect(dairy!.defaultLocationId, BuiltInLocationIds.fridge);
     });
   });
 }

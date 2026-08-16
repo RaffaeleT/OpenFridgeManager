@@ -7,7 +7,8 @@ import 'fab_stack.dart';
 
 /// The persistent app shell wrapping the four [StatefulShellRoute] branches
 /// (Home, Overview, Inventory, Settings): a [NavigationRail] for navigation
-/// and the [FabStack] present on every page.
+/// and the [FabStack] present on every page except Settings (scanning a
+/// product has no meaning there).
 ///
 /// Mounted once by the router so the FAB stack and navigation are never
 /// duplicated across the branch pages.
@@ -21,6 +22,10 @@ class AppShell extends StatelessWidget {
   /// Below this width, use a compact (icon-only) rail; a rail that always
   /// shows labels eats too much horizontal space on phones.
   static const double _compactRailBreakpoint = 600;
+
+  /// Index of the Settings branch among [NavigationRailDestination]s below,
+  /// the one branch that hides [FabStack].
+  static const int _settingsBranchIndex = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +68,10 @@ class AppShell extends StatelessWidget {
           Expanded(child: navigationShell),
         ],
       ),
-      floatingActionButton: FabStack(onScan: (mode) => _onScan(context, mode)),
+      floatingActionButton:
+          navigationShell.currentIndex == _settingsBranchIndex
+          ? null
+          : FabStack(onScan: (mode) => _onScan(context, mode)),
     );
   }
 

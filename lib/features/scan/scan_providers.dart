@@ -50,6 +50,15 @@ Future<ScanAddController> scanAddController(Ref ref) async {
       if (category.offTag != null) category.offTag!: category.id,
   };
   controller.categoryIdForOffTag = (offTag) => categoriesByOffTag[offTag];
+
+  final defaultLocationByCategoryId = {
+    for (final category in categories)
+      if (category.defaultLocationId != null)
+        category.id: category.defaultLocationId!,
+  };
+  controller.defaultLocationIdForCategory = (categoryId) =>
+      defaultLocationByCategoryId[categoryId];
+
   ref.onDispose(controller.dispose);
   return controller;
 }

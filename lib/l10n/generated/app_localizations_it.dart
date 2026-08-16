@@ -170,6 +170,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsOffTagLabel => 'Tag Open Food Facts (opzionale)';
 
   @override
+  String get settingsDefaultLocationLabel => 'Location predefinita';
+
+  @override
+  String get settingsDefaultLocationNone => 'Nessuna';
+
+  @override
   String get settingsBuiltInBadge => 'Predefinito';
 
   @override
@@ -431,6 +437,33 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get scanClearDate => 'Cancella data';
+
+  @override
+  String get manualDateAction => 'Scrivi data';
+
+  @override
+  String get manualDateTitle => 'Scrivi la data';
+
+  @override
+  String get manualDateFieldLabel => 'Data';
+
+  @override
+  String get manualDateHelper =>
+      '8 cifre, es. 17012028, 01172028 o 20280117 per il 17 gen 2028.';
+
+  @override
+  String get manualDateConfirm => 'Imposta data';
+
+  @override
+  String get manualDateErrorEmpty => 'Inserisci una data.';
+
+  @override
+  String get manualDateErrorWrongLength =>
+      'Inserisci esattamente 8 cifre: giorno, mese e anno a 4 cifre.';
+
+  @override
+  String get manualDateErrorInvalid =>
+      'Non è una data valida. Controlla giorno, mese e anno.';
 
   @override
   String scanBarcodeLabel(String barcode) {

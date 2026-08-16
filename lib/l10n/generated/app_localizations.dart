@@ -386,6 +386,18 @@ abstract class AppLocalizations {
   /// **'Open Food Facts tag (optional)'**
   String get settingsOffTagLabel;
 
+  /// Settings: label for the category's default storage location dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'Default location'**
+  String get settingsDefaultLocationLabel;
+
+  /// Settings: option meaning "no default location" in the default location dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get settingsDefaultLocationNone;
+
   /// Settings: badge shown next to a built-in taxonomy row
   ///
   /// In en, this message translates to:
@@ -823,6 +835,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear date'**
   String get scanClearDate;
+
+  /// Manual date entry: button, next to the calendar picker, that opens the type-a-date dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Type date'**
+  String get manualDateAction;
+
+  /// Manual date entry: title of the type-a-date dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Type the date'**
+  String get manualDateTitle;
+
+  /// Manual date entry: label of the text field in the type-a-date dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get manualDateFieldLabel;
+
+  /// Manual date entry: helper text explaining the accepted digit-only formats
+  ///
+  /// In en, this message translates to:
+  /// **'8 digits, e.g. 17012028, 01172028 or 20280117 for 17 Jan 2028.'**
+  String get manualDateHelper;
+
+  /// Manual date entry: confirm button of the type-a-date dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Set date'**
+  String get manualDateConfirm;
+
+  /// Manual date entry: error shown when the field contains no digits
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date.'**
+  String get manualDateErrorEmpty;
+
+  /// Manual date entry: error shown when the field does not contain exactly 8 digits
+  ///
+  /// In en, this message translates to:
+  /// **'Enter exactly 8 digits: day, month and 4-digit year.'**
+  String get manualDateErrorWrongLength;
+
+  /// Manual date entry: error shown when the 8 digits form no valid or plausible calendar date
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a valid date. Check the day, the month and the year.'**
+  String get manualDateErrorInvalid;
 
   /// Scan: shows the scanned barcode next to the manually-edited product
   ///

@@ -53,6 +53,7 @@ Future<void> seedBuiltInData(
             offTag: Value(category.offTag),
             isBuiltIn: const Value(true),
             sortOrder: Value(category.sortOrder),
+            defaultLocationId: Value(category.defaultLocationId),
             updatedAt: timestamp,
             sourceDeviceId: deviceId,
           ),

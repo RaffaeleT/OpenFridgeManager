@@ -82,13 +82,17 @@ class ScanAddController extends ChangeNotifier {
 
   void _applyLookupSuccess(String barcode, OffLookupResult result) {
     final product = result.product;
+    final categoryId = product.offCategoryTag != null
+        ? _categoryIdForOffTag(product.offCategoryTag!)
+        : null;
     _update(
       (s) => s.copyWith(
         barcode: barcode,
         name: product.name,
         brand: product.brand ?? '',
-        categoryId: product.offCategoryTag != null
-            ? _categoryIdForOffTag(product.offCategoryTag!)
+        categoryId: categoryId,
+        locationId: (s.locationId == null && categoryId != null)
+            ? _defaultLocationIdForCategory(categoryId)
             : null,
         isLocked: true,
         notice: result.isStale ? ScanLookupNotice.stale : null,
@@ -107,6 +111,17 @@ class ScanAddController extends ChangeNotifier {
   String? Function(String offTag) categoryIdForOffTag = (_) => null;
 
   String? _categoryIdForOffTag(String offTag) => categoryIdForOffTag(offTag);
+
+  /// Resolves a category id to its default storage location, if any.
+  ///
+  /// Overridable by tests/callers, same pattern as [categoryIdForOffTag];
+  /// defaults to `null` (no location preselected). The scan page supplies the
+  /// real mapping via [defaultLocationIdForCategory].
+  String? Function(String categoryId) defaultLocationIdForCategory = (_) =>
+      null;
+
+  String? _defaultLocationIdForCategory(String categoryId) =>
+      defaultLocationIdForCategory(categoryId);
 
   void _applyLookupFailure(String barcode, Failure failure) {
     final reason = failure.cause;
@@ -141,8 +156,18 @@ class ScanAddController extends ChangeNotifier {
   void updateBrand(String brand) => _update((s) => s.copyWith(brand: brand));
 
   /// Selects the category.
-  void selectCategory(String categoryId) =>
-      _update((s) => s.copyWith(categoryId: categoryId));
+  ///
+  /// Also preselects the category's default storage location, but only when
+  /// no location has been chosen yet — manually picking a location (here or
+  /// via a previous category) is never overwritten by this.
+  void selectCategory(String categoryId) => _update(
+    (s) => s.copyWith(
+      categoryId: categoryId,
+      locationId: s.locationId == null
+          ? _defaultLocationIdForCategory(categoryId)
+          : null,
+    ),
+  );
 
   /// Selects the storage location.
   void selectLocation(String locationId) =>

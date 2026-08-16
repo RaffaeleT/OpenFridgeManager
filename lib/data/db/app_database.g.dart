@@ -3,610 +3,6 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $CategoriesTable extends Categories
-    with TableInfo<$CategoriesTable, Category> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $CategoriesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _syncVersionMeta = const VerificationMeta(
-    'syncVersion',
-  );
-  @override
-  late final GeneratedColumn<int> syncVersion = GeneratedColumn<int>(
-    'sync_version',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(1),
-  );
-  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
-    'sourceDeviceId',
-  );
-  @override
-  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
-    'source_device_id',
-    aliasedName,
-    false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 64,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 64,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 100,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _offTagMeta = const VerificationMeta('offTag');
-  @override
-  late final GeneratedColumn<String> offTag = GeneratedColumn<String>(
-    'off_tag',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 120,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _isBuiltInMeta = const VerificationMeta(
-    'isBuiltIn',
-  );
-  @override
-  late final GeneratedColumn<bool> isBuiltIn = GeneratedColumn<bool>(
-    'is_built_in',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_built_in" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
-    'sortOrder',
-  );
-  @override
-  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
-    'sort_order',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    updatedAt,
-    deletedAt,
-    syncVersion,
-    sourceDeviceId,
-    id,
-    name,
-    offTag,
-    isBuiltIn,
-    sortOrder,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'categories';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<Category> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('sync_version')) {
-      context.handle(
-        _syncVersionMeta,
-        syncVersion.isAcceptableOrUnknown(
-          data['sync_version']!,
-          _syncVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('source_device_id')) {
-      context.handle(
-        _sourceDeviceIdMeta,
-        sourceDeviceId.isAcceptableOrUnknown(
-          data['source_device_id']!,
-          _sourceDeviceIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_sourceDeviceIdMeta);
-    }
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('off_tag')) {
-      context.handle(
-        _offTagMeta,
-        offTag.isAcceptableOrUnknown(data['off_tag']!, _offTagMeta),
-      );
-    }
-    if (data.containsKey('is_built_in')) {
-      context.handle(
-        _isBuiltInMeta,
-        isBuiltIn.isAcceptableOrUnknown(data['is_built_in']!, _isBuiltInMeta),
-      );
-    }
-    if (data.containsKey('sort_order')) {
-      context.handle(
-        _sortOrderMeta,
-        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Category(
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      syncVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sync_version'],
-      )!,
-      sourceDeviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source_device_id'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      offTag: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}off_tag'],
-      ),
-      isBuiltIn: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_built_in'],
-      )!,
-      sortOrder: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sort_order'],
-      )!,
-    );
-  }
-
-  @override
-  $CategoriesTable createAlias(String alias) {
-    return $CategoriesTable(attachedDatabase, alias);
-  }
-}
-
-class Category extends DataClass implements Insertable<Category> {
-  /// Timestamp of the last local mutation of this row.
-  final DateTime updatedAt;
-
-  /// Soft delete tombstone: non-null means the row is deleted for all
-  /// user-facing purposes, but still exists so the deletion can be synced.
-  final DateTime? deletedAt;
-
-  /// Per-record monotonic counter, incremented on every local mutation.
-  final int syncVersion;
-
-  /// Identifier of the device that performed the last mutation.
-  final String sourceDeviceId;
-
-  /// Stable identifier. Deterministic for built-in rows, uuid for user rows.
-  final String id;
-
-  /// Display name, editable by the user.
-  final String name;
-
-  /// Canonical Open Food Facts category tag, e.g. `en:dairies`.
-  ///
-  /// Nullable because a user-created category has no OFF counterpart. Not
-  /// declared unique: two local categories mapping to the same OFF tag is a
-  /// user-resolvable annoyance, whereas a UNIQUE violation during a sync merge
-  /// would abort the whole transaction.
-  final String? offTag;
-
-  /// Whether this row was created by the built-in seed.
-  final bool isBuiltIn;
-
-  /// Manual ordering position for list views.
-  final int sortOrder;
-  const Category({
-    required this.updatedAt,
-    this.deletedAt,
-    required this.syncVersion,
-    required this.sourceDeviceId,
-    required this.id,
-    required this.name,
-    this.offTag,
-    required this.isBuiltIn,
-    required this.sortOrder,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['sync_version'] = Variable<int>(syncVersion);
-    map['source_device_id'] = Variable<String>(sourceDeviceId);
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    if (!nullToAbsent || offTag != null) {
-      map['off_tag'] = Variable<String>(offTag);
-    }
-    map['is_built_in'] = Variable<bool>(isBuiltIn);
-    map['sort_order'] = Variable<int>(sortOrder);
-    return map;
-  }
-
-  CategoriesCompanion toCompanion(bool nullToAbsent) {
-    return CategoriesCompanion(
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      syncVersion: Value(syncVersion),
-      sourceDeviceId: Value(sourceDeviceId),
-      id: Value(id),
-      name: Value(name),
-      offTag: offTag == null && nullToAbsent
-          ? const Value.absent()
-          : Value(offTag),
-      isBuiltIn: Value(isBuiltIn),
-      sortOrder: Value(sortOrder),
-    );
-  }
-
-  factory Category.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Category(
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      syncVersion: serializer.fromJson<int>(json['syncVersion']),
-      sourceDeviceId: serializer.fromJson<String>(json['sourceDeviceId']),
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      offTag: serializer.fromJson<String?>(json['offTag']),
-      isBuiltIn: serializer.fromJson<bool>(json['isBuiltIn']),
-      sortOrder: serializer.fromJson<int>(json['sortOrder']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'syncVersion': serializer.toJson<int>(syncVersion),
-      'sourceDeviceId': serializer.toJson<String>(sourceDeviceId),
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'offTag': serializer.toJson<String?>(offTag),
-      'isBuiltIn': serializer.toJson<bool>(isBuiltIn),
-      'sortOrder': serializer.toJson<int>(sortOrder),
-    };
-  }
-
-  Category copyWith({
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    int? syncVersion,
-    String? sourceDeviceId,
-    String? id,
-    String? name,
-    Value<String?> offTag = const Value.absent(),
-    bool? isBuiltIn,
-    int? sortOrder,
-  }) => Category(
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    syncVersion: syncVersion ?? this.syncVersion,
-    sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
-    id: id ?? this.id,
-    name: name ?? this.name,
-    offTag: offTag.present ? offTag.value : this.offTag,
-    isBuiltIn: isBuiltIn ?? this.isBuiltIn,
-    sortOrder: sortOrder ?? this.sortOrder,
-  );
-  Category copyWithCompanion(CategoriesCompanion data) {
-    return Category(
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      syncVersion: data.syncVersion.present
-          ? data.syncVersion.value
-          : this.syncVersion,
-      sourceDeviceId: data.sourceDeviceId.present
-          ? data.sourceDeviceId.value
-          : this.sourceDeviceId,
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      offTag: data.offTag.present ? data.offTag.value : this.offTag,
-      isBuiltIn: data.isBuiltIn.present ? data.isBuiltIn.value : this.isBuiltIn,
-      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('Category(')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('syncVersion: $syncVersion, ')
-          ..write('sourceDeviceId: $sourceDeviceId, ')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('offTag: $offTag, ')
-          ..write('isBuiltIn: $isBuiltIn, ')
-          ..write('sortOrder: $sortOrder')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    updatedAt,
-    deletedAt,
-    syncVersion,
-    sourceDeviceId,
-    id,
-    name,
-    offTag,
-    isBuiltIn,
-    sortOrder,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Category &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.syncVersion == this.syncVersion &&
-          other.sourceDeviceId == this.sourceDeviceId &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.offTag == this.offTag &&
-          other.isBuiltIn == this.isBuiltIn &&
-          other.sortOrder == this.sortOrder);
-}
-
-class CategoriesCompanion extends UpdateCompanion<Category> {
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<int> syncVersion;
-  final Value<String> sourceDeviceId;
-  final Value<String> id;
-  final Value<String> name;
-  final Value<String?> offTag;
-  final Value<bool> isBuiltIn;
-  final Value<int> sortOrder;
-  final Value<int> rowid;
-  const CategoriesCompanion({
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.syncVersion = const Value.absent(),
-    this.sourceDeviceId = const Value.absent(),
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.offTag = const Value.absent(),
-    this.isBuiltIn = const Value.absent(),
-    this.sortOrder = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  CategoriesCompanion.insert({
-    required DateTime updatedAt,
-    this.deletedAt = const Value.absent(),
-    this.syncVersion = const Value.absent(),
-    required String sourceDeviceId,
-    required String id,
-    required String name,
-    this.offTag = const Value.absent(),
-    this.isBuiltIn = const Value.absent(),
-    this.sortOrder = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : updatedAt = Value(updatedAt),
-       sourceDeviceId = Value(sourceDeviceId),
-       id = Value(id),
-       name = Value(name);
-  static Insertable<Category> custom({
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<int>? syncVersion,
-    Expression<String>? sourceDeviceId,
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? offTag,
-    Expression<bool>? isBuiltIn,
-    Expression<int>? sortOrder,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (syncVersion != null) 'sync_version': syncVersion,
-      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (offTag != null) 'off_tag': offTag,
-      if (isBuiltIn != null) 'is_built_in': isBuiltIn,
-      if (sortOrder != null) 'sort_order': sortOrder,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  CategoriesCompanion copyWith({
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<int>? syncVersion,
-    Value<String>? sourceDeviceId,
-    Value<String>? id,
-    Value<String>? name,
-    Value<String?>? offTag,
-    Value<bool>? isBuiltIn,
-    Value<int>? sortOrder,
-    Value<int>? rowid,
-  }) {
-    return CategoriesCompanion(
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      syncVersion: syncVersion ?? this.syncVersion,
-      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
-      id: id ?? this.id,
-      name: name ?? this.name,
-      offTag: offTag ?? this.offTag,
-      isBuiltIn: isBuiltIn ?? this.isBuiltIn,
-      sortOrder: sortOrder ?? this.sortOrder,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (syncVersion.present) {
-      map['sync_version'] = Variable<int>(syncVersion.value);
-    }
-    if (sourceDeviceId.present) {
-      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
-    }
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (offTag.present) {
-      map['off_tag'] = Variable<String>(offTag.value);
-    }
-    if (isBuiltIn.present) {
-      map['is_built_in'] = Variable<bool>(isBuiltIn.value);
-    }
-    if (sortOrder.present) {
-      map['sort_order'] = Variable<int>(sortOrder.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CategoriesCompanion(')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('syncVersion: $syncVersion, ')
-          ..write('sourceDeviceId: $sourceDeviceId, ')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('offTag: $offTag, ')
-          ..write('isBuiltIn: $isBuiltIn, ')
-          ..write('sortOrder: $sortOrder, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $LocationsTable extends Locations
     with TableInfo<$LocationsTable, Location> {
   @override
@@ -1205,6 +601,684 @@ class LocationsCompanion extends UpdateCompanion<Location> {
           ..write('colorKey: $colorKey, ')
           ..write('isBuiltIn: $isBuiltIn, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CategoriesTable extends Categories
+    with TableInfo<$CategoriesTable, Category> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncVersionMeta = const VerificationMeta(
+    'syncVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncVersion = GeneratedColumn<int>(
+    'sync_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _offTagMeta = const VerificationMeta('offTag');
+  @override
+  late final GeneratedColumn<String> offTag = GeneratedColumn<String>(
+    'off_tag',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isBuiltInMeta = const VerificationMeta(
+    'isBuiltIn',
+  );
+  @override
+  late final GeneratedColumn<bool> isBuiltIn = GeneratedColumn<bool>(
+    'is_built_in',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_built_in" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _defaultLocationIdMeta = const VerificationMeta(
+    'defaultLocationId',
+  );
+  @override
+  late final GeneratedColumn<String> defaultLocationId =
+      GeneratedColumn<String>(
+        'default_location_id',
+        aliasedName,
+        true,
+        additionalChecks: GeneratedColumn.checkTextLength(
+          minTextLength: 1,
+          maxTextLength: 64,
+        ),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES locations (id) ON DELETE SET NULL',
+        ),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    offTag,
+    isBuiltIn,
+    sortOrder,
+    defaultLocationId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Category> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_version')) {
+      context.handle(
+        _syncVersionMeta,
+        syncVersion.isAcceptableOrUnknown(
+          data['sync_version']!,
+          _syncVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceDeviceIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('off_tag')) {
+      context.handle(
+        _offTagMeta,
+        offTag.isAcceptableOrUnknown(data['off_tag']!, _offTagMeta),
+      );
+    }
+    if (data.containsKey('is_built_in')) {
+      context.handle(
+        _isBuiltInMeta,
+        isBuiltIn.isAcceptableOrUnknown(data['is_built_in']!, _isBuiltInMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('default_location_id')) {
+      context.handle(
+        _defaultLocationIdMeta,
+        defaultLocationId.isAcceptableOrUnknown(
+          data['default_location_id']!,
+          _defaultLocationIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Category(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sync_version'],
+      )!,
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      offTag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}off_tag'],
+      ),
+      isBuiltIn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_built_in'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      defaultLocationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_location_id'],
+      ),
+    );
+  }
+
+  @override
+  $CategoriesTable createAlias(String alias) {
+    return $CategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class Category extends DataClass implements Insertable<Category> {
+  /// Timestamp of the last local mutation of this row.
+  final DateTime updatedAt;
+
+  /// Soft delete tombstone: non-null means the row is deleted for all
+  /// user-facing purposes, but still exists so the deletion can be synced.
+  final DateTime? deletedAt;
+
+  /// Per-record monotonic counter, incremented on every local mutation.
+  final int syncVersion;
+
+  /// Identifier of the device that performed the last mutation.
+  final String sourceDeviceId;
+
+  /// Stable identifier. Deterministic for built-in rows, uuid for user rows.
+  final String id;
+
+  /// Display name, editable by the user.
+  final String name;
+
+  /// Canonical Open Food Facts category tag, e.g. `en:dairies`.
+  ///
+  /// Nullable because a user-created category has no OFF counterpart. Not
+  /// declared unique: two local categories mapping to the same OFF tag is a
+  /// user-resolvable annoyance, whereas a UNIQUE violation during a sync merge
+  /// would abort the whole transaction.
+  final String? offTag;
+
+  /// Whether this row was created by the built-in seed.
+  final bool isBuiltIn;
+
+  /// Manual ordering position for list views.
+  final int sortOrder;
+
+  /// Storage location suggested by default when this category is picked in
+  /// the Add flow, e.g. "Frozen foods" ↔ "Freezer".
+  ///
+  /// `onDelete: setNull` rather than `restrict` (contrast
+  /// `ProductItems.locationId`): this is only a suggestion, so deleting the
+  /// location it points to must leave the category valid, just without a
+  /// suggestion, instead of blocking the location's deletion.
+  final String? defaultLocationId;
+  const Category({
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncVersion,
+    required this.sourceDeviceId,
+    required this.id,
+    required this.name,
+    this.offTag,
+    required this.isBuiltIn,
+    required this.sortOrder,
+    this.defaultLocationId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_version'] = Variable<int>(syncVersion);
+    map['source_device_id'] = Variable<String>(sourceDeviceId);
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || offTag != null) {
+      map['off_tag'] = Variable<String>(offTag);
+    }
+    map['is_built_in'] = Variable<bool>(isBuiltIn);
+    map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || defaultLocationId != null) {
+      map['default_location_id'] = Variable<String>(defaultLocationId);
+    }
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncVersion: Value(syncVersion),
+      sourceDeviceId: Value(sourceDeviceId),
+      id: Value(id),
+      name: Value(name),
+      offTag: offTag == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offTag),
+      isBuiltIn: Value(isBuiltIn),
+      sortOrder: Value(sortOrder),
+      defaultLocationId: defaultLocationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultLocationId),
+    );
+  }
+
+  factory Category.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Category(
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncVersion: serializer.fromJson<int>(json['syncVersion']),
+      sourceDeviceId: serializer.fromJson<String>(json['sourceDeviceId']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      offTag: serializer.fromJson<String?>(json['offTag']),
+      isBuiltIn: serializer.fromJson<bool>(json['isBuiltIn']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      defaultLocationId: serializer.fromJson<String?>(
+        json['defaultLocationId'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncVersion': serializer.toJson<int>(syncVersion),
+      'sourceDeviceId': serializer.toJson<String>(sourceDeviceId),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'offTag': serializer.toJson<String?>(offTag),
+      'isBuiltIn': serializer.toJson<bool>(isBuiltIn),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'defaultLocationId': serializer.toJson<String?>(defaultLocationId),
+    };
+  }
+
+  Category copyWith({
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? syncVersion,
+    String? sourceDeviceId,
+    String? id,
+    String? name,
+    Value<String?> offTag = const Value.absent(),
+    bool? isBuiltIn,
+    int? sortOrder,
+    Value<String?> defaultLocationId = const Value.absent(),
+  }) => Category(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncVersion: syncVersion ?? this.syncVersion,
+    sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    offTag: offTag.present ? offTag.value : this.offTag,
+    isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+    sortOrder: sortOrder ?? this.sortOrder,
+    defaultLocationId: defaultLocationId.present
+        ? defaultLocationId.value
+        : this.defaultLocationId,
+  );
+  Category copyWithCompanion(CategoriesCompanion data) {
+    return Category(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncVersion: data.syncVersion.present
+          ? data.syncVersion.value
+          : this.syncVersion,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      offTag: data.offTag.present ? data.offTag.value : this.offTag,
+      isBuiltIn: data.isBuiltIn.present ? data.isBuiltIn.value : this.isBuiltIn,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      defaultLocationId: data.defaultLocationId.present
+          ? data.defaultLocationId.value
+          : this.defaultLocationId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Category(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('offTag: $offTag, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('defaultLocationId: $defaultLocationId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncVersion,
+    sourceDeviceId,
+    id,
+    name,
+    offTag,
+    isBuiltIn,
+    sortOrder,
+    defaultLocationId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Category &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncVersion == this.syncVersion &&
+          other.sourceDeviceId == this.sourceDeviceId &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.offTag == this.offTag &&
+          other.isBuiltIn == this.isBuiltIn &&
+          other.sortOrder == this.sortOrder &&
+          other.defaultLocationId == this.defaultLocationId);
+}
+
+class CategoriesCompanion extends UpdateCompanion<Category> {
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> syncVersion;
+  final Value<String> sourceDeviceId;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> offTag;
+  final Value<bool> isBuiltIn;
+  final Value<int> sortOrder;
+  final Value<String?> defaultLocationId;
+  final Value<int> rowid;
+  const CategoriesCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.offTag = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.defaultLocationId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncVersion = const Value.absent(),
+    required String sourceDeviceId,
+    required String id,
+    required String name,
+    this.offTag = const Value.absent(),
+    this.isBuiltIn = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.defaultLocationId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : updatedAt = Value(updatedAt),
+       sourceDeviceId = Value(sourceDeviceId),
+       id = Value(id),
+       name = Value(name);
+  static Insertable<Category> custom({
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? syncVersion,
+    Expression<String>? sourceDeviceId,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? offTag,
+    Expression<bool>? isBuiltIn,
+    Expression<int>? sortOrder,
+    Expression<String>? defaultLocationId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncVersion != null) 'sync_version': syncVersion,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (offTag != null) 'off_tag': offTag,
+      if (isBuiltIn != null) 'is_built_in': isBuiltIn,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (defaultLocationId != null) 'default_location_id': defaultLocationId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? syncVersion,
+    Value<String>? sourceDeviceId,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? offTag,
+    Value<bool>? isBuiltIn,
+    Value<int>? sortOrder,
+    Value<String?>? defaultLocationId,
+    Value<int>? rowid,
+  }) {
+    return CategoriesCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncVersion: syncVersion ?? this.syncVersion,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      offTag: offTag ?? this.offTag,
+      isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+      sortOrder: sortOrder ?? this.sortOrder,
+      defaultLocationId: defaultLocationId ?? this.defaultLocationId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncVersion.present) {
+      map['sync_version'] = Variable<int>(syncVersion.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (offTag.present) {
+      map['off_tag'] = Variable<String>(offTag.value);
+    }
+    if (isBuiltIn.present) {
+      map['is_built_in'] = Variable<bool>(isBuiltIn.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (defaultLocationId.present) {
+      map['default_location_id'] = Variable<String>(defaultLocationId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncVersion: $syncVersion, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('offTag: $offTag, ')
+          ..write('isBuiltIn: $isBuiltIn, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('defaultLocationId: $defaultLocationId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4070,8 +4144,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
-  late final $CategoriesTable categories = $CategoriesTable(this);
   late final $LocationsTable locations = $LocationsTable(this);
+  late final $CategoriesTable categories = $CategoriesTable(this);
   late final $ProductItemsTable productItems = $ProductItemsTable(this);
   late final $StatusRulesTable statusRules = $StatusRulesTable(this);
   late final $OffProductCacheTable offProductCache = $OffProductCacheTable(
@@ -4137,8 +4211,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    categories,
     locations,
+    categories,
     productItems,
     statusRules,
     offProductCache,
@@ -4154,387 +4228,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStatusRulesDeletedAt,
     idxOffCacheFetchedAt,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'locations',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('categories', kind: UpdateKind.update)],
+    ),
+  ]);
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  required DateTime updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<int> syncVersion,
-  required String sourceDeviceId,
-  required String id,
-  required String name,
-  Value<String?> offTag,
-  Value<bool> isBuiltIn,
-  Value<int> sortOrder,
-  Value<int> rowid,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<int> syncVersion,
-  Value<String> sourceDeviceId,
-  Value<String> id,
-  Value<String> name,
-  Value<String?> offTag,
-  Value<bool> isBuiltIn,
-  Value<int> sortOrder,
-  Value<int> rowid,
-});
-
-final class $$CategoriesTableReferences
-    extends BaseReferences<_$AppDatabase, $CategoriesTable, Category> {
-  $$CategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$ProductItemsTable, List<ProductItem>>
-  _productItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.productItems,
-    aliasName: 'categories__id__product_items__category_id',
-  );
-
-  $$ProductItemsTableProcessedTableManager get productItemsRefs {
-    final manager = $$ProductItemsTableTableManager(
-      $_db,
-      $_db.productItems,
-    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_productItemsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $$CategoriesTableFilterComposer
-    extends Composer<_$AppDatabase, $CategoriesTable> {
-  $$CategoriesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get syncVersion => $composableBuilder(
-    column: $table.syncVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
-    column: $table.sourceDeviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get offTag => $composableBuilder(
-    column: $table.offTag,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isBuiltIn => $composableBuilder(
-    column: $table.isBuiltIn,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get sortOrder => $composableBuilder(
-    column: $table.sortOrder,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  Expression<bool> productItemsRefs(
-    Expression<bool> Function($$ProductItemsTableFilterComposer f) f,
-  ) {
-    final $$ProductItemsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.productItems,
-      getReferencedColumn: (t) => t.categoryId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ProductItemsTableFilterComposer(
-            $db: $db,
-            $table: $db.productItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$CategoriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $CategoriesTable> {
-  $$CategoriesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get syncVersion => $composableBuilder(
-    column: $table.syncVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
-    column: $table.sourceDeviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get offTag => $composableBuilder(
-    column: $table.offTag,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isBuiltIn => $composableBuilder(
-    column: $table.isBuiltIn,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get sortOrder => $composableBuilder(
-    column: $table.sortOrder,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$CategoriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CategoriesTable> {
-  $$CategoriesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get syncVersion => $composableBuilder(
-    column: $table.syncVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
-    column: $table.sourceDeviceId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get offTag =>
-      $composableBuilder(column: $table.offTag, builder: (column) => column);
-
-  GeneratedColumn<bool> get isBuiltIn =>
-      $composableBuilder(column: $table.isBuiltIn, builder: (column) => column);
-
-  GeneratedColumn<int> get sortOrder =>
-      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
-
-  Expression<T> productItemsRefs<T extends Object>(
-    Expression<T> Function($$ProductItemsTableAnnotationComposer a) f,
-  ) {
-    final $$ProductItemsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.productItems,
-      getReferencedColumn: (t) => t.categoryId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ProductItemsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.productItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$CategoriesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $CategoriesTable,
-          Category,
-          $$CategoriesTableFilterComposer,
-          $$CategoriesTableOrderingComposer,
-          $$CategoriesTableAnnotationComposer,
-          $$CategoriesTableCreateCompanionBuilder,
-          $$CategoriesTableUpdateCompanionBuilder,
-          (Category, $$CategoriesTableReferences),
-          Category,
-          PrefetchHooks Function({bool productItemsRefs})
-        > {
-  $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$CategoriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CategoriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$CategoriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<int> syncVersion = const Value.absent(),
-                Value<String> sourceDeviceId = const Value.absent(),
-                Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String?> offTag = const Value.absent(),
-                Value<bool> isBuiltIn = const Value.absent(),
-                Value<int> sortOrder = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CategoriesCompanion(
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                syncVersion: syncVersion,
-                sourceDeviceId: sourceDeviceId,
-                id: id,
-                name: name,
-                offTag: offTag,
-                isBuiltIn: isBuiltIn,
-                sortOrder: sortOrder,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required DateTime updatedAt,
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<int> syncVersion = const Value.absent(),
-                required String sourceDeviceId,
-                required String id,
-                required String name,
-                Value<String?> offTag = const Value.absent(),
-                Value<bool> isBuiltIn = const Value.absent(),
-                Value<int> sortOrder = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CategoriesCompanion.insert(
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                syncVersion: syncVersion,
-                sourceDeviceId: sourceDeviceId,
-                id: id,
-                name: name,
-                offTag: offTag,
-                isBuiltIn: isBuiltIn,
-                sortOrder: sortOrder,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$CategoriesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({productItemsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (productItemsRefs) db.productItems],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (productItemsRefs)
-                    await $_getPrefetchedData<
-                      Category,
-                      $CategoriesTable,
-                      ProductItem
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CategoriesTableReferences
-                          ._productItemsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CategoriesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).productItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.categoryId == item.id),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$CategoriesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $CategoriesTable,
-      Category,
-      $$CategoriesTableFilterComposer,
-      $$CategoriesTableOrderingComposer,
-      $$CategoriesTableAnnotationComposer,
-      $$CategoriesTableCreateCompanionBuilder,
-      $$CategoriesTableUpdateCompanionBuilder,
-      (Category, $$CategoriesTableReferences),
-      Category,
-      PrefetchHooks Function({bool productItemsRefs})
-    >;
 typedef $$LocationsTableCreateCompanionBuilder = LocationsCompanion Function({
   required DateTime updatedAt,
   Value<DateTime?> deletedAt,
@@ -4563,6 +4268,23 @@ typedef $$LocationsTableUpdateCompanionBuilder = LocationsCompanion Function({
 final class $$LocationsTableReferences
     extends BaseReferences<_$AppDatabase, $LocationsTable, Location> {
   $$LocationsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CategoriesTable, List<Category>>
+  _categoriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.categories,
+    aliasName: 'locations__id__categories__default_location_id',
+  );
+
+  $$CategoriesTableProcessedTableManager get categoriesRefs {
+    final manager = $$CategoriesTableTableManager($_db, $_db.categories).filter(
+      (f) => f.defaultLocationId.id.sqlEquals($_itemColumn<String>('id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_categoriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 
   static MultiTypedResultKey<$ProductItemsTable, List<ProductItem>>
   _productItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -4636,6 +4358,31 @@ class $$LocationsTableFilterComposer
     column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> categoriesRefs(
+    Expression<bool> Function($$CategoriesTableFilterComposer f) f,
+  ) {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.defaultLocationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> productItemsRefs(
     Expression<bool> Function($$ProductItemsTableFilterComposer f) f,
@@ -4758,6 +4505,31 @@ class $$LocationsTableAnnotationComposer
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
+  Expression<T> categoriesRefs<T extends Object>(
+    Expression<T> Function($$CategoriesTableAnnotationComposer a) f,
+  ) {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.defaultLocationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> productItemsRefs<T extends Object>(
     Expression<T> Function($$ProductItemsTableAnnotationComposer a) f,
   ) {
@@ -4797,7 +4569,7 @@ class $$LocationsTableTableManager
           $$LocationsTableUpdateCompanionBuilder,
           (Location, $$LocationsTableReferences),
           Location,
-          PrefetchHooks Function({bool productItemsRefs})
+          PrefetchHooks Function({bool categoriesRefs, bool productItemsRefs})
         > {
   $$LocationsTableTableManager(_$AppDatabase db, $LocationsTable table)
     : super(
@@ -4866,36 +4638,63 @@ class $$LocationsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({productItemsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (productItemsRefs) db.productItems],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (productItemsRefs)
-                    await $_getPrefetchedData<
-                      Location,
-                      $LocationsTable,
-                      ProductItem
-                    >(
-                      currentTable: table,
-                      referencedTable: $$LocationsTableReferences
-                          ._productItemsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$LocationsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).productItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.locationId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({categoriesRefs = false, productItemsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (categoriesRefs) db.categories,
+                    if (productItemsRefs) db.productItems,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (categoriesRefs)
+                        await $_getPrefetchedData<
+                          Location,
+                          $LocationsTable,
+                          Category
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LocationsTableReferences
+                              ._categoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LocationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).categoriesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.defaultLocationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (productItemsRefs)
+                        await $_getPrefetchedData<
+                          Location,
+                          $LocationsTable,
+                          ProductItem
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LocationsTableReferences
+                              ._productItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LocationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.locationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4912,7 +4711,516 @@ typedef $$LocationsTableProcessedTableManager =
       $$LocationsTableUpdateCompanionBuilder,
       (Location, $$LocationsTableReferences),
       Location,
-      PrefetchHooks Function({bool productItemsRefs})
+      PrefetchHooks Function({bool categoriesRefs, bool productItemsRefs})
+    >;
+typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> syncVersion,
+  required String sourceDeviceId,
+  required String id,
+  required String name,
+  Value<String?> offTag,
+  Value<bool> isBuiltIn,
+  Value<int> sortOrder,
+  Value<String?> defaultLocationId,
+  Value<int> rowid,
+});
+typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> syncVersion,
+  Value<String> sourceDeviceId,
+  Value<String> id,
+  Value<String> name,
+  Value<String?> offTag,
+  Value<bool> isBuiltIn,
+  Value<int> sortOrder,
+  Value<String?> defaultLocationId,
+  Value<int> rowid,
+});
+
+final class $$CategoriesTableReferences
+    extends BaseReferences<_$AppDatabase, $CategoriesTable, Category> {
+  $$CategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LocationsTable _defaultLocationIdTable(_$AppDatabase db) => db
+      .locations
+      .createAlias('categories__default_location_id__locations__id');
+
+  $$LocationsTableProcessedTableManager? get defaultLocationId {
+    final $_column = $_itemColumn<String>('default_location_id');
+    if ($_column == null) return null;
+    final manager = $$LocationsTableTableManager(
+      $_db,
+      $_db.locations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_defaultLocationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ProductItemsTable, List<ProductItem>>
+  _productItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productItems,
+    aliasName: 'categories__id__product_items__category_id',
+  );
+
+  $$ProductItemsTableProcessedTableManager get productItemsRefs {
+    final manager = $$ProductItemsTableTableManager(
+      $_db,
+      $_db.productItems,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_productItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offTag => $composableBuilder(
+    column: $table.offTag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LocationsTableFilterComposer get defaultLocationId {
+    final $$LocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.defaultLocationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> productItemsRefs(
+    Expression<bool> Function($$ProductItemsTableFilterComposer f) f,
+  ) {
+    final $$ProductItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productItems,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.productItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offTag => $composableBuilder(
+    column: $table.offTag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBuiltIn => $composableBuilder(
+    column: $table.isBuiltIn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LocationsTableOrderingComposer get defaultLocationId {
+    final $$LocationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.defaultLocationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncVersion => $composableBuilder(
+    column: $table.syncVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get offTag =>
+      $composableBuilder(column: $table.offTag, builder: (column) => column);
+
+  GeneratedColumn<bool> get isBuiltIn =>
+      $composableBuilder(column: $table.isBuiltIn, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  $$LocationsTableAnnotationComposer get defaultLocationId {
+    final $$LocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.defaultLocationId,
+      referencedTable: $db.locations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.locations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> productItemsRefs<T extends Object>(
+    Expression<T> Function($$ProductItemsTableAnnotationComposer a) f,
+  ) {
+    final $$ProductItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productItems,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoriesTable,
+          Category,
+          $$CategoriesTableFilterComposer,
+          $$CategoriesTableOrderingComposer,
+          $$CategoriesTableAnnotationComposer,
+          $$CategoriesTableCreateCompanionBuilder,
+          $$CategoriesTableUpdateCompanionBuilder,
+          (Category, $$CategoriesTableReferences),
+          Category,
+          PrefetchHooks Function({
+            bool defaultLocationId,
+            bool productItemsRefs,
+          })
+        > {
+  $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                Value<String> sourceDeviceId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> offTag = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String?> defaultLocationId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                offTag: offTag,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                defaultLocationId: defaultLocationId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> syncVersion = const Value.absent(),
+                required String sourceDeviceId,
+                required String id,
+                required String name,
+                Value<String?> offTag = const Value.absent(),
+                Value<bool> isBuiltIn = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String?> defaultLocationId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncVersion: syncVersion,
+                sourceDeviceId: sourceDeviceId,
+                id: id,
+                name: name,
+                offTag: offTag,
+                isBuiltIn: isBuiltIn,
+                sortOrder: sortOrder,
+                defaultLocationId: defaultLocationId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({defaultLocationId = false, productItemsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (productItemsRefs) db.productItems,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (defaultLocationId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.defaultLocationId,
+                            referencedTable: $$CategoriesTableReferences
+                                ._defaultLocationIdTable(db),
+                            referencedColumn: $$CategoriesTableReferences
+                                ._defaultLocationIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (productItemsRefs)
+                        await $_getPrefetchedData<
+                          Category,
+                          $CategoriesTable,
+                          ProductItem
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriesTableReferences
+                              ._productItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.categoryId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoriesTable,
+      Category,
+      $$CategoriesTableFilterComposer,
+      $$CategoriesTableOrderingComposer,
+      $$CategoriesTableAnnotationComposer,
+      $$CategoriesTableCreateCompanionBuilder,
+      $$CategoriesTableUpdateCompanionBuilder,
+      (Category, $$CategoriesTableReferences),
+      Category,
+      PrefetchHooks Function({bool defaultLocationId, bool productItemsRefs})
     >;
 typedef $$ProductItemsTableCreateCompanionBuilder =
     ProductItemsCompanion Function({
@@ -6386,10 +6694,10 @@ typedef $$AppSettingsTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$CategoriesTableTableManager get categories =>
-      $$CategoriesTableTableManager(_db, _db.categories);
   $$LocationsTableTableManager get locations =>
       $$LocationsTableTableManager(_db, _db.locations);
+  $$CategoriesTableTableManager get categories =>
+      $$CategoriesTableTableManager(_db, _db.categories);
   $$ProductItemsTableTableManager get productItems =>
       $$ProductItemsTableTableManager(_db, _db.productItems);
   $$StatusRulesTableTableManager get statusRules =>

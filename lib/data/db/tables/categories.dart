@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'locations.dart';
 import 'sync_columns.dart';
 
 /// Product categories, aligned with the Open Food Facts taxonomy.
@@ -29,6 +30,18 @@ class Categories extends Table with SyncColumns {
 
   /// Manual ordering position for list views.
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// Storage location suggested by default when this category is picked in
+  /// the Add flow, e.g. "Frozen foods" ↔ "Freezer".
+  ///
+  /// `onDelete: setNull` rather than `restrict` (contrast
+  /// `ProductItems.locationId`): this is only a suggestion, so deleting the
+  /// location it points to must leave the category valid, just without a
+  /// suggestion, instead of blocking the location's deletion.
+  TextColumn get defaultLocationId => text()
+      .withLength(min: 1, max: 64)
+      .nullable()
+      .references(Locations, #id, onDelete: KeyAction.setNull)();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

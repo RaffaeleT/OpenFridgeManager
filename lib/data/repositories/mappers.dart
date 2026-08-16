@@ -53,6 +53,7 @@ domain.ProductCategory categoryFromRow(drift.Category row) {
     id: row.id,
     name: row.name,
     offTag: row.offTag,
+    defaultLocationId: row.defaultLocationId,
     isBuiltIn: row.isBuiltIn,
     sortOrder: row.sortOrder,
     updatedAt: row.updatedAt,

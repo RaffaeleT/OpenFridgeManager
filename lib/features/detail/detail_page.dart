@@ -10,6 +10,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/expiry_text.dart';
 import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/location_dot.dart';
+import '../../shared/widgets/manual_date_dialog.dart';
 import '../../shared/widgets/status_dot.dart';
 import '../settings/settings_providers.dart';
 import 'detail_providers.dart';
@@ -284,6 +285,16 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                               .formatMediumDate(_expiryDate!),
                   ),
                 ),
+                // Typed entry sits next to (not instead of) the calendar:
+                // see [showManualDateDialog]. Same pairing as the two scan
+                // expiry call sites, rendered as icon buttons to match this
+                // page's existing idiom.
+                IconButton(
+                  key: const Key('detail_type_expiry'),
+                  icon: const Icon(Icons.keyboard),
+                  tooltip: l10n.manualDateAction,
+                  onPressed: () => _typeExpiryDate(context),
+                ),
                 IconButton(
                   key: const Key('detail_pick_expiry'),
                   icon: const Icon(Icons.calendar_today),
@@ -385,6 +396,16 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
               ),
             ),
     );
+  }
+
+  Future<void> _typeExpiryDate(BuildContext context) async {
+    final typed = await showManualDateDialog(
+      context,
+      initialDate: _expiryDate,
+    );
+    if (typed != null && mounted) {
+      setState(() => _expiryDate = typed);
+    }
   }
 
   Future<void> _pickExpiryDate(BuildContext context) async {

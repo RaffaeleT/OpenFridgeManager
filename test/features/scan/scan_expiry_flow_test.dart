@@ -355,4 +355,123 @@ void main() {
       },
     );
   });
+
+  group('ScanPage expiry flow (manual digit-only date entry)', () {
+    testWidgets(
+      'typing 8 digits in the type-date dialog sets and saves the date',
+      (tester) async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        const barcode = '8888888888888';
+        await _insertProduct(db, id: 'p1', barcode: barcode, name: 'Butter');
+        final scanner = await _pumpScanExpiryBody(
+          tester,
+          db: db,
+          textRecognition: FakeTextRecognitionService(),
+          capturePhoto: () async => null,
+        );
+
+        scanner.emit(barcode);
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('scan_expiry_type_date_button')),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('manual_date_field')),
+          '17012028',
+        );
+        await tester.tap(find.byKey(const Key('manual_date_confirm')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('scan_expiry_save_button')));
+        await tester.pumpAndSettle();
+
+        final row = await (db.select(
+          db.productItems,
+        )..where((t) => t.id.equals('p1'))).getSingle();
+        expect(row.expiryDate, DateTime(2028, 1, 17));
+      },
+    );
+
+    // One test per ordering: each needs its own pumped widget tree and
+    // database, so looping inside a single testWidgets would pump a second
+    // tree over the first.
+    for (final entry in const {
+      'US (MMDDYYYY)': '01172028',
+      'ISO (YYYYMMDD)': '20280117',
+    }.entries) {
+      testWidgets(
+        'the ${entry.key} ordering resolves to the same date as the EU one',
+        (tester) async {
+          final db = openTestDatabase();
+          addTearDown(db.close);
+          const barcode = '9999999999999';
+          await _insertProduct(db, id: 'p1', barcode: barcode, name: 'Butter');
+          final scanner = await _pumpScanExpiryBody(
+            tester,
+            db: db,
+            textRecognition: FakeTextRecognitionService(),
+            capturePhoto: () async => null,
+          );
+
+          scanner.emit(barcode);
+          await tester.pumpAndSettle();
+
+          await tester.tap(
+            find.byKey(const Key('scan_expiry_type_date_button')),
+          );
+          await tester.pumpAndSettle();
+          await tester.enterText(
+            find.byKey(const Key('manual_date_field')),
+            entry.value,
+          );
+          await tester.tap(find.byKey(const Key('manual_date_confirm')));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byKey(const Key('scan_expiry_save_button')));
+          await tester.pumpAndSettle();
+
+          final row = await (db.select(
+            db.productItems,
+          )..where((t) => t.id.equals('p1'))).getSingle();
+          expect(row.expiryDate, DateTime(2028, 1, 17));
+        },
+      );
+    }
+
+    testWidgets(
+      'the calendar picker button is still present next to the type-date one',
+      (tester) async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        const barcode = '1212121212121';
+        await _insertProduct(db, id: 'p1', barcode: barcode, name: 'Butter');
+        final scanner = await _pumpScanExpiryBody(
+          tester,
+          db: db,
+          textRecognition: FakeTextRecognitionService(),
+          capturePhoto: () async => null,
+        );
+
+        scanner.emit(barcode);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('scan_expiry_pick_date_button')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('scan_expiry_type_date_button')),
+          findsOneWidget,
+        );
+        // The OCR capture affordance is unchanged by this addition.
+        expect(
+          find.byKey(const Key('scan_expiry_capture_button')),
+          findsOneWidget,
+        );
+      },
+    );
+  });
 }

@@ -122,4 +122,4 @@ final class ScanAddControllerProvider
   }
 }
 
-String _$scanAddControllerHash() => r'fe52967ba1b9323d6bd2897c18c5e5845d4088b3';
+String _$scanAddControllerHash() => r'baadf9a83e889c9146a49c230ba41b0a18157f75';
