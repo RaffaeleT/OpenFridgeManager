@@ -136,7 +136,10 @@ class _ChoosingPanel extends StatelessWidget {
           Text(name, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
-            l10n.scanChoosingSummary(state.totalQuantity.toString(), expiryText),
+            l10n.scanChoosingSummary(
+              formatScanQuantity(state.totalQuantity),
+              expiryText,
+            ),
             key: const Key('scan_choosing_summary'),
           ),
           if (fefoLot != null)

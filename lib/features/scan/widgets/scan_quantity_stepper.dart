@@ -2,6 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 
+/// Formats a scan quantity for display, trimming a trailing `.0`.
+///
+/// The controller keeps every quantity as a double throughout, because
+/// fractional units genuinely exist (`kg`, `l`). A whole number rendered as
+/// "1.0 pz" or "Ne hai 2.0" reads as a typo rather than as a unit, so the
+/// fractional part is shown only when there actually is one.
+///
+/// Lives next to [ScanQuantityStepper] rather than inside it because the
+/// panel's own summary line needs the very same rule: two spellings of the
+/// same quantity on one screen is what this avoids.
+String formatScanQuantity(double quantity) =>
+    quantity == quantity.roundToDouble()
+    ? quantity.toStringAsFixed(0)
+    : quantity.toString();
+
 /// The `[-] N pz [+]` stepper shared by every step of [ScanFocusPanel] that
 /// needs a quantity: `choosing` (how many `TOGLI`/`AGGIUNGI` will move) and
 /// `focused` (the lot just committed, for a further bump).
@@ -40,12 +55,7 @@ class ScanQuantityStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // Trims a trailing `.0`: the controller keeps quantity as a double
-    // throughout (fractional units exist, e.g. `kg`), but a whole number
-    // reading "1.0 pz" would look like a typo rather than a unit.
-    final quantityText = quantity == quantity.roundToDouble()
-        ? quantity.toStringAsFixed(0)
-        : quantity.toString();
+    final quantityText = formatScanQuantity(quantity);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
