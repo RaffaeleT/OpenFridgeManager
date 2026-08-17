@@ -627,4 +627,42 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get scanExpiryCaptureFailed =>
       'Impossibile leggere la foto. Inserisci la data manualmente qui sotto.';
+
+  @override
+  String get scanAddVerb => 'Aggiungi';
+
+  @override
+  String get scanRemoveVerb => 'Togli';
+
+  @override
+  String scanChoosingSummary(String total, String expiry) {
+    return 'Ne hai $total · il primo scade il $expiry';
+  }
+
+  @override
+  String scanFefoLotLabel(String expiry) {
+    return 'dal lotto $expiry';
+  }
+
+  @override
+  String get scanChangeLotAction => 'cambia';
+
+  @override
+  String scanFocusedAddedTitle(String name) {
+    return 'Aggiunto · $name';
+  }
+
+  @override
+  String scanQuantityStepperLabel(String quantity, String unit) {
+    return '$quantity $unit';
+  }
+
+  @override
+  String get scanDetailsLink => 'Dettagli';
+
+  @override
+  String get scanExpiryTypeAction => 'Scrivi';
+
+  @override
+  String get scanExpiryCalendarAction => 'Calendario';
 }

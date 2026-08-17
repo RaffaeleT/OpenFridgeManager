@@ -620,4 +620,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scanExpiryCaptureFailed =>
       'Could not read the photo. Enter the date manually below.';
+
+  @override
+  String get scanAddVerb => 'Add';
+
+  @override
+  String get scanRemoveVerb => 'Remove';
+
+  @override
+  String scanChoosingSummary(String total, String expiry) {
+    return 'You have $total · first expires $expiry';
+  }
+
+  @override
+  String scanFefoLotLabel(String expiry) {
+    return 'from the $expiry lot';
+  }
+
+  @override
+  String get scanChangeLotAction => 'change';
+
+  @override
+  String scanFocusedAddedTitle(String name) {
+    return 'Added · $name';
+  }
+
+  @override
+  String scanQuantityStepperLabel(String quantity, String unit) {
+    return '$quantity $unit';
+  }
+
+  @override
+  String get scanDetailsLink => 'Details';
+
+  @override
+  String get scanExpiryTypeAction => 'Type';
+
+  @override
+  String get scanExpiryCalendarAction => 'Calendar';
 }

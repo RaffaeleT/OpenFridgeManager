@@ -194,5 +194,16 @@
   "scanExpiryAmbiguousProduct": "Più di un prodotto nel tuo inventario ha questo codice a barre. Apri il prodotto dalla sua pagina di dettaglio per impostarne la data di scadenza.",
   "scanExpiryCaptureAction": "Scatta foto della data di scadenza",
   "scanExpiryNoDateRecognized": "Nessuna data riconosciuta nella foto. Inseriscila manualmente qui sotto.",
-  "scanExpiryCaptureFailed": "Impossibile leggere la foto. Inserisci la data manualmente qui sotto."
+  "scanExpiryCaptureFailed": "Impossibile leggere la foto. Inserisci la data manualmente qui sotto.",
+
+  "scanAddVerb": "Aggiungi",
+  "scanRemoveVerb": "Togli",
+  "scanChoosingSummary": "Ne hai {total} · il primo scade il {expiry}",
+  "scanFefoLotLabel": "dal lotto {expiry}",
+  "scanChangeLotAction": "cambia",
+  "scanFocusedAddedTitle": "Aggiunto · {name}",
+  "scanQuantityStepperLabel": "{quantity} {unit}",
+  "scanDetailsLink": "Dettagli",
+  "scanExpiryTypeAction": "Scrivi",
+  "scanExpiryCalendarAction": "Calendario"
 }

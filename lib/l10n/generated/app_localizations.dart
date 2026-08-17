@@ -1139,6 +1139,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not read the photo. Enter the date manually below.'**
   String get scanExpiryCaptureFailed;
+
+  /// Scan (mode-less session): verb button that adds one unit of the lot in focus
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get scanAddVerb;
+
+  /// Scan (mode-less session): verb button that removes one unit of the lot in focus
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get scanRemoveVerb;
+
+  /// Scan (mode-less session, choosing step): summary of how many units are on hand and when the earliest lot expires
+  ///
+  /// In en, this message translates to:
+  /// **'You have {total} · first expires {expiry}'**
+  String scanChoosingSummary(String total, String expiry);
+
+  /// Scan (mode-less session, choosing step): identifies the lot picked by FEFO ordering by its expiry date
+  ///
+  /// In en, this message translates to:
+  /// **'from the {expiry} lot'**
+  String scanFefoLotLabel(String expiry);
+
+  /// Scan (mode-less session, choosing step): button to focus a different lot than the one picked by FEFO ordering
+  ///
+  /// In en, this message translates to:
+  /// **'change'**
+  String get scanChangeLotAction;
+
+  /// Scan (mode-less session, focused step): title showing the name of the lot just committed or picked
+  ///
+  /// In en, this message translates to:
+  /// **'Added · {name}'**
+  String scanFocusedAddedTitle(String name);
+
+  /// Scan (mode-less session): current value of the quantity stepper
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} {unit}'**
+  String scanQuantityStepperLabel(String quantity, String unit);
+
+  /// Scan (mode-less session): link that expands the full product form
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get scanDetailsLink;
+
+  /// Scan (mode-less session, expiry slot): button that opens the type-a-date dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get scanExpiryTypeAction;
+
+  /// Scan (mode-less session, expiry slot): button that opens the calendar date picker
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get scanExpiryCalendarAction;
 }
 
 class _AppLocalizationsDelegate

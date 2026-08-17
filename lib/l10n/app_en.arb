@@ -828,5 +828,78 @@
   "scanExpiryCaptureFailed": "Could not read the photo. Enter the date manually below.",
   "@scanExpiryCaptureFailed": {
     "description": "Scan (expiry flow): shown when the photo could not be captured or processed"
+  },
+
+  "scanAddVerb": "Add",
+  "@scanAddVerb": {
+    "description": "Scan (mode-less session): verb button that adds one unit of the lot in focus"
+  },
+  "scanRemoveVerb": "Remove",
+  "@scanRemoveVerb": {
+    "description": "Scan (mode-less session): verb button that removes one unit of the lot in focus"
+  },
+  "scanChoosingSummary": "You have {total} · first expires {expiry}",
+  "@scanChoosingSummary": {
+    "description": "Scan (mode-less session, choosing step): summary of how many units are on hand and when the earliest lot expires",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "example": "5"
+      },
+      "expiry": {
+        "type": "String",
+        "example": "Aug 20, 2026"
+      }
+    }
+  },
+  "scanFefoLotLabel": "from the {expiry} lot",
+  "@scanFefoLotLabel": {
+    "description": "Scan (mode-less session, choosing step): identifies the lot picked by FEFO ordering by its expiry date",
+    "placeholders": {
+      "expiry": {
+        "type": "String",
+        "example": "Aug 20, 2026"
+      }
+    }
+  },
+  "scanChangeLotAction": "change",
+  "@scanChangeLotAction": {
+    "description": "Scan (mode-less session, choosing step): button to focus a different lot than the one picked by FEFO ordering"
+  },
+  "scanFocusedAddedTitle": "Added · {name}",
+  "@scanFocusedAddedTitle": {
+    "description": "Scan (mode-less session, focused step): title showing the name of the lot just committed or picked",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Whole milk"
+      }
+    }
+  },
+  "scanQuantityStepperLabel": "{quantity} {unit}",
+  "@scanQuantityStepperLabel": {
+    "description": "Scan (mode-less session): current value of the quantity stepper",
+    "placeholders": {
+      "quantity": {
+        "type": "String",
+        "example": "1"
+      },
+      "unit": {
+        "type": "String",
+        "example": "pcs"
+      }
+    }
+  },
+  "scanDetailsLink": "Details",
+  "@scanDetailsLink": {
+    "description": "Scan (mode-less session): link that expands the full product form"
+  },
+  "scanExpiryTypeAction": "Type",
+  "@scanExpiryTypeAction": {
+    "description": "Scan (mode-less session, expiry slot): button that opens the type-a-date dialog"
+  },
+  "scanExpiryCalendarAction": "Calendar",
+  "@scanExpiryCalendarAction": {
+    "description": "Scan (mode-less session, expiry slot): button that opens the calendar date picker"
   }
 }
