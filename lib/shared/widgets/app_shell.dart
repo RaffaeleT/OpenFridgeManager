@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/router/scan_mode.dart';
+import '../../features/scan/scan_session_state.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'fab_stack.dart';
 
@@ -71,7 +71,7 @@ class AppShell extends StatelessWidget {
       floatingActionButton:
           navigationShell.currentIndex == _settingsBranchIndex
           ? null
-          : FabStack(onScan: (mode) => _onScan(context, mode)),
+          : FabStack(onScan: (intent) => _onScan(context, intent)),
     );
   }
 
@@ -82,7 +82,7 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  void _onScan(BuildContext context, ScanMode mode) {
-    GoRouter.of(context).push('/scan?mode=${mode.queryValue}');
+  void _onScan(BuildContext context, ScanIntent intent) {
+    GoRouter.of(context).push('/scan?intent=${intent.queryValue}');
   }
 }

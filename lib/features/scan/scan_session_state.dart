@@ -1,8 +1,7 @@
 import '../../data/ocr/expiry_date_parser.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/inventory_actions.dart';
-import 'scan_add_state.dart' show ScanLookupNotice;
-import 'scan_expiry_state.dart' show ScanExpiryOcrNotice;
+import 'scan_notices.dart';
 
 /// The step of the single, mode-less scan screen (ADR-10).
 ///
@@ -44,7 +43,29 @@ enum ScanIntent {
   add,
 
   /// Lead with "remove" (the mini `−` FAB).
-  remove,
+  remove;
+
+  /// The value used in the `intent` query parameter of the `/scan` route.
+  String get queryValue => name;
+
+  /// The default intent used when the `intent` query parameter is missing or
+  /// not a recognized value, so a malformed deep link never crashes the app —
+  /// the same contract the legacy `ScanMode.fallback` gave `/scan?mode=…`.
+  static const ScanIntent fallback = ScanIntent.add;
+
+  /// Parses [value] into a [ScanIntent], falling back to [fallback] when
+  /// [value] is `null` or does not match any known intent.
+  static ScanIntent parse(String? value) {
+    if (value == null) {
+      return fallback;
+    }
+    for (final intent in ScanIntent.values) {
+      if (intent.name == value) {
+        return intent;
+      }
+    }
+    return fallback;
+  }
 }
 
 /// The lot the session is currently acting on: the thing the user has in hand

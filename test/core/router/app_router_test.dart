@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/app.dart';
-import 'package:open_fridge_manager/core/router/scan_mode.dart';
 import 'package:open_fridge_manager/data/db/database_providers.dart';
+import 'package:open_fridge_manager/features/scan/scan_session_state.dart';
 
 import '../../features/test_database_helper.dart';
 
@@ -34,21 +34,20 @@ Future<void> _disposeApp(WidgetTester tester) async {
 }
 
 void main() {
-  group('ScanMode.parse', () {
+  group('ScanIntent.parse', () {
     test('parses known values', () {
-      expect(ScanMode.parse('add'), ScanMode.add);
-      expect(ScanMode.parse('expiry'), ScanMode.expiry);
-      expect(ScanMode.parse('remove'), ScanMode.remove);
+      expect(ScanIntent.parse('add'), ScanIntent.add);
+      expect(ScanIntent.parse('remove'), ScanIntent.remove);
     });
 
     test('falls back to add for null', () {
-      expect(ScanMode.parse(null), ScanMode.fallback);
-      expect(ScanMode.fallback, ScanMode.add);
+      expect(ScanIntent.parse(null), ScanIntent.fallback);
+      expect(ScanIntent.fallback, ScanIntent.add);
     });
 
     test('falls back to add for an unrecognized value instead of crashing', () {
-      expect(ScanMode.parse('not-a-real-mode'), ScanMode.fallback);
-      expect(ScanMode.parse(''), ScanMode.fallback);
+      expect(ScanIntent.parse('not-a-real-intent'), ScanIntent.fallback);
+      expect(ScanIntent.parse(''), ScanIntent.fallback);
     });
   });
 
@@ -89,25 +88,38 @@ void main() {
       await _disposeApp(tester);
     });
 
-    testWidgets('the FAB stack (3 FABs) is present on every branch', (
-      tester,
-    ) async {
-      await _pumpApp(tester);
+    testWidgets(
+      'the FAB stack (2 FABs) is present on every branch except Settings, '
+      'which hides it entirely (scanning has no meaning there)',
+      (tester) async {
+        await _pumpApp(tester);
 
-      Future<void> expectThreeFabs() async {
-        expect(find.byType(FloatingActionButton), findsNWidgets(3));
-      }
+        Future<void> expectTwoFabs() async {
+          expect(find.byType(FloatingActionButton), findsNWidgets(2));
+        }
 
-      await expectThreeFabs();
+        await expectTwoFabs();
 
-      for (final label in ['Overview', 'Inventory', 'Settings', 'Home']) {
-        await tester.tap(find.text(label));
+        for (final label in ['Overview', 'Inventory']) {
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+          await expectTwoFabs();
+        }
+
+        // Settings is the one branch `AppShell` never gives a FAB to at all
+        // (see its class doc comment), not a branch with a different FAB
+        // count: `floatingActionButton` is `null` there.
+        await tester.tap(find.text('Settings'));
         await tester.pumpAndSettle();
-        await expectThreeFabs();
-      }
+        expect(find.byType(FloatingActionButton), findsNothing);
 
-      await _disposeApp(tester);
-    });
+        await tester.tap(find.text('Home'));
+        await tester.pumpAndSettle();
+        await expectTwoFabs();
+
+        await _disposeApp(tester);
+      },
+    );
 
     testWidgets(
       'branch navigation state is preserved when switching away and back',

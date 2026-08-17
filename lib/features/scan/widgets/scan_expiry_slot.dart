@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/manual_date_dialog.dart';
-import '../scan_expiry_state.dart' show ScanExpiryOcrNotice;
+import '../scan_notices.dart';
 
 /// The expiry-date slot: the protagonist of `ScanStep.focused` (ADR-10), not
 /// an icon tucked away in a `Wrap` the way the three flows this replaces drew

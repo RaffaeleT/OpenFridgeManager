@@ -2,16 +2,14 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../data/off/off_lookup_service.dart';
+import '../../data/ocr/mlkit_text_recognition_service.dart';
+import '../../data/ocr/text_recognition_service.dart';
 import '../../data/off/off_providers.dart';
 import '../../data/repositories/repository_providers.dart';
-import '../../domain/services/inventory_actions.dart';
 import '../../domain/services/service_providers.dart';
 import '../settings/settings_providers.dart';
 import 'camera/barcode_scanner.dart';
 import 'camera/mobile_barcode_scanner.dart';
-import 'scan_add_controller.dart';
-import 'scan_expiry_providers.dart';
 import 'scan_session_controller.dart';
 import 'scan_session_state.dart';
 
@@ -32,38 +30,19 @@ BarcodeScanner barcodeScanner(Ref ref) {
   return scanner;
 }
 
-/// Builds a [ScanAddController] once [OffLookupService] and
-/// [InventoryActions] are available, wired with the category mapper used to
-/// resolve a scanned product's OFF category tag onto this app's built-in
-/// category id.
+/// The [TextRecognitionService] used by the scan page in production.
+///
+/// A new instance per provider read (not `keepAlive`), since
+/// [MlkitTextRecognitionService] owns a native ML Kit `TextRecognizer` that
+/// must be released with `close()` once the scan page using it is disposed,
+/// mirroring [barcodeScanner]'s lifecycle.
 @riverpod
-Future<ScanAddController> scanAddController(Ref ref) async {
-  final lookupService = ref.watch(offLookupServiceProvider);
-  final inventoryActions = await ref.watch(inventoryActionsProvider.future);
-  final categories = await ref.watch(watchCategoriesProvider.future);
-  final textRecognition = ref.watch(textRecognitionServiceProvider);
-
-  final controller = ScanAddController(
-    lookupService: lookupService,
-    inventoryActions: inventoryActions,
-    textRecognitionService: textRecognition,
-  );
-  final categoriesByOffTag = {
-    for (final category in categories)
-      if (category.offTag != null) category.offTag!: category.id,
-  };
-  controller.categoryIdForOffTag = (offTag) => categoriesByOffTag[offTag];
-
-  final defaultLocationByCategoryId = {
-    for (final category in categories)
-      if (category.defaultLocationId != null)
-        category.id: category.defaultLocationId!,
-  };
-  controller.defaultLocationIdForCategory = (categoryId) =>
-      defaultLocationByCategoryId[categoryId];
-
-  ref.onDispose(controller.dispose);
-  return controller;
+TextRecognitionService textRecognitionService(Ref ref) {
+  final service = MlkitTextRecognitionService();
+  ref.onDispose(() {
+    unawaited(service.close());
+  });
+  return service;
 }
 
 /// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
@@ -119,9 +98,3 @@ Future<ScanSessionController> scanSessionController(
   ref.onDispose(controller.dispose);
   return controller;
 }
-
-// The [ScanExpiryController] provider for the expiry scan flow lives in
-// `scan_expiry_providers.dart` (see `ScanExpiryBody`), mirroring how
-// `scan_remove_providers.dart` keeps T9's providers separate from this file.
-// `textRecognitionServiceProvider` is also defined there, but is reused above
-// by `scanAddController` rather than duplicated here.

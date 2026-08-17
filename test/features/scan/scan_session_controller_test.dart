@@ -12,10 +12,7 @@ import 'package:open_fridge_manager/data/repositories/off_product_cache_reposito
 import 'package:open_fridge_manager/data/repositories/product_items_repository_impl.dart';
 import 'package:open_fridge_manager/domain/services/inventory_actions.dart';
 import 'package:open_fridge_manager/features/scan/camera/fake_barcode_scanner.dart';
-import 'package:open_fridge_manager/features/scan/scan_add_state.dart'
-    show ScanLookupNotice;
-import 'package:open_fridge_manager/features/scan/scan_expiry_state.dart'
-    show ScanExpiryOcrNotice;
+import 'package:open_fridge_manager/features/scan/scan_notices.dart';
 import 'package:open_fridge_manager/features/scan/scan_session_controller.dart';
 import 'package:open_fridge_manager/features/scan/scan_session_state.dart';
 

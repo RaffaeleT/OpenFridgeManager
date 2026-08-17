@@ -69,60 +69,73 @@ final class BarcodeScannerProvider
 
 String _$barcodeScannerHash() => r'eea4447ed5e5c16e2cdc97e28ff52b9f4fc075db';
 
-/// Builds a [ScanAddController] once [OffLookupService] and
-/// [InventoryActions] are available, wired with the category mapper used to
-/// resolve a scanned product's OFF category tag onto this app's built-in
-/// category id.
+/// The [TextRecognitionService] used by the scan page in production.
+///
+/// A new instance per provider read (not `keepAlive`), since
+/// [MlkitTextRecognitionService] owns a native ML Kit `TextRecognizer` that
+/// must be released with `close()` once the scan page using it is disposed,
+/// mirroring [barcodeScanner]'s lifecycle.
 
-@ProviderFor(scanAddController)
-final scanAddControllerProvider = ScanAddControllerProvider._();
+@ProviderFor(textRecognitionService)
+final textRecognitionServiceProvider = TextRecognitionServiceProvider._();
 
-/// Builds a [ScanAddController] once [OffLookupService] and
-/// [InventoryActions] are available, wired with the category mapper used to
-/// resolve a scanned product's OFF category tag onto this app's built-in
-/// category id.
+/// The [TextRecognitionService] used by the scan page in production.
+///
+/// A new instance per provider read (not `keepAlive`), since
+/// [MlkitTextRecognitionService] owns a native ML Kit `TextRecognizer` that
+/// must be released with `close()` once the scan page using it is disposed,
+/// mirroring [barcodeScanner]'s lifecycle.
 
-final class ScanAddControllerProvider
+final class TextRecognitionServiceProvider
     extends
         $FunctionalProvider<
-          AsyncValue<ScanAddController>,
-          ScanAddController,
-          FutureOr<ScanAddController>
+          TextRecognitionService,
+          TextRecognitionService,
+          TextRecognitionService
         >
-    with
-        $FutureModifier<ScanAddController>,
-        $FutureProvider<ScanAddController> {
-  /// Builds a [ScanAddController] once [OffLookupService] and
-  /// [InventoryActions] are available, wired with the category mapper used to
-  /// resolve a scanned product's OFF category tag onto this app's built-in
-  /// category id.
-  ScanAddControllerProvider._()
+    with $Provider<TextRecognitionService> {
+  /// The [TextRecognitionService] used by the scan page in production.
+  ///
+  /// A new instance per provider read (not `keepAlive`), since
+  /// [MlkitTextRecognitionService] owns a native ML Kit `TextRecognizer` that
+  /// must be released with `close()` once the scan page using it is disposed,
+  /// mirroring [barcodeScanner]'s lifecycle.
+  TextRecognitionServiceProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'scanAddControllerProvider',
+        name: r'textRecognitionServiceProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$scanAddControllerHash();
+  String debugGetCreateSourceHash() => _$textRecognitionServiceHash();
 
   @$internal
   @override
-  $FutureProviderElement<ScanAddController> $createElement(
+  $ProviderElement<TextRecognitionService> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $ProviderElement(pointer);
 
   @override
-  FutureOr<ScanAddController> create(Ref ref) {
-    return scanAddController(ref);
+  TextRecognitionService create(Ref ref) {
+    return textRecognitionService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TextRecognitionService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TextRecognitionService>(value),
+    );
   }
 }
 
-String _$scanAddControllerHash() => r'baadf9a83e889c9146a49c230ba41b0a18157f75';
+String _$textRecognitionServiceHash() =>
+    r'bc01f92c702028fbf7be253772ec9e25780b7d39';
 
 /// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
 /// wired to the same barcode scanner the preview renders and to the category

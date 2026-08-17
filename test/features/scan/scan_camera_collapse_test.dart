@@ -3,7 +3,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_fridge_manager/core/router/scan_mode.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/database_providers.dart';
 import 'package:open_fridge_manager/data/off/off_product.dart';
@@ -11,6 +10,7 @@ import 'package:open_fridge_manager/data/off/off_providers.dart';
 import 'package:open_fridge_manager/features/scan/camera/fake_barcode_scanner.dart';
 import 'package:open_fridge_manager/features/scan/scan_page.dart';
 import 'package:open_fridge_manager/features/scan/scan_providers.dart';
+import 'package:open_fridge_manager/features/scan/scan_session_state.dart';
 import 'package:open_fridge_manager/features/scan/widgets/scan_camera_preview.dart';
 import 'package:open_fridge_manager/features/scan/widgets/scan_camera_section.dart';
 import 'package:open_fridge_manager/l10n/generated/app_localizations.dart';
@@ -18,8 +18,9 @@ import 'package:open_fridge_manager/l10n/generated/app_localizations.dart';
 import '../../off/fake_off_client.dart';
 
 /// Opens an in-memory [AppDatabase] that closes its drift query streams
-/// synchronously, mirroring `scan_add_flow_test.dart`'s helper (see that
-/// file's doc comment for why this is needed).
+/// synchronously (see `test/settings/settings_page_test.dart` for why this is
+/// needed: without it, drift delays tearing a stream down by one event-loop
+/// turn, which trips `flutter_test`'s "a timer is still pending" leak check).
 AppDatabase _openScanTestDatabase() => AppDatabase.forTesting(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
 );
@@ -27,7 +28,7 @@ AppDatabase _openScanTestDatabase() => AppDatabase.forTesting(
 Future<FakeBarcodeScanner> _pumpScanPage(
   WidgetTester tester, {
   required FakeOffClient offClient,
-  ScanMode mode = ScanMode.add,
+  ScanIntent intent = ScanIntent.add,
 }) async {
   final scanner = FakeBarcodeScanner();
   final navigatorKey = GlobalKey<NavigatorState>();
@@ -47,14 +48,14 @@ Future<FakeBarcodeScanner> _pumpScanPage(
     ),
   );
   navigatorKey.currentState!.push(
-    MaterialPageRoute(builder: (context) => ScanPage(mode: mode)),
+    MaterialPageRoute(builder: (context) => ScanPage(intent: intent)),
   );
   await tester.pumpAndSettle();
   return scanner;
 }
 
 void main() {
-  group('ScanCameraSection collapse/expand', () {
+  group('ScanCameraSection collapse/expand (mode-less scan screen, ADR-10)', () {
     testWidgets(
       'before any scan, the camera fills half the body and the toggle is '
       'absent',
@@ -171,136 +172,6 @@ void main() {
           tester.getSize(find.byType(ScanCameraPreview)).height,
           greaterThan(ScanCameraSection.collapsedHeight),
         );
-      },
-    );
-
-    testWidgets(
-      'remove mode: the camera collapses while confirming a match and '
-      're-expands (icon gone) once the removal completes and the user '
-      'resets to scan another item',
-      (tester) async {
-        final scanner = FakeBarcodeScanner();
-        final navigatorKey = GlobalKey<NavigatorState>();
-        final db = AppDatabase.forTesting(
-          DatabaseConnection(
-            NativeDatabase.memory(),
-            closeStreamsSynchronously: true,
-          ),
-        );
-        addTearDown(db.close);
-        final now = DateTime(2026, 8, 13, 12);
-        await db
-            .into(db.productItems)
-            .insert(
-              ProductItemsCompanion.insert(
-                id: 'p1',
-                name: 'Whole milk',
-                categoryId: 'cat_dairy',
-                locationId: 'loc_fridge',
-                barcode: const Value('1234567890123'),
-                addedAt: now,
-                updatedAt: now,
-                sourceDeviceId: 'test-device',
-              ),
-            );
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              databaseProvider.overrideWith((ref) => db),
-              barcodeScannerProvider.overrideWith((ref) => scanner),
-            ],
-            child: MaterialApp(
-              navigatorKey: navigatorKey,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: const Scaffold(body: Center(child: Text('home'))),
-            ),
-          ),
-        );
-        navigatorKey.currentState!.push(
-          MaterialPageRoute(
-            builder: (context) => const ScanPage(mode: ScanMode.remove),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        // The barcode matches exactly one active product, so the flow moves
-        // to `confirming` — not "awaiting a barcode" (see
-        // `ScanRemoveState.isAwaitingBarcode`) — and the camera collapses.
-        scanner.emit('1234567890123');
-        await tester.pumpAndSettle();
-        expect(
-          tester.getSize(find.byType(ScanCameraPreview)).height,
-          ScanCameraSection.collapsedHeight,
-        );
-        expect(
-          find.byKey(const Key('scan_camera_toggle_button')),
-          findsOneWidget,
-        );
-
-        // Confirming the removal moves the flow to `removed`, which — like
-        // `noMatch` — is "awaiting a barcode" again: the camera re-expands
-        // and the toggle disappears on its own, before the user even taps
-        // "scan another".
-        await tester.tap(find.byKey(const Key('scan_remove_confirm_button')));
-        await tester.pumpAndSettle();
-        expect(
-          tester.getSize(find.byType(ScanCameraPreview)).height,
-          greaterThan(ScanCameraSection.collapsedHeight),
-        );
-        expect(
-          find.byKey(const Key('scan_camera_toggle_button')),
-          findsNothing,
-        );
-
-        // Resetting to scan another item (idle) keeps it that way.
-        await tester.tap(find.byKey(const Key('scan_remove_scan_another')));
-        await tester.pumpAndSettle();
-        expect(
-          tester.getSize(find.byType(ScanCameraPreview)).height,
-          greaterThan(ScanCameraSection.collapsedHeight),
-        );
-        expect(
-          find.byKey(const Key('scan_camera_toggle_button')),
-          findsNothing,
-        );
-      },
-    );
-
-    testWidgets(
-      'the bottom system inset is reserved: the save button never draws '
-      'under it',
-      (tester) async {
-        // `FakeViewPadding`/`FlutterView.padding` are expressed in physical
-        // pixels, converted to logical pixels via `devicePixelRatio` by
-        // `MediaQueryData.fromView` (see its doc comment): fix the ratio to
-        // 1 so `bottomInset` below can be compared directly against logical
-        // pixel rects (`tester.getRect`/`tester.view.physicalSize`).
-        const bottomInset = 48.0;
-        tester.view.devicePixelRatio = 1;
-        tester.view.padding = const FakeViewPadding(bottom: bottomInset);
-        addTearDown(tester.view.reset);
-
-        final offClient = FakeOffClient()
-          ..productToReturn = const OffProduct(
-            barcode: '8001505005707',
-            name: 'Whole milk',
-          );
-        final scanner = await _pumpScanPage(tester, offClient: offClient);
-
-        scanner.emit('8001505005707');
-        await tester.pumpAndSettle();
-
-        await tester.ensureVisible(find.byKey(const Key('scan_save_button')));
-        await tester.pumpAndSettle();
-
-        final screenHeight = tester.view.physicalSize.height /
-            tester.view.devicePixelRatio;
-        final saveButtonBottom = tester
-            .getRect(find.byKey(const Key('scan_save_button')))
-            .bottom;
-
-        expect(saveButtonBottom, lessThanOrEqualTo(screenHeight - bottomInset));
       },
     );
   });

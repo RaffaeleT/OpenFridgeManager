@@ -1,46 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/router/scan_mode.dart';
 import '../../domain/entities/entities.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../settings/settings_providers.dart';
 import 'camera/barcode_scanner.dart';
 import 'camera/expiry_photo_capture.dart';
-import 'scan_add_controller.dart';
 import 'scan_providers.dart';
+import 'scan_session_controller.dart';
+import 'scan_session_state.dart';
 import 'widgets/scan_camera_section.dart';
-import 'widgets/scan_expiry_body.dart';
-import 'widgets/scan_expiry_card.dart';
-import 'widgets/scan_product_card.dart';
-import 'widgets/scan_remove_body.dart';
+import 'widgets/scan_focus_panel.dart';
 
-/// Scan page, started from one of the FABs present on every page.
+/// The single, mode-less scan screen (ADR-10), started from either FAB in
+/// [FabStack] and routed as `/scan?intent=add|remove`.
 ///
 /// Layout: the top half is the camera preview with a focus rectangle (see
-/// [ScanCameraPreview]); the bottom half shows the product/expiry cards for
-/// the recognized (or manually entered) product.
+/// [ScanCameraSection]); the bottom half is [ScanFocusPanel], which renders
+/// whatever [ScanSessionState.step] the system has routed the recognized
+/// barcode/date to.
 ///
-/// # Mode support
+/// # Ownership of the barcode subscription
 ///
-/// This shell hosts all three [ScanMode]s. T7 wired up [ScanMode.add] end to
-/// end (barcode -> OFF lookup -> product/expiry cards ->
-/// [InventoryActions.add]); T9 wires up [ScanMode.remove] (barcode ->
-/// inventory match -> confirm/disambiguate -> [InventoryActions.remove], see
-/// [ScanRemoveBody]); T8 wires up [ScanMode.expiry] (barcode -> inventory
-/// match -> OCR capture -> parsed date -> confirm/correct ->
-/// [InventoryActions.setExpiry], see [ScanExpiryBody]).
-///
-/// [ScanMode.remove] and [ScanMode.expiry] each own their barcode
-/// subscription/debounce inside their body widget (see those widgets' doc
-/// comments for why they cannot reuse [_ScanPageState._onBarcodeDetected]'s
-/// "last handled barcode" check as-is, which only applies to
-/// [ScanMode.add]).
+/// Unlike the three flows this replaces, this page never subscribes to
+/// [BarcodeScanner.detections] itself: [ScanSessionController] owns that
+/// subscription for its own lifetime (see its class doc comment for why —
+/// `_lastHandledBarcode` here was one of the two defects ADR-10 fixes by
+/// construction rather than by patching an instance of it).
 class ScanPage extends ConsumerStatefulWidget {
-  const ScanPage({required this.mode, super.key});
+  /// Creates the scan page for [intent].
+  const ScanPage({required this.intent, super.key});
 
-  /// Which scan flow was requested (add / expiry / remove).
-  final ScanMode mode;
+  /// Which verb the panel leads with (see [ScanIntent]).
+  final ScanIntent intent;
 
   @override
   ConsumerState<ScanPage> createState() => _ScanPageState();
@@ -48,12 +41,6 @@ class ScanPage extends ConsumerStatefulWidget {
 
 class _ScanPageState extends ConsumerState<ScanPage>
     with WidgetsBindingObserver {
-  /// Barcode currently locked onto, to debounce repeat reads of the same
-  /// code while it stays in frame. Reset whenever the user unlocks the card
-  /// again (a deliberate "rescan"), so scanning the same product twice in a
-  /// row after editing still triggers a fresh lookup.
-  String? _lastHandledBarcode;
-
   @override
   void initState() {
     super.initState();
@@ -85,20 +72,6 @@ class _ScanPageState extends ConsumerState<ScanPage>
     super.dispose();
   }
 
-  void _onBarcodeDetected(String barcode, ScanAddController controller) {
-    if (widget.mode != ScanMode.add) {
-      // `remove` and `expiry` are handled by their own body widgets, which
-      // own their own barcode subscription/debounce (see their doc comments
-      // for why they cannot reuse this "last handled barcode" check as-is).
-      return;
-    }
-    if (barcode == _lastHandledBarcode) {
-      return;
-    }
-    _lastHandledBarcode = barcode;
-    controller.onBarcodeDetected(barcode);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -108,174 +81,161 @@ class _ScanPageState extends ConsumerState<ScanPage>
     // no state of its own beyond a throwaway `ImagePicker()`, so rebuilding it
     // on every build is safe (see its doc comment).
     final capturePhoto = createExpiryPhotoCapture(scanner: scanner);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.navScan)),
-      body: switch (widget.mode) {
-        ScanMode.add => _AddScanBody(
-          scanner: scanner,
-          capturePhoto: capturePhoto,
-          onBarcodeDetected: (barcode, controller) =>
-              _onBarcodeDetected(barcode, controller),
-        ),
-        ScanMode.remove => ScanRemoveBody(scanner: scanner),
-        ScanMode.expiry => ScanExpiryBody(
-          scanner: scanner,
-          capturePhoto: capturePhoto,
-        ),
-      },
+    final controllerAsync = ref.watch(
+      scanSessionControllerProvider(widget.intent),
     );
-  }
-}
-
-class _AddScanBody extends ConsumerWidget {
-  const _AddScanBody({
-    required this.scanner,
-    required this.capturePhoto,
-    required this.onBarcodeDetected,
-  });
-
-  final BarcodeScanner scanner;
-
-  /// Captures a still photo of the package's expiry print for OCR; passed
-  /// through to [ScanExpiryCard]. Built once per build by [_ScanPageState]
-  /// (see its doc comment for why rebuilding it is safe).
-  final Future<String?> Function() capturePhoto;
-
-  final void Function(String barcode, ScanAddController controller)
-  onBarcodeDetected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controllerAsync = ref.watch(scanAddControllerProvider);
     final categoriesAsync = ref.watch(watchCategoriesProvider);
     final locationsAsync = ref.watch(watchLocationsProvider);
 
-    return controllerAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stackTrace) => Center(child: Text('$error')),
-      data: (controller) {
-        // Subscribe to newly detected barcodes exactly once per controller
-        // instance, forwarding them to the page for debouncing.
-        return _BarcodeListener(
-          scanner: scanner,
-          onBarcode: (barcode) => onBarcodeDetected(barcode, controller),
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              return ScanCameraSection(
-                scanner: scanner,
-                collapsed: controller.state.barcode != null,
-                panel: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      ScanProductCard(
-                        controller: controller,
-                        state: controller.state,
-                        categories:
-                            categoriesAsync.value ?? const <ProductCategory>[],
-                        locations:
-                            locationsAsync.value ?? const <StorageLocation>[],
-                      ),
-                      const SizedBox(height: 12),
-                      ScanExpiryCard(
-                        controller: controller,
-                        state: controller.state,
-                        capturePhoto: capturePhoto,
-                      ),
-                      const SizedBox(height: 12),
-                      if (controller.state.saveError != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.scanSaveFailed(controller.state.saveError!),
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ),
-                      FilledButton(
-                        key: const Key('scan_save_button'),
-                        onPressed: controller.state.isSaving
-                            ? null
-                            : () => _save(context, controller),
-                        child: Text(AppLocalizations.of(context)!.scanSaveAction),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.navScan)),
+      body: controllerAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => Center(child: Text('$error')),
+        data: (controller) => ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => _ScanSessionBody(
+            scanner: scanner,
+            controller: controller,
+            capturePhoto: capturePhoto,
+            categories: categoriesAsync.value ?? const <ProductCategory>[],
+            locations: locationsAsync.value ?? const <StorageLocation>[],
           ),
-        );
-      },
+        ),
+      ),
     );
-  }
-
-  Future<void> _save(BuildContext context, ScanAddController controller) async {
-    final l10n = AppLocalizations.of(context)!;
-    final saved = await controller.save();
-    if (!context.mounted) {
-      return;
-    }
-    if (saved != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.scanSaveSuccess(saved.name))));
-      Navigator.of(context).pop();
-    }
   }
 }
 
-/// Subscribes to [BarcodeScanner.status] and [BarcodeScanner.detections] for
-/// its lifetime, so [ScanCameraPreview] rebuilds on status changes and
-/// [onBarcode] fires for every decoded barcode.
-class _BarcodeListener extends StatefulWidget {
-  const _BarcodeListener({
+/// The camera/panel split plus the undo snackbar, rebuilt on every
+/// [ScanSessionController] change.
+class _ScanSessionBody extends StatefulWidget {
+  const _ScanSessionBody({
     required this.scanner,
-    required this.onBarcode,
-    required this.child,
+    required this.controller,
+    required this.capturePhoto,
+    required this.categories,
+    required this.locations,
   });
 
   final BarcodeScanner scanner;
-  final ValueChanged<String> onBarcode;
-  final Widget child;
+  final ScanSessionController controller;
+  final Future<String?> Function() capturePhoto;
+  final List<ProductCategory> categories;
+  final List<StorageLocation> locations;
 
   @override
-  State<_BarcodeListener> createState() => _BarcodeListenerState();
+  State<_ScanSessionBody> createState() => _ScanSessionBodyState();
 }
 
-class _BarcodeListenerState extends State<_BarcodeListener> {
+class _ScanSessionBodyState extends State<_ScanSessionBody> {
+  /// The commit last shown by a snackbar, so a coalesced commit (same
+  /// item/kind run) updates the snackbar already on screen instead of
+  /// stacking a second one (see [ScanSessionController]'s `_coalesce` doc
+  /// comment: the verb *is* the commit, so every `addOne`/`removeOne`/
+  /// `commitDraft` call reaches here, coalesced or not).
+  ScanCommit? _lastShownCommit;
+
   @override
   void initState() {
     super.initState();
-    widget.scanner.status.addListener(_onStatusChanged);
-    _subscribeToDetections();
+    widget.controller.addListener(_onControllerChanged);
   }
 
-  void _subscribeToDetections() {
-    widget.scanner.detections.listen((detection) {
-      if (mounted) {
-        widget.onBarcode(detection.rawValue);
-      }
-    });
-  }
-
-  void _onStatusChanged() {
-    if (mounted) {
-      setState(() {});
+  @override
+  void didUpdateWidget(covariant _ScanSessionBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      widget.controller.addListener(_onControllerChanged);
     }
   }
 
   @override
   void dispose() {
-    widget.scanner.status.removeListener(_onStatusChanged);
+    widget.controller.removeListener(_onControllerChanged);
     super.dispose();
   }
 
+  /// Schedules [_maybeShowCommitSnackBar] for after the current frame.
+  ///
+  /// [ScaffoldMessengerState.showSnackBar] throws if called while a widget is
+  /// building, and this listener fires synchronously from
+  /// [ScanSessionController.notifyListeners] — reached from inside `build`
+  /// itself whenever the *parent* [ListenableBuilder] (in [ScanPage]) is what
+  /// rebuilds this widget in response to the very same notification. A
+  /// post-frame callback moves the call to right after the frame that
+  /// rebuild belongs to, by which point building has finished.
+  void _onControllerChanged() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _maybeShowCommitSnackBar();
+      }
+    });
+  }
+
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    final state = widget.controller.state;
+    return ScanCameraSection(
+      scanner: widget.scanner,
+      collapsed: state.step != ScanStep.hunting,
+      panel: ScanFocusPanel(
+        controller: widget.controller,
+        capturePhoto: widget.capturePhoto,
+        categories: widget.categories,
+        locations: widget.locations,
+      ),
+    );
+  }
+
+  /// Shows (or refreshes) the undo snackbar for
+  /// [ScanSessionState.lastCommit].
+  ///
+  /// Called (via a post-frame callback, see [_onControllerChanged]) on every
+  /// [ScanSessionController] notification — including a coalesced commit,
+  /// which is why this checks identity against [_lastShownCommit] rather than
+  /// only reacting to "a commit that was `null` before": a coalesced press
+  /// replaces the commit object entirely (see `_coalesce`), so this always
+  /// re-shows the snackbar with the up-to-date amount instead of leaving a
+  /// stale "1 added" on screen while three have actually landed.
+  void _maybeShowCommitSnackBar() {
+    final commit = widget.controller.state.lastCommit;
+    if (commit == null || commit == _lastShownCommit) {
+      return;
+    }
+    _lastShownCommit = commit;
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final message = switch (commit.kind) {
+      ScanCommitKind.added ||
+      ScanCommitKind.increased => l10n.scanSaveSuccess(commit.item.name),
+      ScanCommitKind.consumedPartially ||
+      ScanCommitKind.consumedFully => l10n.scanRemoveSuccess(commit.item.name),
+    };
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: l10n.scanRemoveUndo,
+            onPressed: () => _undo(messenger, l10n),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _undo(
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+  ) async {
+    final succeeded = await widget.controller.undoLastCommit();
+    _lastShownCommit = null;
+    if (!succeeded) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.scanRemoveUndoFailed)),
+      );
+    }
+  }
 }

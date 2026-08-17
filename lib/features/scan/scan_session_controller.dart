@@ -14,8 +14,7 @@ import '../../domain/repositories/product_items_repository.dart';
 import '../../domain/services/fefo_ordering.dart';
 import '../../domain/services/inventory_actions.dart';
 import 'camera/barcode_scanner.dart';
-import 'scan_add_state.dart' show ScanLookupNotice;
-import 'scan_expiry_state.dart' show ScanExpiryOcrNotice;
+import 'scan_notices.dart';
 import 'scan_session_state.dart';
 
 /// Drives the single, mode-less scan screen (ADR-10).
@@ -869,6 +868,13 @@ class ScanSessionController extends ChangeNotifier {
   /// Sets the name for the lot [ScanStep.needsInfo] is waiting on.
   void updateDraftName(String name) =>
       _update((s) => s.copyWith(draftName: name, clearError: true));
+
+  /// Sets the brand for the lot being created (`ScanProductCard`'s brand
+  /// field, expanded behind `Dettagli ›`). Open Food Facts prefills this when
+  /// it reports one; the user can still edit or add it by hand.
+  void updateDraftBrand(String brand) => _update(
+    (s) => s.copyWith(draftBrand: brand, clearDraftBrand: brand.isEmpty),
+  );
 
   /// Selects the category for the lot being created, adopting its default
   /// location when the draft has none yet.

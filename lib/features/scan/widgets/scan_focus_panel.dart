@@ -15,10 +15,8 @@ import 'scan_quantity_stepper.dart';
 /// like.
 ///
 /// An in-page panel throughout — there is deliberately no
-/// `showModalBottomSheet` anywhere in this widget, matching every other panel
-/// in this feature (`ScanRemoveBody`'s `_ScanRemovePanel`,
-/// `ScanExpiryCard`): the camera stays visible above while the panel below
-/// reacts to what it saw.
+/// `showModalBottomSheet` anywhere in this widget: the camera stays visible
+/// above while the panel below reacts to what it saw.
 class ScanFocusPanel extends StatelessWidget {
   /// Creates the panel, reading from [controller].
   const ScanFocusPanel({
@@ -398,13 +396,12 @@ class _NeedsInfoPanelState extends State<_NeedsInfoPanel> {
           ),
           if (_expanded) ...[
             const SizedBox(height: 12),
-            // Reuses the full form from the legacy Add flow (ADR-10): the
-            // draft fields on `ScanSessionState` line up with what
-            // `ScanProductCard` reads, but the two controllers are not
-            // interchangeable, so the card is fed adapter closures instead of
-            // `controller` directly.
-            _NeedsInfoDetails(
+            // Reuses `ScanProductCard` (ADR-10): the inline name field above
+            // and this card's own name field both act on the same
+            // `ScanSessionState.draftName`, kept in sync by `didUpdateWidget`.
+            ScanProductCard(
               controller: controller,
+              state: state,
               categories: widget.categories,
               locations: widget.locations,
             ),
@@ -430,70 +427,3 @@ class _NeedsInfoPanelState extends State<_NeedsInfoPanel> {
   }
 }
 
-/// The expanded form behind `Dettagli ›`, built from the same fields
-/// `ScanProductCard` shows, but driven by [ScanSessionController] rather than
-/// `ScanAddController`.
-///
-/// `ScanProductCard` takes a `ScanAddController`/`ScanAddState` pair it does
-/// not have here, so the fields are re-laid out directly instead of wrapping
-/// that widget — reusing its *shape*, not its class, since T4 must not change
-/// `ScanProductCard`'s contract for the legacy flows it still serves.
-class _NeedsInfoDetails extends StatelessWidget {
-  const _NeedsInfoDetails({
-    required this.controller,
-    required this.categories,
-    required this.locations,
-  });
-
-  final ScanSessionController controller;
-  final List<ProductCategory> categories;
-  final List<StorageLocation> locations;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final state = controller.state;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DropdownButtonFormField<String>(
-          key: const Key('scan_needs_info_category'),
-          initialValue: state.draftCategoryId,
-          decoration: InputDecoration(labelText: l10n.scanCategoryLabel),
-          items: [
-            for (final category in categories)
-              DropdownMenuItem(value: category.id, child: Text(category.name)),
-          ],
-          onChanged: (value) {
-            if (value != null) {
-              controller.selectDraftCategory(value);
-            }
-          },
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          key: const Key('scan_needs_info_location'),
-          initialValue: state.draftLocationId,
-          decoration: InputDecoration(labelText: l10n.scanLocationLabel),
-          items: [
-            for (final location in locations)
-              DropdownMenuItem(value: location.id, child: Text(location.name)),
-          ],
-          onChanged: (value) {
-            if (value != null) {
-              controller.selectDraftLocation(value);
-            }
-          },
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          key: const Key('scan_needs_info_unit'),
-          initialValue: state.draftUnit,
-          decoration: InputDecoration(labelText: l10n.scanUnitLabel),
-          onChanged: controller.updateDraftUnit,
-        ),
-      ],
-    );
-  }
-}

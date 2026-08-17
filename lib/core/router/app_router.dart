@@ -7,10 +7,10 @@ import '../../features/home/home_page.dart';
 import '../../features/inventory/inventory_page.dart';
 import '../../features/overview/overview_page.dart';
 import '../../features/scan/scan_page.dart';
+import '../../features/scan/scan_session_state.dart';
 import '../../features/settings/settings_page.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/app_shell.dart';
-import 'scan_mode.dart';
 
 part 'app_router.g.dart';
 
@@ -121,8 +121,8 @@ GoRouter appRouter(Ref ref) {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.scan,
         builder: (context, state) {
-          final mode = ScanMode.parse(state.uri.queryParameters['mode']);
-          return ScanPage(mode: mode);
+          final intent = ScanIntent.parse(state.uri.queryParameters['intent']);
+          return ScanPage(intent: intent);
         },
       ),
     ],
