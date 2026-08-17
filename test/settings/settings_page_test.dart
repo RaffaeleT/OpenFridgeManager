@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/database_providers.dart';
+import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
 import 'package:open_fridge_manager/data/secure/off_credentials_store.dart';
 import 'package:open_fridge_manager/features/settings/settings_page.dart';
 import 'package:open_fridge_manager/l10n/generated/app_localizations.dart';
@@ -158,9 +159,8 @@ void main() {
       await _pumpSettingsPage(tester);
       await _ensureVisible(tester, find.text('Dairy'));
 
-      final dairyTile = find.ancestor(
-        of: find.text('Dairy'),
-        matching: find.byType(ListTile),
+      final dairyTile = find.byKey(
+        const Key('settings_category_${BuiltInCategoryIds.dairy}'),
       );
       await tester.tap(
         find.descendant(
