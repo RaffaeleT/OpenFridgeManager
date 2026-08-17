@@ -5,6 +5,7 @@ import '../../domain/entities/entities.dart';
 import '../../domain/repositories/product_items_repository.dart';
 import '../../domain/repositories/status_rules_repository.dart';
 import '../../domain/services/expiry_status_service.dart';
+import '../../domain/services/fefo_ordering.dart';
 import '../../domain/services/inventory_actions.dart';
 import '../../domain/services/inventory_query_service.dart';
 import 'scan_remove_state.dart';
@@ -124,23 +125,10 @@ class ScanRemoveController extends ChangeNotifier {
           ),
         ),
     ];
-    entries.sort((a, b) {
-      final aDays = a.daysUntilExpiry;
-      final bDays = b.daysUntilExpiry;
-      if (aDays == null && bDays == null) {
-        return 0;
-      }
-      // Products without an expiry date have no meaningful "soonest to
-      // expire" position, so they always sort after every dated product
-      // rather than (incorrectly) floating to the top as if most urgent.
-      if (aDays == null) {
-        return 1;
-      }
-      if (bDays == null) {
-        return -1;
-      }
-      return aDays.compareTo(bDays);
-    });
+    // Nearest expiry first, undated last: the FEFO rule, owned by
+    // [FefoOrdering] so this flow and `ScanSessionController` provably pick
+    // the same lot (see that class's doc comment).
+    entries.sort((a, b) => FefoOrdering.compare(a.item, b.item));
     return entries;
   }
 

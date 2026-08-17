@@ -123,3 +123,161 @@ final class ScanAddControllerProvider
 }
 
 String _$scanAddControllerHash() => r'baadf9a83e889c9146a49c230ba41b0a18157f75';
+
+/// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
+/// wired to the same barcode scanner the preview renders and to the category
+/// mappings the auto-add needs.
+///
+/// Parameterized by [intent] — the `intent=add|remove` query parameter — which
+/// is an **orientation, not a mode**: it only decides which verb the panel
+/// leads with. A separate provider instance per intent is therefore harmless
+/// and, more importantly, correct: navigating from the `−` FAB while a
+/// session opened from the main FAB is still alive must not silently reuse
+/// the other one's focus.
+///
+/// A fresh instance per read (never `keepAlive`), created and disposed with
+/// the scan page, exactly like the three controllers it replaces. Disposing
+/// it is what cancels its barcode subscription, so the `ref.onDispose` below
+/// is load-bearing rather than tidiness.
+
+@ProviderFor(scanSessionController)
+final scanSessionControllerProvider = ScanSessionControllerFamily._();
+
+/// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
+/// wired to the same barcode scanner the preview renders and to the category
+/// mappings the auto-add needs.
+///
+/// Parameterized by [intent] — the `intent=add|remove` query parameter — which
+/// is an **orientation, not a mode**: it only decides which verb the panel
+/// leads with. A separate provider instance per intent is therefore harmless
+/// and, more importantly, correct: navigating from the `−` FAB while a
+/// session opened from the main FAB is still alive must not silently reuse
+/// the other one's focus.
+///
+/// A fresh instance per read (never `keepAlive`), created and disposed with
+/// the scan page, exactly like the three controllers it replaces. Disposing
+/// it is what cancels its barcode subscription, so the `ref.onDispose` below
+/// is load-bearing rather than tidiness.
+
+final class ScanSessionControllerProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ScanSessionController>,
+          ScanSessionController,
+          FutureOr<ScanSessionController>
+        >
+    with
+        $FutureModifier<ScanSessionController>,
+        $FutureProvider<ScanSessionController> {
+  /// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
+  /// wired to the same barcode scanner the preview renders and to the category
+  /// mappings the auto-add needs.
+  ///
+  /// Parameterized by [intent] — the `intent=add|remove` query parameter — which
+  /// is an **orientation, not a mode**: it only decides which verb the panel
+  /// leads with. A separate provider instance per intent is therefore harmless
+  /// and, more importantly, correct: navigating from the `−` FAB while a
+  /// session opened from the main FAB is still alive must not silently reuse
+  /// the other one's focus.
+  ///
+  /// A fresh instance per read (never `keepAlive`), created and disposed with
+  /// the scan page, exactly like the three controllers it replaces. Disposing
+  /// it is what cancels its barcode subscription, so the `ref.onDispose` below
+  /// is load-bearing rather than tidiness.
+  ScanSessionControllerProvider._({
+    required ScanSessionControllerFamily super.from,
+    required ScanIntent super.argument,
+  }) : super(
+         retry: null,
+         name: r'scanSessionControllerProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$scanSessionControllerHash();
+
+  @override
+  String toString() {
+    return r'scanSessionControllerProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ScanSessionController> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ScanSessionController> create(Ref ref) {
+    final argument = this.argument as ScanIntent;
+    return scanSessionController(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ScanSessionControllerProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$scanSessionControllerHash() =>
+    r'366cd90360f61714387a864261a2b5d1a08fab96';
+
+/// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
+/// wired to the same barcode scanner the preview renders and to the category
+/// mappings the auto-add needs.
+///
+/// Parameterized by [intent] — the `intent=add|remove` query parameter — which
+/// is an **orientation, not a mode**: it only decides which verb the panel
+/// leads with. A separate provider instance per intent is therefore harmless
+/// and, more importantly, correct: navigating from the `−` FAB while a
+/// session opened from the main FAB is still alive must not silently reuse
+/// the other one's focus.
+///
+/// A fresh instance per read (never `keepAlive`), created and disposed with
+/// the scan page, exactly like the three controllers it replaces. Disposing
+/// it is what cancels its barcode subscription, so the `ref.onDispose` below
+/// is load-bearing rather than tidiness.
+
+final class ScanSessionControllerFamily extends $Family
+    with
+        $FunctionalFamilyOverride<FutureOr<ScanSessionController>, ScanIntent> {
+  ScanSessionControllerFamily._()
+    : super(
+        retry: null,
+        name: r'scanSessionControllerProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
+  /// wired to the same barcode scanner the preview renders and to the category
+  /// mappings the auto-add needs.
+  ///
+  /// Parameterized by [intent] — the `intent=add|remove` query parameter — which
+  /// is an **orientation, not a mode**: it only decides which verb the panel
+  /// leads with. A separate provider instance per intent is therefore harmless
+  /// and, more importantly, correct: navigating from the `−` FAB while a
+  /// session opened from the main FAB is still alive must not silently reuse
+  /// the other one's focus.
+  ///
+  /// A fresh instance per read (never `keepAlive`), created and disposed with
+  /// the scan page, exactly like the three controllers it replaces. Disposing
+  /// it is what cancels its barcode subscription, so the `ref.onDispose` below
+  /// is load-bearing rather than tidiness.
+
+  ScanSessionControllerProvider call(ScanIntent intent) =>
+      ScanSessionControllerProvider._(argument: intent, from: this);
+
+  @override
+  String toString() => r'scanSessionControllerProvider';
+}

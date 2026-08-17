@@ -6,6 +6,7 @@ import '../repositories/locations_repository.dart';
 import '../repositories/product_items_repository.dart';
 import '../repositories/status_rules_repository.dart';
 import 'expiry_status_service.dart';
+import 'fefo_ordering.dart';
 
 /// A product enriched with its derived [status] and [daysUntilExpiry].
 ///
@@ -174,20 +175,10 @@ class InventoryQueryService {
       return true;
     }).toList();
 
-    filtered.sort((a, b) {
-      final aDays = a.daysUntilExpiry;
-      final bDays = b.daysUntilExpiry;
-      if (aDays == null && bDays == null) {
-        return 0;
-      }
-      if (aDays == null) {
-        return 1;
-      }
-      if (bDays == null) {
-        return -1;
-      }
-      return aDays.compareTo(bDays);
-    });
+    // Nearest expiry first, undated last — the FEFO rule, owned by
+    // [FefoOrdering] rather than restated here, so this list and the lot the
+    // scan session consumes can never disagree on which one comes first.
+    filtered.sort((a, b) => FefoOrdering.compare(a.item, b.item));
     return filtered;
   }
 
