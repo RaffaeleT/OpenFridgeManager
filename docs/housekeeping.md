@@ -30,20 +30,21 @@ Sync dei dati su google drive dell'utente
   - l'elenco riporta il nome, un pallino con lo stato, un pallino con la location
   - il tap apre la schermata di detail
 - struttura di navigazione
-  - su tutte le pagine
-    - FAB principale: avvia scansione per aggiungere (icona +)
-    - FAB secondario 1: avvia scansione per riconoscere data scadenza (icona: calendario o calendario con punto esclamativo, dimensione 70% del principale, posizione sopra al principale)
-    - FAB secondario 2: avvia scansione per rimuovere prodotto (icona -;  dimensione 70% del principale, posizione sopra al secondario 1)  
-  - scansione
+  - su tutte le pagine (`FabStack`, ADR-10: due FAB, non più tre)
+    - FAB principale: avvia la scansione con `intent=add` (icona +)
+    - FAB secondario (mini, dimensione 70% del principale, posizione sopra al principale): avvia la stessa schermata di scansione con `intent=remove` (icona -)
+    - il FAB calendario non esiste più: impostare la scadenza di un prodotto già in inventario è coperto dallo slot Scadenza dentro la scansione stessa (vedi sotto), non da un terzo FAB
+  - scansione (ADR-10: una sola schermata, rotta `/scan?intent=add|remove`; `intent` è un orientamento — decide solo quale dei due verbi è in evidenza — non una modalità: non esistono più schermate/flussi separati per aggiungere, rimuovere o solo riconoscere la data)
     - durante l'attesa di un barcode: nella metà superiore dello schermo compare il rettangolo di focus della fotocamera
     - dopo la lettura di un barcode: la fotocamera si riduce a una striscia alta 48dp con un'icona di espansione a destra (la fotocamera rimane attiva, ma il rettangolo di focus e i messaggi di stato non vengono disegnati)
     - tap sull'icona o sulla striscia alterna lo stato tra espanso e compresso
     - una nuova scansione o reset all'attesa del barcode riporta la fotocamera al formato espanso e nasconde l'icona
-    - nella metà inferiore vengono visualizzati i dati riconosciuti, editabili con il componente adeguato:
-      - una card con text box per la descrizione prodotto + combo per il tagging
-      - una card con datepicker per la data di scadenza
-      - se il prodotto è riconosciuto, l'edit è disabilitato di default, facendo tap sulla card si attiva la modalità edit;
-      - se il prodotto non è riconosciuto, la card compare automaticamente in modalità edit
+    - nella metà inferiore (`ScanFocusPanel`) il pannello segue il passo riconosciuto dal sistema (`ScanStep`), non una scelta dell'utente:
+      - nessun barcode ancora letto: solo un suggerimento
+      - barcode letto, in attesa della lookup: spinner con il barcode in chiaro
+      - barcode già in inventario: conteggio totale, prima scadenza, stepper quantità e i due verbi TOGLI/AGGIUNGI, sempre entrambi disponibili — quello coerente con `intent` è in evidenza (`FilledButton`), l'altro resta premibile (`OutlinedButton`)
+      - lotto a fuoco (dopo un commit, o barcode nuovo con dati OFF sufficienti): slot Scadenza in evidenza (scatta foto/scrivi a cifre/calendario) più lo stepper quantità
+      - barcode nuovo con dati OFF insufficienti: un solo campo (di norma il nome) con autofocus, barcode a vista; "Dettagli" espande la card prodotto completa
   - landing page/home page: elenco prodotti in scadenza
   - altra pagina: overview con tiles di riepilogo per location e stato
   - altra pagina: elenco filtrabile per location, stato, categoria

@@ -7,8 +7,8 @@ import 'barcode_scanner.dart';
 ///
 /// `null` deliberately covers *every* non-success outcome — the user backed
 /// out of the camera app, the camera permission was refused, the platform
-/// channel failed — because all of them mean the same thing to the callers
-/// ([ScanExpiryBody] and the add flow's expiry card): there is no image to run
+/// channel failed — because all of them mean the same thing to the caller
+/// ([ScanExpirySlot]): there is no image to run
 /// OCR on, show the "capture failed" notice and let the user retry or type the
 /// date by hand. Implementations must never throw (see
 /// [TextRecognitionService] for the same contract on the OCR side): a capture
@@ -19,10 +19,9 @@ typedef CaptureExpiryPhoto = Future<String?> Function();
 /// app, coordinating with [scanner] so the barcode camera and the camera app
 /// never fight over the camera hardware.
 ///
-/// The returned closure is safe to call repeatedly and from either expiry
-/// flow (the calendar flow's `ScanExpiryBody` and the add flow's expiry card);
-/// build one per [BarcodeScanner] and inject it where those widgets take their
-/// capture callback.
+/// The returned closure is safe to call repeatedly from the expiry slot of the
+/// scan panel; build one per [BarcodeScanner] and inject it where that widget
+/// takes its capture callback.
 ///
 /// # Why the barcode scanner must be paused explicitly
 ///

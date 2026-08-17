@@ -4,16 +4,15 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../camera/barcode_scanner.dart';
 import 'scan_camera_preview.dart';
 
-/// Shared shell for the top-camera/bottom-panel split used by every scan
-/// mode (`add`, `expiry`, `remove`).
+/// Shell for the top-camera/bottom-panel split of the scan screen.
 ///
 /// Before the first barcode is read, the split is 50/50, exactly like
 /// before this widget existed: no toggle icon, [ScanCameraPreview] fills the
-/// upper half. Once [collapsed] turns `true` (the mode-specific "a barcode
-/// has been read and the user is expected to work on the panel below"
-/// signal — see each body's doc comment for its own condition), the camera
+/// upper half. Once [collapsed] turns `true` ("a barcode has been read and
+/// the user is expected to work on the panel below" — the scan page derives
+/// it from the session having a barcode in hand), the camera
 /// animates down to a thin, always-live strip with a toggle icon, so the
-/// panel underneath (form, datepicker, save button…) gets the space back.
+/// panel underneath ([ScanFocusPanel]) gets the space back.
 /// The user can tap the strip (or the icon) to flip between collapsed and
 /// expanded on demand; a fresh [collapsed] signal (e.g. a reset back to
 /// "awaiting barcode") takes the decision back from the user (see
