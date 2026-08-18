@@ -318,4 +318,306 @@ void main() {
       expect(parser.parse('////....----', now: now), isNull);
     });
   });
+
+  // ==========================================================================
+  // T3 - Forme e distrattori REALI del corpus di riferimento (test/ocr/).
+  //
+  // Ogni test di questo blocco cita il file della foto da cui proviene la
+  // stringa, cosi' che il legame fra il test e l'evidenza misurata resti
+  // verificabile. Il testo usato e' quello GREZZO letto da ML Kit sul
+  // Pixel 8a, non la stringa "pulita" stampata sulla confezione.
+  //
+  // `now` e' fissato al 2026-08-18 (data di cattura del corpus) come nel
+  // banco di prova `integration_test/expiry_ocr_corpus_test.dart`.
+  // ==========================================================================
+  group('T3 corpus: forme non coperte dal parser originale', () {
+    final corpusNow = DateTime(2026, 8, 18);
+
+    test('ddmmyyyy compatto senza separatori (102819331 "24022027")', () {
+      final result = parser.parse('24022027', now: corpusNow);
+      expect(result?.date, DateTime(2027, 2, 24));
+      expect(result?.granularity, ExpiryDateGranularity.day);
+    });
+
+    test('dd mm yyyy separato da spazi (103012701 "13 10 2026")', () {
+      final result = parser.parse('13 10 2026', now: corpusNow);
+      expect(result?.date, DateTime(2026, 10, 13));
+      expect(result?.granularity, ExpiryDateGranularity.day);
+    });
+
+    test('ddmmyy compatto senza separatori (102804669, stampato "140627")', () {
+      final result = parser.parse('140627', now: corpusNow);
+      expect(result?.date, DateTime(2027, 6, 14));
+      expect(result?.granularity, ExpiryDateGranularity.day);
+    });
+
+    test('"A40627": la lettura errata di ML Kit resta senza data, perche' "'"
+        ' ricostruirla richiederebbe inventare una cifra', () {
+      // Su 102804669 ML Kit legge "A40627" invece di "140627": ha reso "14"
+      // come "A4". Nessun folding carattere-per-carattere puo' recuperarlo
+      // ("A"->"4" darebbe "440627", cioe' il giorno 44, comunque invalido);
+      // servirebbe indovinare che "A4" stia per "14", cioe' inventare una
+      // cifra che l'OCR non ha letto. Vietato da ADR-07: meglio null.
+      expect(parser.parse('A40627', now: corpusNow), isNull);
+      // Anche con il folding A->4 ipotizzato, il risultato resta null.
+      expect(parser.parse('440627', now: corpusNow), isNull);
+    });
+
+    test('mm.yyyy parziale (103517622 "03.2026") -> fine mese', () {
+      final result = parser.parse('03.2026', now: corpusNow);
+      expect(result?.date, DateTime(2026, 3, 31));
+      expect(result?.granularity, ExpiryDateGranularity.month);
+    });
+
+    test('mm.yyyy resta corretto anche accanto al lotto della stessa foto', () {
+      // 103517622 porta il lotto "086.12.4", nello stesso stile grafico
+      // della data: non deve produrre un candidato concorrente.
+      final result = parser.parse(
+        '11693 086.12.4 17 PP 03.2026',
+        now: corpusNow,
+      );
+      expect(result?.date, DateTime(2026, 3, 31));
+      expect(result?.granularity, ExpiryDateGranularity.month);
+    });
+
+    test('dd/MM/yy con anno a 2 cifre (102954649 "15/10/26")', () {
+      final result = parser.parse('15/10/26', now: corpusNow);
+      expect(result?.date, DateTime(2026, 10, 15));
+      expect(result?.granularity, ExpiryDateGranularity.day);
+    });
+
+    test('O iniziale foldata a 0 anche se isolata dai punti '
+        '(103002327 "O5.09.2026")', () {
+      final result = parser.parse('O5.09.2026', now: corpusNow);
+      expect(result?.date, DateTime(2026, 9, 5));
+      expect(result?.granularity, ExpiryDateGranularity.day);
+    });
+
+    test('data con orario concatenato dall\'OCR '
+        '(102842575 roi "31/07202617:4")', () {
+      final result = parser.parse('31/07202617:4', now: corpusNow);
+      expect(result?.date, DateTime(2026, 7, 31));
+      expect(result?.granularity, ExpiryDateGranularity.day);
+    });
+  });
+
+  group('T3 corpus: i distrattori reali non producono la data sbagliata', () {
+    final corpusNow = DateTime(2026, 8, 18);
+
+    test('lotto "260717F2" sopra la data non diventa un candidato '
+        '(102954649)', () {
+      // E' il rischio di falso positivo peggiore del corpus: letto come
+      // ddmmyy darebbe 17/07/2026, plausibilissimo. Sopravvive solo perche'
+      // il run di 6 cifre e' il PREFISSO di un token piu' lungo, quindi il
+      // vincolo \b lo esclude; e comunque l'anno "17" -> 2017 cadrebbe fuori
+      // dalla finestra di plausibilita'.
+      expect(parser.parse('260717F2', now: corpusNow), isNull);
+      expect(parser.parse('250717F2', now: corpusNow), isNull);
+      // E con la data vera accanto, vince la data vera.
+      expect(
+        parser.parse('260717F2 15/10/26', now: corpusNow)?.date,
+        DateTime(2026, 10, 15),
+      );
+      expect(
+        parser
+            .parse(
+              'CONF. IN ATP IT 06 106 CE 260717F2 15/10/26',
+              now: corpusNow,
+            )
+            ?.date,
+        DateTime(2026, 10, 15),
+      );
+    });
+
+    test('lotto "26052100" a 8 cifre e\' escluso dalla FINESTRA sull\'anno, '
+        'non dalla lunghezza', () {
+      // Argomento importante: "24022027" dimostra che una data vera puo'
+      // avere 8 cifre, quindi la lunghezza non discrimina piu'. Qui l'anno
+      // risultante e' "00" -> 2000, fuori finestra.
+      expect(parser.parse('26052100', now: corpusNow), isNull);
+    });
+
+    test('lotto "26/41353" non produce una data (102903258)', () {
+      expect(parser.parse('26/41353', now: corpusNow), isNull);
+    });
+
+    test('data di produzione con prefisso PROD non vince sulla scadenza '
+        '(102842575)', () {
+      final result = parser.parse(
+        'PROD: 05/06/2025 SCAD. 31/07/2026',
+        now: corpusNow,
+      );
+      expect(result?.date, DateTime(2026, 7, 31));
+    });
+
+    test('una data di PRODUZIONE da sola non viene restituita', () {
+      // Preferire null a una data che sappiamo essere del tipo sbagliato.
+      expect(parser.parse('PROD: 05/06/2025', now: corpusNow), isNull);
+      expect(
+        parser.parse('Data di produzione: 01/01/2026', now: corpusNow),
+        isNull,
+      );
+    });
+
+    test('produzione integra + scadenza TRONCATA dall\'OCR -> null, non la '
+        'produzione (103459070)', () {
+      // Il caso che la regola "la data piu' futura vince" sbagliava: la
+      // scadenza "Exp28/02/202" ha l'anno tagliato e non e' un candidato,
+      // percio' senza il prefisso negativo avrebbe vinto la produzione.
+      expect(
+        parser.parse('Prod 27/01/2029 Exp28/02/202', now: corpusNow),
+        isNull,
+      );
+    });
+
+    test('produzione + scadenza entrambe leggibili -> vince la scadenza '
+        '(103459070)', () {
+      final result = parser.parse(
+        'Prod 27/01/2026 EXP 28/02/2027 L6027 A 01:08',
+        now: corpusNow,
+      );
+      expect(result?.date, DateTime(2027, 2, 28));
+    });
+
+    test('tre date concorrenti: vince quella dopo il prefisso italiano lungo '
+        '(103400370)', () {
+      final result = parser.parse(
+        'Data di produzione: 01/01/2026 '
+        'Da consumarsi preferibilmente entro il: 30/09/2026',
+        now: corpusNow,
+      );
+      expect(result?.date, DateTime(2026, 9, 30));
+    });
+
+    test('rumore OCR "47/012028 ..." non produce alcuna data (102811407)', () {
+      // "012028" e' un run di 6 cifre delimitato: senza il divieto di
+      // scambio giorno/mese sulle forme compatte diventerebbe 20/01/2028,
+      // una data che sulla confezione non esiste.
+      expect(
+        parser.parse('47/012028 IMRDOPBGSVD25O RO3 03.2', now: corpusNow),
+        isNull,
+      );
+      expect(parser.parse('012028', now: corpusNow), isNull);
+    });
+
+    test('gli orari stampati accanto alla data non diventano date', () {
+      expect(parser.parse('17:45', now: corpusNow), isNull);
+      expect(parser.parse('08:46:12', now: corpusNow), isNull);
+      expect(parser.parse('31 J HLY 11:43:00', now: corpusNow), isNull);
+    });
+
+    test('i codici a barre e i lotti alfanumerici del corpus restano senza '
+        'data', () {
+      const lots = <String>[
+        '5711070903317',
+        '8001665126618',
+        'SC11135058200367',
+        '01A02187',
+        '04026',
+        '526101',
+        'L0303',
+        '086.12.4',
+        '6182.L37.3.15',
+        'L260198/770',
+        'L0C119615',
+        'L.25217',
+        '.F26056B',
+        '3103 5091',
+        'IT00447UD',
+        '2026-01-01',
+      ];
+      for (final lot in lots) {
+        expect(
+          parser.parse(lot, now: corpusNow),
+          isNull,
+          reason: 'il lotto/codice "$lot" non deve produrre una data',
+        );
+      }
+    });
+
+    test('una terna di numeri piccoli separati da spazi non e\' una data', () {
+      // Motiva l'anno a 4 cifre obbligatorio nella forma separata da spazi:
+      // con "yy" ammesso, "L 1 2 26" diventerebbe il 1 febbraio 2026.
+      expect(parser.parse('L 1 2 26', now: corpusNow), isNull);
+      expect(parser.parse('IT 06 106 CE', now: corpusNow), isNull);
+    });
+  });
+
+  group('T3: precedenza fra le forme compatte e quelle separate', () {
+    final corpusNow = DateTime(2026, 8, 18);
+
+    test('una data con separatori batte un ddmmyy compatto concorrente', () {
+      // Il compatto a 2 cifre e' l'ultima risorsa: non deve mai scavalcare
+      // una data scritta con separatori, nemmeno se e' piu' futura.
+      final result = parser.parse('15/10/26 310127', now: corpusNow);
+      expect(result?.date, DateTime(2026, 10, 15));
+    });
+
+    test('il ddmmyy compatto viene usato se e\' l\'unico candidato', () {
+      final result = parser.parse('140627', now: corpusNow);
+      expect(result?.date, DateTime(2027, 6, 14));
+    });
+
+    test('il ddmmyyyy compatto concorre alla pari e la data piu\' futura '
+        'vince', () {
+      final result = parser.parse('24022027 01/01/2026', now: corpusNow);
+      expect(result?.date, DateTime(2027, 2, 24));
+    });
+
+    test('nessuno scambio giorno/mese sulle forme compatte', () {
+      // "01202028" con scambio darebbe il 20 gennaio 2028; senza, il mese 20
+      // e' invalido e il token viene scartato.
+      expect(parser.parse('01202028', now: corpusNow), isNull);
+      // Con i separatori lo scambio resta attivo (forma US esplicita).
+      expect(
+        parser.parse('01/20/2028', now: corpusNow)?.date,
+        DateTime(2028, 1, 20),
+      );
+    });
+  });
+
+  group('T3: casi limite delle nuove forme', () {
+    final corpusNow = DateTime(2026, 8, 18);
+
+    test('la stessa data ripetuta nel testo non cambia il risultato', () {
+      // I matcher possono produrre candidati duplicati/sovrapposti (es. il
+      // compatto a 8 cifre e la forma con orario incollato): la selezione
+      // deve restare idempotente.
+      expect(
+        parser.parse('24022027 24022027', now: corpusNow)?.date,
+        DateTime(2027, 2, 24),
+      );
+      expect(
+        parser.parse('31/07202617:45', now: corpusNow)?.date,
+        DateTime(2026, 7, 31),
+      );
+    });
+
+    test('il compatto valida il giorno rispetto al mese e all\'anno', () {
+      // 2028 e' bisestile, 2027 no: la validazione non deve arrotondare.
+      expect(
+        parser.parse('29022028', now: corpusNow)?.date,
+        DateTime(2028, 2, 29),
+      );
+      expect(parser.parse('29022027', now: corpusNow), isNull);
+    });
+
+    test('giorno o mese pari a zero non sono date', () {
+      expect(parser.parse('00012027', now: corpusNow), isNull);
+      expect(parser.parse('01002027', now: corpusNow), isNull);
+    });
+
+    test('un run di cifre piu\' lungo di 8 non e\' un candidato compatto', () {
+      // Il vincolo  e' cio' che tiene fuori i codici a barre.
+      expect(parser.parse('1234567890123456', now: corpusNow), isNull);
+    });
+
+    test('la forma separata da spazi rifiuta l\'anno a 2 cifre', () {
+      expect(parser.parse('13 10 26', now: corpusNow), isNull);
+      expect(
+        parser.parse('13 10 2026', now: corpusNow)?.date,
+        DateTime(2026, 10, 13),
+      );
+    });
+  });
 }
