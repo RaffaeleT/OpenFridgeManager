@@ -1,0 +1,43 @@
+# Test di integrazione
+
+Test che richiedono un dispositivo reale (o comunque non girano sotto `flutter test`, che usa un binding "headless" senza plugin platform-channel). Al momento contiene solo il banco di prova OCR della data di scadenza.
+
+## Banco di prova OCR (`expiry_ocr_corpus_test.dart`)
+
+Misura la pipeline di riconoscimento della data di scadenza (`MlkitTextRecognitionService` + `ExpiryDateParser`) sul corpus di foto reali in [`test/ocr/`](../test/ocr/manifest.json), sia sulla foto intera (quello che l'app fa oggi) sia ritagliata sul ROI annotato nel manifest (per stimare in anticipo il beneficio del ritaglio). **Non è un gate di qualità**: non fallisce se il tasso di riconoscimento è basso, produce solo un report — vedi i commenti in testa al file per i dettagli.
+
+> **ML Kit richiede un dispositivo fisico.** `google_mlkit_text_recognition` si appoggia a un servizio nativo Android che non è disponibile (o non è rappresentativo) sotto `flutter test` né in modo affidabile sull'emulatore: esegui questo test su un telefono vero, collegato come in [`docs/dev-environment.md` §5.2/5.3](../docs/dev-environment.md#52-dispositivo-fisico-via-usb).
+
+### 1. Copia il corpus sul dispositivo
+
+Il corpus (manifest + foto) non è incluso come asset dell'app: va copiato sul dispositivo con `adb push`, in una cartella qualsiasi accessibile dall'app in test (ad es. `/sdcard/Download/`).
+
+```powershell
+adb push test\ocr /sdcard/Download/ocr_corpus
+```
+
+Verifica che sia arrivato tutto:
+
+```powershell
+adb shell ls /sdcard/Download/ocr_corpus
+```
+
+Devono comparire `manifest.json` e tutti i file `PXL_*.jpg`.
+
+### 2. Lancia il test
+
+```powershell
+flutter test integration_test\expiry_ocr_corpus_test.dart --dart-define=OCR_CORPUS_DIR=/sdcard/Download/ocr_corpus
+```
+
+Il percorso passato con `--dart-define=OCR_CORPUS_DIR=...` deve corrispondere esattamente a dove hai fatto il push al passo 1. Se lo ometti, o è vuoto, il test fallisce subito con un messaggio che rispiega questi passi.
+
+### 3. Leggi il report
+
+Il test stampa un report leggibile con `debugPrint` alla fine dell'esecuzione: tasso di successo (per condizione `full` e `roi`, in assoluto e percentuale), conteggio per classificazione (`ok`, `wrongDate`, `wrongGranularity`, `noDate`, `noText`), ripartizione per `difficulty` e per granularità attesa, l'elenco nominale dei casi `wrongDate` e `distractorMatch` (quest'ultimo è il più critico: la pipeline ha agganciato un lotto/una data di produzione invece della scadenza), e il testo grezzo riconosciuto per ogni foto.
+
+Con `flutter test`, l'output di `debugPrint` compare direttamente nel terminale che ha lanciato il comando. Se lo lanci da IDE, cerca la console "Run"/"Debug console" del test.
+
+### Nota sul "now" del parser
+
+`ExpiryDateParser.parse` accetta un `now` opzionale per rendere deterministica la finestra di plausibilità delle date; questo test lo fissa al `2026-08-18` (la data di scatto del corpus) così il risultato non dipende dalla data in cui il test viene effettivamente eseguito.

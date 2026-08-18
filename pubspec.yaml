@@ -80,9 +80,24 @@ dependencies:
   sqlite3: ^3.5.1
   flutter_localizations:
     sdk: flutter
+  # Not present even transitively (verified against pubspec.lock before this
+  # was added). Used by `integration_test/expiry_ocr_corpus_test.dart` to crop
+  # each corpus photo to its annotated ROI before handing it to
+  # `TextRecognitionService`, so the T0 baseline can quantify how much
+  # cropping alone would help before T1 builds it into the UI. Declared as a
+  # runtime dependency (not dev-only) because T2's pre-processing (grayscale/
+  # contrast/threshold) is expected to reuse it for the same crop-and-encode
+  # need in production code, not just in this test harness.
+  image: ^4.9.1
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+
+  # Imported by `integration_test/expiry_ocr_corpus_test.dart` to run as an
+  # on-device integration test (ML Kit text recognition needs the real
+  # platform channel, so it cannot run under `flutter test`).
+  integration_test:
     sdk: flutter
 
   # Imported directly by `test/backup/backup_scheduler_test.dart` to drive the
