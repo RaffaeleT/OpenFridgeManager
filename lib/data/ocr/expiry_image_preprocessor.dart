@@ -93,15 +93,19 @@ const int _jpegQuality = 100;
 /// # Cost
 ///
 /// Generating all four variants for a single ~1200x1600 photo takes roughly
-/// 50 seconds on a mid-range desktop, dominated by [img.gaussianBlur] running
-/// on the 2x-upscaled (~2400x3200) image for
-/// [ExpiryImagePreprocessVariant.v2Binarized]. This is expected to be of the
-/// same order on a phone. Any future integration into the live scan flow
-/// (where this cost lands on the user immediately after taking the photo)
-/// must budget for it explicitly — e.g. by only computing the variant(s)
-/// actually decided on, not all four, and/or by finding a cheaper blur. No
-/// attempt is made to optimize this here; it is out of scope for the
-/// measurement task this class was written for.
+/// 78 seconds on a mid-range desktop (a single variant is roughly 25
+/// seconds). The dominant cost (~97% of it) is [img.copyResize] with
+/// [img.Interpolation.cubic] inside `applyV1` — the 2x upscale that every
+/// variant is built on — not [img.gaussianBlur], which is only around 1
+/// second and is not the bottleneck. This is expected to be of the same
+/// order on a phone. Any future integration into the live scan flow (where
+/// this cost lands on the user immediately after taking the photo) must
+/// budget for it explicitly — e.g. by only computing the variant(s) actually
+/// decided on, not all four; by processing a cropped region instead of the
+/// whole photo (measured ~100x cheaper on a small ROI crop); and/or by using
+/// a cheaper interpolation or a smaller upscale factor. No attempt is made
+/// to optimize this here; it is out of scope for the measurement task this
+/// class was written for.
 class ExpiryImagePreprocessor {
   const ExpiryImagePreprocessor();
 

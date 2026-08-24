@@ -35,11 +35,12 @@
 // for the full rationale.
 //
 // IMPORTANT — cost. Generating all four variants for every corpus photo is
-// slow (see `ExpiryImagePreprocessor`'s doc comment: ~50s/photo on desktop,
-// dominated by the blur step for V2, run on a 2x-upscaled image). A 23-photo
-// corpus therefore takes on the order of 20 minutes; a larger corpus will
-// take proportionally longer. This is a deliberate trade-off for a
-// measurement run, not something this test tries to optimize.
+// slow (see `ExpiryImagePreprocessor`'s doc comment: ~78s/photo on desktop,
+// dominated by the cubic `copyResize` upscale in V1, not the blur step for
+// V2). A 23-photo corpus therefore takes on the order of 30 minutes; a
+// larger corpus will take proportionally longer. This is a deliberate
+// trade-off for a measurement run, not something this test tries to
+// optimize.
 //
 // HOW TO RUN (mirrors T0, see integration_test/README.md for the baseline
 // walkthrough):

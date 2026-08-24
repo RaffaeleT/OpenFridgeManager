@@ -10,24 +10,37 @@ Misura la pipeline di riconoscimento della data di scadenza (`MlkitTextRecogniti
 
 ### 1. Copia il corpus sul dispositivo
 
-Il corpus (manifest + foto) non è incluso come asset dell'app: va copiato sul dispositivo con `adb push`, in una cartella qualsiasi accessibile dall'app in test (ad es. `/sdcard/Download/`).
+Il corpus (manifest + foto) non è incluso come asset dell'app: va copiato sul dispositivo con `adb push`, in una cartella accessibile in lettura dal processo di test.
+
+> **Non usare `/sdcard/Download` (né `/sdcard/Android/data/...`).** L'app non dichiara permessi di storage in nessun `AndroidManifest`, e su Android 11+ il processo di test non riesce a leggere quei percorsi: il test muore subito con `PathAccessException`/`FileSystemException: Permission denied, errno = 13`, anche se il push stesso sembra riuscito. Usa `/data/local/tmp`, verificato funzionante su un build di debug perché è leggibile/attraversabile da chiunque.
 
 ```powershell
-adb push test\ocr /sdcard/Download/ocr_corpus
+adb push test\ocr /data/local/tmp/ocr_corpus
+adb shell chmod -R 777 /data/local/tmp/ocr_corpus
 ```
+
+> **Git Bash / MSYS2.** Se lanci `adb` da Git Bash, il path POSIX viene "riscritto" (es. `/data/local/tmp/...` diventa `C:/Program Files/Git/data/local/tmp/...`) e `adb` stampa comunque "1 file pushed" prima di fallire più avanti. Anteponi `MSYS2_ARG_CONV_EXCL='*'` ai comandi `adb` (non serve in PowerShell), es. `MSYS2_ARG_CONV_EXCL='*' adb push test/ocr /data/local/tmp/ocr_corpus`.
 
 Verifica che sia arrivato tutto:
 
 ```powershell
-adb shell ls /sdcard/Download/ocr_corpus
+adb shell ls /data/local/tmp/ocr_corpus
 ```
 
 Devono comparire `manifest.json` e tutti i file `PXL_*.jpg`.
 
+> **Tieni il dispositivo sveglio per tutta la durata del run.** Con lo screen timeout di default (30s) il test muore senza un'eccezione chiara e con un tempo trascorso variabile (`did not complete`). Prima di lanciare il test:
+> ```powershell
+> adb shell settings put global stay_on_while_plugged_in 7
+> adb shell settings put system screen_off_timeout 1800000
+> adb shell dumpsys deviceidle disable
+> ```
+> (`7` = AC|USB|wireless; `2`, che copre solo l'AC, non basta per un telefono collegato via USB). È stato osservato che l'impostazione può tornare al valore precedente durante il run, quindi vale la pena riverificarla. Al termine, ripristina i valori originali (tipicamente `0` per `stay_on_while_plugged_in`, `30000` per `screen_off_timeout`, e `adb shell dumpsys deviceidle enable`).
+
 ### 2. Lancia il test
 
 ```powershell
-flutter test integration_test\expiry_ocr_corpus_test.dart --dart-define=OCR_CORPUS_DIR=/sdcard/Download/ocr_corpus
+flutter test integration_test\expiry_ocr_corpus_test.dart --dart-define=OCR_CORPUS_DIR=/data/local/tmp/ocr_corpus
 ```
 
 Il percorso passato con `--dart-define=OCR_CORPUS_DIR=...` deve corrispondere esattamente a dove hai fatto il push al passo 1. Se lo ometti, o è vuoto, il test fallisce subito con un messaggio che rispiega questi passi.
@@ -48,11 +61,14 @@ Misura le quattro varianti di pre-processing prodotte da `ExpiryImagePreprocesso
 
 Funziona con qualsiasi corpus organizzato come `test/ocr/` (manifest.json + foto nella stessa cartella), non solo con quello incluso nel repository: nessun percorso è scritto nel codice.
 
-> **Attenzione al costo.** Generare le quattro varianti per ogni foto richiede circa 50 secondi a foto (dominato dal blur sull'immagine ingrandita 2x), quindi il tempo totale scala con le dimensioni del corpus: un corpus di 23 foto richiede circa 20 minuti.
+> **Attenzione al costo.** Generare le quattro varianti per ogni foto richiede circa 78 secondi a foto, dominati (~97%) dal `copyResize` con interpolazione cubica in V1 (l'upscale 2x su cui si basano tutte le varianti), non dal blur di V2; quindi il tempo totale scala con le dimensioni del corpus: un corpus di 23 foto richiede circa 30 minuti.
+
+Vale lo stesso avvertimento sul percorso del passo 1: usa `/data/local/tmp`, non `/sdcard/Download`.
 
 ```powershell
-adb push test\ocr /sdcard/Download/ocr_corpus
-flutter test integration_test\expiry_ocr_preprocess_test.dart --dart-define=OCR_CORPUS_DIR=/sdcard/Download/ocr_corpus
+adb push test\ocr /data/local/tmp/ocr_corpus
+adb shell chmod -R 777 /data/local/tmp/ocr_corpus
+flutter test integration_test\expiry_ocr_preprocess_test.dart --dart-define=OCR_CORPUS_DIR=/data/local/tmp/ocr_corpus
 ```
 
 I parametri del blur e della soglia di binarizzazione (V2) sono costanti nominate in `ExpiryImagePreprocessParams` (stesso file di `ExpiryImagePreprocessor`): il report ne stampa i valori correnti in testa, e sono l'unico punto da cambiare per rimisurare con altri valori.
