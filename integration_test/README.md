@@ -1,6 +1,6 @@
 # Test di integrazione
 
-Test che richiedono un dispositivo reale (o comunque non girano sotto `flutter test`, che usa un binding "headless" senza plugin platform-channel). Al momento contiene solo il banco di prova OCR della data di scadenza.
+Test che richiedono un dispositivo reale (o comunque non girano sotto `flutter test`, che usa un binding "headless" senza plugin platform-channel). Al momento contiene solo i banchi di prova OCR della data di scadenza.
 
 ## Banco di prova OCR (`expiry_ocr_corpus_test.dart`)
 
@@ -41,3 +41,18 @@ Con `flutter test`, l'output di `debugPrint` compare direttamente nel terminale 
 ### Nota sul "now" del parser
 
 `ExpiryDateParser.parse` accetta un `now` opzionale per rendere deterministica la finestra di plausibilità delle date; questo test lo fissa al `2026-08-18` (la data di scatto del corpus) così il risultato non dipende dalla data in cui il test viene effettivamente eseguito.
+
+## Banco di prova del pre-processing (`expiry_ocr_preprocess_test.dart`)
+
+Misura le quattro varianti di pre-processing prodotte da `ExpiryImagePreprocessor` (`lib/data/ocr/expiry_image_preprocessor.dart`: V0 foto invariata, V1 scala di grigi + upscale 2x + stiramento del contrasto, V2 = V1 + blur + binarizzazione, V3 = V1 + inversione) sullo stesso tipo di corpus del banco di prova base, riusando il codice di produzione (non una copia nel test) e stampando un report **per variante** oltre a una vista per foto di quale variante l'ha risolta. **Non è un gate di qualità e non seleziona una variante "vincente"**: la scelta di quale testo OCR usare quando le varianti danno risultati diversi è una politica sulle date candidate che va decisa a parte, guardando questo report — vedi i commenti in testa al file.
+
+Funziona con qualsiasi corpus organizzato come `test/ocr/` (manifest.json + foto nella stessa cartella), non solo con quello incluso nel repository: nessun percorso è scritto nel codice.
+
+> **Attenzione al costo.** Generare le quattro varianti per ogni foto richiede circa 50 secondi a foto (dominato dal blur sull'immagine ingrandita 2x), quindi il tempo totale scala con le dimensioni del corpus: un corpus di 23 foto richiede circa 20 minuti.
+
+```powershell
+adb push test\ocr /sdcard/Download/ocr_corpus
+flutter test integration_test\expiry_ocr_preprocess_test.dart --dart-define=OCR_CORPUS_DIR=/sdcard/Download/ocr_corpus
+```
+
+I parametri del blur e della soglia di binarizzazione (V2) sono costanti nominate in `ExpiryImagePreprocessParams` (stesso file di `ExpiryImagePreprocessor`): il report ne stampa i valori correnti in testa, e sono l'unico punto da cambiare per rimisurare con altri valori.
