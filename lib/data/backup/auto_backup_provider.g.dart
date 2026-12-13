@@ -17,9 +17,20 @@ part of 'auto_backup_provider.dart';
 /// method. That spreads a cross-cutting concern over a dozen call sites and,
 /// more importantly, silently misses any write added later — a backup feature
 /// that quietly stops covering new kinds of change is worse than one that
-/// visibly does not work. Watching drift's `product_items` update stream means
-/// *every* write is covered by construction, including ones written after this
-/// code.
+/// visibly does not work. Watching drift's update stream for the user-data
+/// tables means *every* write to them is covered by construction, including
+/// ones written after this code.
+///
+/// # Which tables, and why not all of them
+///
+/// Only `product_items`, `locations`, `categories` and `status_rules` (the
+/// tables carrying user data) schedule a backup. `app_settings` MUST stay
+/// excluded: every successful backup ends with `setLastBackupAt`, an UPDATE on
+/// `app_settings`. Reacting to it would schedule another backup after each
+/// one, forever (a self-feeding loop: 15 backups in 30 idle minutes). For the
+/// same reason a manual backup must not restart it. `off_product_cache` is
+/// excluded too: scan lookups write it and it is a disposable cache, not user
+/// data.
 ///
 /// The stream is a `tableUpdates` notification, not a query: it costs nothing
 /// per event and carries no rows, so listening to it does not add a query to
@@ -37,9 +48,20 @@ final autoBackupSchedulerProvider = AutoBackupSchedulerProvider._();
 /// method. That spreads a cross-cutting concern over a dozen call sites and,
 /// more importantly, silently misses any write added later — a backup feature
 /// that quietly stops covering new kinds of change is worse than one that
-/// visibly does not work. Watching drift's `product_items` update stream means
-/// *every* write is covered by construction, including ones written after this
-/// code.
+/// visibly does not work. Watching drift's update stream for the user-data
+/// tables means *every* write to them is covered by construction, including
+/// ones written after this code.
+///
+/// # Which tables, and why not all of them
+///
+/// Only `product_items`, `locations`, `categories` and `status_rules` (the
+/// tables carrying user data) schedule a backup. `app_settings` MUST stay
+/// excluded: every successful backup ends with `setLastBackupAt`, an UPDATE on
+/// `app_settings`. Reacting to it would schedule another backup after each
+/// one, forever (a self-feeding loop: 15 backups in 30 idle minutes). For the
+/// same reason a manual backup must not restart it. `off_product_cache` is
+/// excluded too: scan lookups write it and it is a disposable cache, not user
+/// data.
 ///
 /// The stream is a `tableUpdates` notification, not a query: it costs nothing
 /// per event and carries no rows, so listening to it does not add a query to
@@ -58,9 +80,20 @@ final class AutoBackupSchedulerProvider
   /// method. That spreads a cross-cutting concern over a dozen call sites and,
   /// more importantly, silently misses any write added later — a backup feature
   /// that quietly stops covering new kinds of change is worse than one that
-  /// visibly does not work. Watching drift's `product_items` update stream means
-  /// *every* write is covered by construction, including ones written after this
-  /// code.
+  /// visibly does not work. Watching drift's update stream for the user-data
+  /// tables means *every* write to them is covered by construction, including
+  /// ones written after this code.
+  ///
+  /// # Which tables, and why not all of them
+  ///
+  /// Only `product_items`, `locations`, `categories` and `status_rules` (the
+  /// tables carrying user data) schedule a backup. `app_settings` MUST stay
+  /// excluded: every successful backup ends with `setLastBackupAt`, an UPDATE on
+  /// `app_settings`. Reacting to it would schedule another backup after each
+  /// one, forever (a self-feeding loop: 15 backups in 30 idle minutes). For the
+  /// same reason a manual backup must not restart it. `off_product_cache` is
+  /// excluded too: scan lookups write it and it is a disposable cache, not user
+  /// data.
   ///
   /// The stream is a `tableUpdates` notification, not a query: it costs nothing
   /// per event and carries no rows, so listening to it does not add a query to
@@ -152,4 +185,4 @@ final class AutoBackupTriggerProvider
   }
 }
 
-String _$autoBackupTriggerHash() => r'07f5fc5e6a36039579b9f812784900a87c3bf838';
+String _$autoBackupTriggerHash() => r'65be3cbf73798ec65df6149535f4c4c24e0a42b3';

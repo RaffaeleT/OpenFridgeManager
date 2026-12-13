@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../db/database_providers.dart';
@@ -18,9 +19,20 @@ part 'auto_backup_provider.g.dart';
 /// method. That spreads a cross-cutting concern over a dozen call sites and,
 /// more importantly, silently misses any write added later — a backup feature
 /// that quietly stops covering new kinds of change is worse than one that
-/// visibly does not work. Watching drift's `product_items` update stream means
-/// *every* write is covered by construction, including ones written after this
-/// code.
+/// visibly does not work. Watching drift's update stream for the user-data
+/// tables means *every* write to them is covered by construction, including
+/// ones written after this code.
+///
+/// # Which tables, and why not all of them
+///
+/// Only `product_items`, `locations`, `categories` and `status_rules` (the
+/// tables carrying user data) schedule a backup. `app_settings` MUST stay
+/// excluded: every successful backup ends with `setLastBackupAt`, an UPDATE on
+/// `app_settings`. Reacting to it would schedule another backup after each
+/// one, forever (a self-feeding loop: 15 backups in 30 idle minutes). For the
+/// same reason a manual backup must not restart it. `off_product_cache` is
+/// excluded too: scan lookups write it and it is a disposable cache, not user
+/// data.
 ///
 /// The stream is a `tableUpdates` notification, not a query: it costs nothing
 /// per event and carries no rows, so listening to it does not add a query to
@@ -69,8 +81,17 @@ Future<void> autoBackupTrigger(Ref ref) async {
   final database = ref.watch(databaseProvider);
   final scheduler = ref.watch(autoBackupSchedulerProvider);
 
-  final subscription = database.tableUpdates().listen((_) {
-    scheduler.schedule();
-  });
+  final subscription = database
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([
+          database.productItems,
+          database.locations,
+          database.categories,
+          database.statusRules,
+        ]),
+      )
+      .listen((_) {
+        scheduler.schedule();
+      });
   ref.onDispose(subscription.cancel);
 }
