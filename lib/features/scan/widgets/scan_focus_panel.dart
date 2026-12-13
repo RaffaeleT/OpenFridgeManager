@@ -300,9 +300,14 @@ class _FocusedPanel extends StatelessWidget {
             dateConfirmation: state.lastDateConfirmation?.itemId == item.id
                 ? state.lastDateConfirmation
                 : null,
-            isSavingDate: state.isSaving && state.pendingDate != null,
-            onCapture: controller.recognizeExpiryDate,
-            onDatePicked: (date) => controller.onDateRecognized(date),
+            isSavingDate: state.isSaving && state.pendingDateItemId == item.id,
+            // Both carry the lot the date is being entered *for*: the camera
+            // keeps reading while the dialog/photo is open, and may move the
+            // focus before the date comes back (ADR-10, pendingDateItemId).
+            onCapture: (imagePath) =>
+                controller.recognizeExpiryDate(imagePath, forItemId: item.id),
+            onDatePicked: (date) =>
+                controller.onDateRecognized(date, forItemId: item.id),
           ),
           const SizedBox(height: 16),
           Center(

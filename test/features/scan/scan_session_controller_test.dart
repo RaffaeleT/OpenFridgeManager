@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/core/result.dart';
-import 'package:open_fridge_manager/data/db/app_database.dart';
+import 'package:open_fridge_manager/data/db/app_database.dart' hide ProductItem;
 import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
 import 'package:open_fridge_manager/data/ocr/expiry_date_parser.dart';
 import 'package:open_fridge_manager/data/ocr/fake_text_recognition_service.dart';
@@ -10,6 +12,7 @@ import 'package:open_fridge_manager/data/off/off_lookup_service.dart';
 import 'package:open_fridge_manager/data/off/off_product.dart';
 import 'package:open_fridge_manager/data/repositories/off_product_cache_repository_impl.dart';
 import 'package:open_fridge_manager/data/repositories/product_items_repository_impl.dart';
+import 'package:open_fridge_manager/domain/entities/entities.dart';
 import 'package:open_fridge_manager/domain/services/inventory_actions.dart';
 import 'package:open_fridge_manager/features/scan/camera/fake_barcode_scanner.dart';
 import 'package:open_fridge_manager/features/scan/scan_notices.dart';
@@ -954,4 +957,349 @@ void main() {
       );
     });
   });
+
+  // A date entered *for* a focused lot belongs to that lot: it may be written
+  // there, retried there, or dropped, but never land on another lot. Only a
+  // date entered with no focus at all floats to the first focus that follows
+  // (ADR-10). These tests hold a write open with a gate so the next event
+  // (a new barcode, another lot picked) lands exactly inside the window in
+  // which it is in flight — the window the misattribution lived in.
+  group('pending date binding', () {
+    late _GatedInventoryActions gatedActions;
+    late _GatedProductItems gatedItems;
+    final date = DateTime(2026, 12, 1);
+
+    setUp(() {
+      controller.dispose();
+      gatedItems = _GatedProductItems(db);
+      productItems = gatedItems;
+      gatedActions = _GatedInventoryActions(gatedItems);
+      inventoryActions = gatedActions;
+      controller = buildController();
+    });
+
+    Future<void> focusOn(String id) async {
+      await controller.onBarcodeDetected(barcode);
+      await controller.focusOnExisting(
+        controller.state.candidates.singleWhere((item) => item.id == id),
+      );
+    }
+
+    test('a write made stale by a new barcode does not leave its date behind '
+        'for the new barcode\'s lots', () async {
+      await insertLot(id: 'p1');
+      await insertLot(id: 'p2', barcodeValue: otherBarcode);
+      await focusOn('p1');
+
+      final writeGate = gatedActions.holdSetExpiryFor('p1');
+      final write = controller.onDateRecognized(date);
+      final findGate = gatedItems.holdFindByBarcodeFor(otherBarcode);
+      final scan = controller.onBarcodeDetected(otherBarcode);
+
+      // The write on p1 completes first, already stale...
+      writeGate.complete();
+      await write;
+      // ...and only then do the new barcode's lots resolve.
+      findGate.complete();
+      await scan;
+
+      expect((await productItems.findById('p1'))!.expiryDate, date);
+      expect((await productItems.findById('p2'))!.expiryDate, isNull);
+      expect(controller.state.step, ScanStep.choosing);
+      expect(controller.state.focus, isNull);
+      expect(controller.state.pendingDate, isNull);
+      expect(controller.state.isSaving, isFalse);
+    });
+
+    test('a new barcode resolving while the write is still in flight does not '
+        'pick the date up either', () async {
+      await insertLot(id: 'p1');
+      await insertLot(id: 'p2', barcodeValue: otherBarcode);
+      await focusOn('p1');
+
+      final writeGate = gatedActions.holdSetExpiryFor('p1');
+      final write = controller.onDateRecognized(date);
+      await controller.onBarcodeDetected(otherBarcode);
+      writeGate.complete();
+      await write;
+
+      expect((await productItems.findById('p1'))!.expiryDate, date);
+      expect((await productItems.findById('p2'))!.expiryDate, isNull);
+      expect(controller.state.focus, isNull);
+      expect(controller.state.pendingDate, isNull);
+    });
+
+    test('nor does the lot an unknown barcode auto-adds meanwhile', () async {
+      await insertLot(id: 'p1');
+      await focusOn('p1');
+      offClient.productToReturn = const OffProduct(
+        barcode: otherBarcode,
+        name: 'Greek yogurt',
+      );
+
+      final writeGate = gatedActions.holdSetExpiryFor('p1');
+      final write = controller.onDateRecognized(date);
+      await controller.onBarcodeDetected(otherBarcode);
+      writeGate.complete();
+      await write;
+
+      final created = controller.state.focus!.item;
+      expect(created.barcode, otherBarcode);
+      expect(created.expiryDate, isNull);
+      expect((await productItems.findById('p1'))!.expiryDate, date);
+    });
+
+    test(
+      'picking another lot of the same product while the write is in '
+      'flight neither moves the date there nor drags the focus back',
+      () async {
+        await insertLot(id: 'p1');
+        await insertLot(id: 'p2');
+        await focusOn('p1');
+
+        final writeGate = gatedActions.holdSetExpiryFor('p1');
+        final write = controller.onDateRecognized(date);
+        final p2 = (await productItems.findById('p2'))!;
+        await controller.focusOnExisting(p2);
+        writeGate.complete();
+        await write;
+
+        expect((await productItems.findById('p1'))!.expiryDate, date);
+        expect((await productItems.findById('p2'))!.expiryDate, isNull);
+        expect(controller.state.focus?.item.id, 'p2');
+        expect(controller.state.pendingDate, isNull);
+      },
+    );
+
+    test('a failed write keeps the date for a retry on the same lot only: a '
+        'different lot picked next does not receive it', () async {
+      await insertLot(id: 'p1');
+      await insertLot(id: 'p2');
+      await focusOn('p1');
+
+      gatedActions.failSetExpiryFor('p1');
+      await controller.onDateRecognized(date);
+      expect(controller.state.errorMessage, isNotNull);
+      expect(controller.state.pendingDate, date);
+
+      await controller.focusOnExisting((await productItems.findById('p2'))!);
+
+      expect((await productItems.findById('p2'))!.expiryDate, isNull);
+      expect(controller.state.pendingDate, isNull);
+    });
+
+    test('a failed write is retried by picking the same lot again', () async {
+      await insertLot(id: 'p1');
+      await focusOn('p1');
+
+      gatedActions.failSetExpiryFor('p1');
+      await controller.onDateRecognized(date);
+      gatedActions.failSetExpiryFor(null);
+
+      await controller.focusOnExisting((await productItems.findById('p1'))!);
+
+      expect((await productItems.findById('p1'))!.expiryDate, date);
+      expect(controller.state.pendingDate, isNull);
+      expect(controller.state.lastDateConfirmation?.itemId, 'p1');
+    });
+
+    test('a failed write is not carried to the next barcode\'s lot', () async {
+      await insertLot(id: 'p1');
+      await insertLot(id: 'p2', barcodeValue: otherBarcode);
+      await focusOn('p1');
+
+      gatedActions.failSetExpiryFor('p1');
+      await controller.onDateRecognized(date);
+      await controller.onBarcodeDetected(otherBarcode);
+
+      expect(controller.state.focus, isNull);
+      expect(controller.state.pendingDate, isNull);
+      expect((await productItems.findById('p2'))!.expiryDate, isNull);
+    });
+
+    test('a failed write is not copied into the new lot AGGIUNGI creates: the '
+        'new purchase has a date of its own', () async {
+      await insertLot(id: 'p1');
+      await focusOn('p1');
+
+      gatedActions.failSetExpiryFor('p1');
+      await controller.onDateRecognized(date);
+      final created = await controller.addOne();
+
+      expect(created, isNotNull);
+      expect(created!.expiryDate, isNull);
+    });
+
+    test('a focus-less date whose write on the first focus fails stays with '
+        'that lot: it does not float on to the next product', () async {
+      await insertLot(id: 'p1');
+      await insertLot(id: 'p2', barcodeValue: otherBarcode);
+      gatedActions.failSetExpiryFor('p1');
+
+      await controller.onDateRecognized(date);
+      await controller.onBarcodeDetected(barcode);
+      expect(controller.state.focus?.item.id, 'p1');
+      expect(controller.state.errorMessage, isNotNull);
+
+      await controller.onBarcodeDetected(otherBarcode);
+
+      expect((await productItems.findById('p2'))!.expiryDate, isNull);
+      expect(controller.state.pendingDate, isNull);
+    });
+
+    test('ADR-10 regression: a focus-less date entered while an older write is '
+        'still in flight is applied to the first focus that follows, and '
+        'the stale write does not clear it', () async {
+      await insertLot(id: 'p1');
+      await insertLot(id: 'p2', barcodeValue: otherBarcode);
+      await focusOn('p1');
+      final later = DateTime(2027, 2, 14);
+
+      final writeGate = gatedActions.holdSetExpiryFor('p1');
+      final write = controller.onDateRecognized(date);
+      final findGate = gatedItems.holdFindByBarcodeFor(otherBarcode);
+      final scan = controller.onBarcodeDetected(otherBarcode);
+
+      // No focus while the new barcode resolves: this date floats.
+      await controller.onDateRecognized(later);
+      expect(controller.state.pendingDate, later);
+
+      writeGate.complete();
+      await write;
+      expect(controller.state.pendingDate, later);
+
+      findGate.complete();
+      await scan;
+
+      expect((await productItems.findById('p1'))!.expiryDate, date);
+      expect((await productItems.findById('p2'))!.expiryDate, later);
+      expect(controller.state.focus?.item.id, 'p2');
+      expect(controller.state.pendingDate, isNull);
+    });
+
+    test('a date entered for a lot that lost the focus while the user was '
+        'typing it is written onto that lot, not left floating for the next '
+        'one', () async {
+      await insertLot(id: 'p1');
+      await insertLot(id: 'p2', barcodeValue: otherBarcode);
+      await focusOn('p1');
+
+      // The dialog was opened on p1; another package passed in front of the
+      // camera before the user confirmed it.
+      await controller.onBarcodeDetected(otherBarcode);
+      expect(controller.state.focus, isNull);
+      await controller.onDateRecognized(date, forItemId: 'p1');
+
+      expect((await productItems.findById('p1'))!.expiryDate, date);
+      expect(controller.state.pendingDate, isNull);
+      await controller.focusOnExisting((await productItems.findById('p2'))!);
+      expect((await productItems.findById('p2'))!.expiryDate, isNull);
+    });
+
+    test('the same package re-accepted after the debounce window while the '
+        'date was being typed: the date stays on its lot, and AGGIUNGI '
+        'does not copy it into a new one', () async {
+      await insertLot(id: 'p1');
+      await focusOn('p1');
+
+      clockNow = clockNow.add(const Duration(seconds: 4));
+      await controller.onBarcodeDetected(barcode);
+      expect(controller.state.focus, isNull);
+      await controller.onDateRecognized(date, forItemId: 'p1');
+      final created = await controller.addOne();
+
+      expect((await productItems.findById('p1'))!.expiryDate, date);
+      expect(created!.expiryDate, isNull);
+    });
+
+    test(
+      'an OCR result is bound to the lot in focus when the photo was '
+      'handed over, even if a barcode moves the focus while recognizing',
+      () async {
+        await insertLot(id: 'p1');
+        await insertLot(id: 'p2', barcodeValue: otherBarcode);
+        await focusOn('p1');
+        textRecognition.textToReturn = 'SCAD 01/12/2026';
+
+        final ocr = controller.recognizeExpiryDate('/tmp/e.jpg', now: clockNow);
+        final scan = controller.onBarcodeDetected(otherBarcode);
+        await Future.wait([ocr, scan]);
+
+        expect((await productItems.findById('p1'))!.expiryDate, date);
+        expect((await productItems.findById('p2'))!.expiryDate, isNull);
+        expect(controller.state.pendingDate, isNull);
+      },
+    );
+
+    test('ADR-10 regression: a focus-less date still lands on the lot an '
+        'unknown barcode auto-adds next', () async {
+      offClient.productToReturn = const OffProduct(
+        barcode: barcode,
+        name: 'Greek yogurt',
+      );
+
+      await controller.onDateRecognized(date);
+      await controller.onBarcodeDetected(barcode);
+
+      expect(controller.state.focus!.item.expiryDate, date);
+      expect(controller.state.pendingDate, isNull);
+    });
+  });
+}
+
+/// [InventoryActions] whose `setExpiry` can be held open or made to fail for
+/// a given lot, so a test can place another event inside the window in which
+/// a date write is in flight. Every other call goes straight through.
+class _GatedInventoryActions extends InventoryActions {
+  _GatedInventoryActions(super.repository);
+
+  final Map<String, Completer<void>> _gates = {};
+  String? _failingId;
+
+  /// Holds the next `setExpiry` on [id] until the returned completer
+  /// completes.
+  Completer<void> holdSetExpiryFor(String id) => _gates[id] = Completer<void>();
+
+  /// Makes every `setExpiry` on [id] fail without writing; `null` stops it.
+  void failSetExpiryFor(String? id) => _failingId = id;
+
+  @override
+  Future<Result<ProductItem>> setExpiry(
+    String id,
+    DateTime? expiryDate, {
+    DateTime? now,
+  }) async {
+    final gate = _gates.remove(id);
+    if (gate != null) {
+      await gate.future;
+    }
+    if (id == _failingId) {
+      return Result.failure(Failure('setExpiry on $id failed.'));
+    }
+    return super.setExpiry(id, expiryDate, now: now);
+  }
+}
+
+/// A real repository whose `findByBarcode` can be held open for a given
+/// barcode, so a test can decide which of two in-flight operations resolves
+/// first instead of relying on the database's scheduling.
+class _GatedProductItems extends ProductItemsRepositoryImpl {
+  _GatedProductItems(AppDatabase db)
+    : super(db.productItemsDao, deviceId: 'test-device');
+
+  final Map<String, Completer<void>> _gates = {};
+
+  /// Holds the next `findByBarcode` for [barcode] until the returned
+  /// completer completes.
+  Completer<void> holdFindByBarcodeFor(String barcode) =>
+      _gates[barcode] = Completer<void>();
+
+  @override
+  Future<List<ProductItem>> findByBarcode(String barcode) async {
+    final gate = _gates.remove(barcode);
+    if (gate != null) {
+      await gate.future;
+    }
+    return super.findByBarcode(barcode);
+  }
 }

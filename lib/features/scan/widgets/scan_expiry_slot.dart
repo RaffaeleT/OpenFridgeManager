@@ -163,22 +163,30 @@ class _ScanExpirySlotState extends State<ScanExpirySlot> {
     );
   }
 
+  // Each handler reads its callback *before* awaiting the photo/dialog, not
+  // after: while it is open the camera keeps reading barcodes, and if the
+  // focus moves this slot is rebuilt with the callback of the *new* lot. The
+  // date belongs to the lot the user opened the dialog on.
+
   Future<void> _capture(BuildContext context) async {
+    final onCapture = widget.onCapture;
     final imagePath = await widget.capturePhoto();
     if (imagePath == null) {
       return;
     }
-    widget.onCapture(imagePath);
+    onCapture(imagePath);
   }
 
   Future<void> _typeDate(BuildContext context) async {
+    final onDatePicked = widget.onDatePicked;
     final typed = await showManualDateDialog(context, initialDate: expiryDate);
     if (typed != null) {
-      widget.onDatePicked(typed);
+      onDatePicked(typed);
     }
   }
 
   Future<void> _pickDate(BuildContext context) async {
+    final onDatePicked = widget.onDatePicked;
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
@@ -187,7 +195,7 @@ class _ScanExpirySlotState extends State<ScanExpirySlot> {
       lastDate: DateTime(now.year + 10),
     );
     if (picked != null) {
-      widget.onDatePicked(picked);
+      onDatePicked(picked);
     }
   }
 }

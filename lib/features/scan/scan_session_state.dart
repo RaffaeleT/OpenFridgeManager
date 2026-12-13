@@ -200,6 +200,7 @@ class ScanSessionState {
     this.quantity = 1,
     this.pendingDate,
     this.pendingDateGranularity,
+    this.pendingDateItemId,
     this.draftName = '',
     this.draftBrand,
     this.draftCategoryId,
@@ -243,13 +244,40 @@ class ScanSessionState {
   /// The stepper value: how many units the next `AGGIUNGI`/`TOGLI` moves.
   final double quantity;
 
-  /// A date recognized while no lot was in focus, held until one appears.
+  /// A date recognized but not (yet) written onto a lot.
   ///
   /// This is requirement 2 of the flow: scan the barcode, then the date, and
   /// the date attaches itself to the product just inserted — even though it
   /// was read before that product existed, because the lookup and the insert
   /// are asynchronous and the user is faster than they are.
+  ///
+  /// Whether it may attach to *any* lot or only to one is
+  /// [pendingDateItemId]: read the two together, never this one alone.
   final DateTime? pendingDate;
+
+  /// The lot [pendingDate] belongs to, or `null` when it is **floating**.
+  ///
+  /// # Invariant
+  ///
+  /// - **Floating** (`null`): the date was recognized with no lot in focus.
+  ///   It is the only kind that may land on a lot it was not entered for —
+  ///   the first focus that follows, or the lot an insert creates (ADR-10,
+  ///   "data senza fuoco").
+  /// - **Bound** (an id): the date was entered for that lot, or a floating
+  ///   date has already been aimed at it (its write is in flight, or failed).
+  ///   It may only ever be written onto *that* lot id — retried by focusing
+  ///   the same lot again — and is dropped, never handed on, as soon as the
+  ///   focus leaves that lot or a new barcode is accepted.
+  ///
+  /// Without the distinction a date the user typed for lot A, still pending
+  /// because its write was in flight or had failed, looked exactly like a
+  /// focus-less one, and the next focus — lot B — silently took it.
+  final String? pendingDateItemId;
+
+  /// Whether [pendingDate] is floating, i.e. free to land on the next focus
+  /// or on the next lot inserted (see [pendingDateItemId]).
+  bool get hasFloatingPendingDate =>
+      pendingDate != null && pendingDateItemId == null;
 
   /// The granularity of [pendingDate] (exact day, or month rounded to its
   /// last day), so the UI can say "end of May 2026". `null` iff
@@ -343,6 +371,12 @@ class ScanSessionState {
   bool get hasFocus => focus != null;
 
   /// Returns a copy of this state with the given fields replaced.
+  ///
+  /// [pendingDate] and its binding change together: passing a [pendingDate]
+  /// always sets [pendingDateItemId] too — to the id given, or to `null`
+  /// (floating) when none is. A new date therefore never inherits the
+  /// binding of the one it replaces. [pendingDateItemId] alone re-binds the
+  /// current date; [clearPendingDate] clears date, granularity and binding.
   ScanSessionState copyWith({
     ScanStep? step,
     ScanIntent? intent,
@@ -354,6 +388,7 @@ class ScanSessionState {
     double? quantity,
     DateTime? pendingDate,
     ExpiryDateGranularity? pendingDateGranularity,
+    String? pendingDateItemId,
     bool clearPendingDate = false,
     String? draftName,
     String? draftBrand,
@@ -385,6 +420,10 @@ class ScanSessionState {
       pendingDateGranularity: clearPendingDate
           ? null
           : (pendingDateGranularity ?? this.pendingDateGranularity),
+      pendingDateItemId: clearPendingDate
+          ? null
+          : (pendingDateItemId ??
+                (pendingDate != null ? null : this.pendingDateItemId)),
       draftName: draftName ?? this.draftName,
       draftBrand: clearDraftBrand ? null : (draftBrand ?? this.draftBrand),
       draftCategoryId: draftCategoryId ?? this.draftCategoryId,

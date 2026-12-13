@@ -30,6 +30,9 @@ import 'scan_session_state.dart';
 /// | text [ExpiryDateParser] resolves to a plausible date | applied to the focus |
 /// | a date with no focus | held in [ScanSessionState.pendingDate], applied to the next focus |
 ///
+/// A date entered *for* a lot never lands on another one, whatever the
+/// camera does meanwhile: see [ScanSessionState.pendingDateItemId].
+///
 /// There is deliberately **no new discriminator** between "this text is a
 /// date" and "this text is something else": [ExpiryDateParser] already is
 /// exactly that judgement (plausibility window, expiry prefixes, lot-number
@@ -213,6 +216,11 @@ class ScanSessionController extends ChangeNotifier {
         clearError: true,
         clearLastCommit: true,
         clearDateConfirmation: true,
+        // A date bound to a lot of the previous barcode — its write still in
+        // flight, or failed and kept for a retry — must not survive into this
+        // one, where the next focus would take it. A floating date, read with
+        // no focus, is exactly what this barcode is meant to receive (ADR-10).
+        clearPendingDate: s.pendingDateItemId != null,
       ),
     );
 
@@ -255,8 +263,9 @@ class ScanSessionController extends ChangeNotifier {
     // land on. With several lots to choose from, the FEFO head is the one the
     // user is holding often enough — and the one every other verb here acts
     // on — that guessing anything else would be worse. With exactly one lot
-    // there is nothing to guess at all.
-    if (_state.pendingDate != null) {
+    // there is nothing to guess at all. Only a floating date may be guessed
+    // onto a lot: a bound one already belongs to a specific lot.
+    if (_state.hasFloatingPendingDate) {
       _focusOn(ScanFocus(item: candidates.first), step: ScanStep.choosing);
       await _drainPendingDate(generation);
     }
@@ -341,7 +350,7 @@ class ScanSessionController extends ChangeNotifier {
       // The pending date, if any, is applied here rather than by a follow-up
       // update: one write instead of two, and the lot is never briefly
       // visible without the date the user already provided.
-      expiryDate: _state.pendingDate,
+      expiryDate: _floatingPendingDate,
       now: now,
     );
     if (generation != _generation) {
@@ -372,6 +381,14 @@ class ScanSessionController extends ChangeNotifier {
   String _resolveLocationId(String categoryId) =>
       defaultLocationIdForCategory(categoryId) ?? _sessionLocationId;
 
+  /// The pending date a newly inserted lot may carry: only a floating one.
+  ///
+  /// A bound date belongs to a lot that already exists (see
+  /// [ScanSessionState.pendingDateItemId]); copying it into a new lot is the
+  /// same misattribution as writing it onto another existing one.
+  DateTime? get _floatingPendingDate =>
+      _state.hasFloatingPendingDate ? _state.pendingDate : null;
+
   void _focusOn(ScanFocus focus, {required ScanStep step}) {
     _sessionLocationId = focus.item.locationId;
     _update(
@@ -381,6 +398,10 @@ class ScanSessionController extends ChangeNotifier {
         // The "date saved" mark belongs to one lot: keep it only while the
         // focus stays on that same lot.
         clearDateConfirmation: s.lastDateConfirmation?.itemId != focus.item.id,
+        // So does a bound pending date: once the focus leaves its lot it is
+        // dropped, not handed to the lot now in focus.
+        clearPendingDate:
+            s.pendingDateItemId != null && s.pendingDateItemId != focus.item.id,
       ),
     );
   }
@@ -399,7 +420,16 @@ class ScanSessionController extends ChangeNotifier {
   /// Never throws: a capture/recognition failure and a "no date in the text"
   /// both report a [ScanExpiryOcrNotice] and change nothing else, leaving the
   /// user to enter the date by hand.
-  Future<void> recognizeExpiryDate(String imagePath, {DateTime? now}) async {
+  ///
+  /// [forItemId] is the lot the photo was taken for (see [onDateRecognized]);
+  /// when omitted it is the lot in focus *now*, before the recognition's
+  /// `await` gives a new barcode the chance to move the focus elsewhere.
+  Future<void> recognizeExpiryDate(
+    String imagePath, {
+    DateTime? now,
+    String? forItemId,
+  }) async {
+    final target = forItemId ?? _state.focus?.item.id;
     _update((s) => s.copyWith(isRecognizingText: true, clearOcrNotice: true));
 
     final result = await _textRecognitionService.recognizeText(imagePath);
@@ -420,6 +450,7 @@ class ScanSessionController extends ChangeNotifier {
           match.date,
           granularity: match.granularity,
           now: now,
+          forItemId: target,
         );
       case FailureResult<String>():
         _update(
@@ -433,25 +464,47 @@ class ScanSessionController extends ChangeNotifier {
 
   /// Routes a recognized (or manually entered) expiry date.
   ///
-  /// With a lot in focus the date is written to it straight away. With no
-  /// focus it is held in [ScanSessionState.pendingDate] and applied to the
-  /// first focus that appears — which is what makes "scan the barcode, then
-  /// the date" work even though the lookup and the insert have not finished
-  /// by the time the user turns the package around.
+  /// [forItemId] is the lot the date was entered *for*: the one in focus when
+  /// the user opened the dialog or took the photo. The UI passes it because
+  /// entering a date takes time during which the camera keeps reading — the
+  /// same package still in frame is re-accepted after [rescanWindow], another
+  /// one may pass by — and each accepted read moves the focus. When omitted
+  /// it is the lot in focus now.
+  ///
+  /// - With a target that is the focus, the date is written to it straight
+  ///   away, bound to it while the write is in flight.
+  /// - With a target that is no longer the focus, the date is still written
+  ///   onto the target — the lot the user meant — and never onto the lot now
+  ///   in focus (see [_writeDateOffFocus]).
+  /// - With no target at all (nothing was in focus) the date is held as a
+  ///   **floating** [ScanSessionState.pendingDate] and applied to the first
+  ///   focus that appears (ADR-10) — which is what makes "scan the barcode,
+  ///   then the date" work even though the lookup and the insert have not
+  ///   finished by the time the user turns the package around.
   Future<void> onDateRecognized(
     DateTime date, {
     ExpiryDateGranularity granularity = ExpiryDateGranularity.day,
     DateTime? now,
+    String? forItemId,
   }) async {
+    final focusId = _state.focus?.item.id;
+    final target = forItemId ?? focusId;
+    if (target != null && target != focusId) {
+      await _writeDateOffFocus(target, date, now: now);
+      return;
+    }
     _update(
       (s) => s.copyWith(
         pendingDate: date,
         pendingDateGranularity: granularity,
+        // Bound to the focus when there is one, floating otherwise; see
+        // [ScanSessionState.pendingDateItemId] for why the two must differ.
+        pendingDateItemId: target,
         clearOcrNotice: true,
         clearError: true,
       ),
     );
-    if (_state.focus == null) {
+    if (target == null) {
       return;
     }
     await _drainPendingDate(_generation, now: now);
@@ -459,22 +512,46 @@ class ScanSessionController extends ChangeNotifier {
 
   /// Writes [ScanSessionState.pendingDate] onto the focused lot and clears it.
   ///
-  /// Clearing only on success is deliberate: a failed write leaves the date
-  /// pending, so the next focus (or a retry) still carries it rather than the
-  /// user's input vanishing with an error message.
+  /// # The date never changes lot
+  ///
+  /// The date is bound to the focused lot *before* the `await`, so for as
+  /// long as the write is in flight nothing else — a new barcode's first
+  /// focus, an auto-add, `AGGIUNGI` — can mistake it for a floating date and
+  /// take it. A date already bound to another lot is not written at all.
+  ///
+  /// On failure the date stays pending, bound to this lot, so focusing the
+  /// same lot again retries it rather than the user's input vanishing with
+  /// an error message. It does **not** carry to the next focus: [_focusOn]
+  /// and [onBarcodeDetected] drop a bound date the moment the focus leaves
+  /// its lot. (The previous rule — "a failed write leaves the date pending
+  /// for the next focus" — was the misattribution itself.)
+  ///
+  /// A stale completion (a new barcode was accepted meanwhile) touches
+  /// nothing but `isSaving`: [onBarcodeDetected] already dropped the bound
+  /// date, and any date pending now is a newer one this write must not
+  /// clear.
   Future<void> _drainPendingDate(int generation, {DateTime? now}) async {
     final date = _state.pendingDate;
     final focus = _state.focus;
     if (date == null || focus == null) {
       return;
     }
+    final target = focus.item.id;
+    final boundTo = _state.pendingDateItemId;
+    if (boundTo != null && boundTo != target) {
+      // Unreachable through the public API ([_focusOn] drops such a date);
+      // kept so a future caller cannot reintroduce the migration.
+      return;
+    }
 
-    _update((s) => s.copyWith(isSaving: true, clearError: true));
-    final result = await _inventoryActions.setExpiry(
-      focus.item.id,
-      date,
-      now: now,
+    _update(
+      (s) => s.copyWith(
+        isSaving: true,
+        clearError: true,
+        pendingDateItemId: target,
+      ),
     );
+    final result = await _inventoryActions.setExpiry(target, date, now: now);
     if (generation != _generation) {
       _update((s) => s.copyWith(isSaving: false));
       return;
@@ -482,24 +559,74 @@ class ScanSessionController extends ChangeNotifier {
 
     switch (result) {
       case Success<ProductItem>(:final value):
-        _update(
-          (s) => s.copyWith(
-            isSaving: false,
-            focus: focus.withItem(value),
-            candidates: _replaceCandidate(s.candidates, value),
-            clearPendingDate: true,
-            lastDateConfirmation: ScanDateConfirmation(
-              itemId: value.id,
-              date: date,
-              serial: ++_dateConfirmationSerial,
-            ),
-          ),
-        );
+        _recordDateWritten(value, date, endsSaving: true);
       case FailureResult<ProductItem>(:final failure):
         _update(
           (s) => s.copyWith(isSaving: false, errorMessage: failure.message),
         );
     }
+  }
+
+  /// Writes [date] onto [itemId], a lot the date was entered for but that is
+  /// no longer in focus (the camera moved the focus while the user was
+  /// entering it).
+  ///
+  /// Deliberately outside [ScanSessionState.pendingDate] and `isSaving`: the
+  /// panel now shows another lot, whose verbs and expiry slot this write has
+  /// nothing to do with. Written onto the intended lot rather than dropped,
+  /// because the user did choose a date for it and dropping it would be a
+  /// silent loss they have no way to notice.
+  Future<void> _writeDateOffFocus(
+    String itemId,
+    DateTime date, {
+    DateTime? now,
+  }) async {
+    final generation = _generation;
+    _update((s) => s.copyWith(clearOcrNotice: true, clearError: true));
+    final result = await _inventoryActions.setExpiry(itemId, date, now: now);
+    if (generation != _generation) {
+      return;
+    }
+    switch (result) {
+      case Success<ProductItem>(:final value):
+        _recordDateWritten(value, date, endsSaving: false);
+      case FailureResult<ProductItem>(:final failure):
+        _update((s) => s.copyWith(errorMessage: failure.message));
+    }
+  }
+
+  /// Reflects a successful write of [date] onto [written] in the state.
+  ///
+  /// Everything is keyed on [written]'s id, never on "the focus" captured
+  /// before the write: the focus may have moved to another lot of the same
+  /// product meanwhile, and must neither jump back nor be shown a
+  /// confirmation that belongs to a different lot. The pending date is
+  /// cleared only if it is still the very date written, bound to that lot —
+  /// a newer one entered during the write is left alone.
+  void _recordDateWritten(
+    ProductItem written,
+    DateTime date, {
+    required bool endsSaving,
+  }) {
+    _update((s) {
+      final onFocus = s.focus?.item.id == written.id;
+      final settlesPending =
+          s.pendingDate == date && s.pendingDateItemId == written.id;
+      // `null` in copyWith means "unchanged", not "clear".
+      return s.copyWith(
+        isSaving: endsSaving ? false : null,
+        focus: onFocus ? s.focus!.withItem(written) : null,
+        candidates: _replaceCandidate(s.candidates, written),
+        clearPendingDate: settlesPending,
+        lastDateConfirmation: onFocus
+            ? ScanDateConfirmation(
+                itemId: written.id,
+                date: date,
+                serial: ++_dateConfirmationSerial,
+              )
+            : null,
+      );
+    });
   }
 
   /// Clears a pending date the user decided against, so it does not silently
@@ -640,7 +767,7 @@ class ScanSessionController extends ChangeNotifier {
       locationId: locationId,
       quantity: amount,
       unit: template?.unit ?? _state.draftUnit,
-      expiryDate: _state.pendingDate,
+      expiryDate: _floatingPendingDate,
       now: now,
     );
     if (generation != _generation) {
@@ -940,7 +1067,7 @@ class ScanSessionController extends ChangeNotifier {
       locationId: locationId,
       quantity: _state.quantity,
       unit: _state.draftUnit,
-      expiryDate: _state.pendingDate,
+      expiryDate: _floatingPendingDate,
       now: now,
     );
     if (generation != _generation) {

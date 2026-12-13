@@ -311,6 +311,46 @@ void main() {
       },
     );
 
+    testWidgets('a date typed for one lot lands on that lot even if the camera '
+        'auto-adds another product while the dialog is open', (tester) async {
+      final db = _openScanTestDatabase();
+      addTearDown(db.close);
+      final offClient = FakeOffClient()
+        ..productToReturn = const OffProduct(
+          barcode: '2222222222222',
+          name: 'Greek yogurt',
+        );
+      final scanner = await _pumpScanPage(tester, offClient: offClient, db: db);
+
+      scanner.emit('2222222222222');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('scan_expiry_type')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('manual_date_field')),
+        '01122027',
+      );
+      await tester.pumpAndSettle();
+
+      // The camera keeps reading under the dialog: another package passes
+      // by and is auto-added, so the panel behind the dialog now shows it.
+      offClient.productToReturn = const OffProduct(
+        barcode: '3333333333333',
+        name: 'Butter',
+      );
+      scanner.emit('3333333333333');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('manual_date_confirm')));
+      await tester.pumpAndSettle();
+
+      Future<DateTime?> expiryOf(String barcode) async => (await (db.select(
+        db.productItems,
+      )..where((t) => t.barcode.equals(barcode))).getSingle()).expiryDate;
+      expect(await expiryOf('2222222222222'), DateTime(2027, 12, 1));
+      expect(await expiryOf('3333333333333'), isNull);
+    });
+
     testWidgets(
       'the same barcode read twice, far enough apart, is not ignored a '
       'second time (regression on the legacy last-handled-barcode flag)',
