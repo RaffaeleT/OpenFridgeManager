@@ -5,10 +5,21 @@ import 'package:open_fridge_manager/data/db/database_providers.dart';
 import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
 import 'package:open_fridge_manager/domain/repositories/product_items_repository.dart';
 import 'package:open_fridge_manager/domain/services/service_providers.dart';
+import 'package:open_fridge_manager/features/inventory/inventory_filter.dart';
 import 'package:open_fridge_manager/features/inventory/inventory_page.dart';
 import 'package:open_fridge_manager/l10n/generated/app_localizations.dart';
 
 import '../test_database_helper.dart';
+
+String fieldText(WidgetTester tester, String key) => tester
+    .widget<TextField>(
+      find.descendant(
+        of: find.byKey(Key(key)),
+        matching: find.byType(TextField),
+      ),
+    )
+    .controller!
+    .text;
 
 void main() {
   group('InventoryPage', () {
@@ -165,5 +176,48 @@ void main() {
       expect(find.text('No products match these filters'), findsOneWidget);
       expect(find.text('No products'), findsOneWidget);
     });
+
+    testWidgets(
+      'labels are visible with no filter and clearing resets displayed values',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWith((ref) => openTestDatabase()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: InventoryPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Location'), findsWidgets);
+        expect(find.text('Status'), findsWidgets);
+        expect(find.text('Category'), findsWidgets);
+
+        // Filter set externally (as the Overview tile does) is displayed.
+        container
+            .read(inventoryFilterProvider.notifier)
+            .setLocation(BuiltInLocationIds.freezer);
+        await tester.pumpAndSettle();
+        expect(fieldText(tester, 'inventory_filter_location'), 'Freezer');
+        expect(find.text('Location'), findsWidgets);
+
+        await tester.tap(find.byKey(const Key('inventory_clear_filters')));
+        await tester.pumpAndSettle();
+        expect(fieldText(tester, 'inventory_filter_location'), 'All');
+        expect(find.text('Location'), findsWidgets);
+        expect(find.text('Status'), findsWidgets);
+        expect(find.text('Category'), findsWidgets);
+      },
+    );
   });
 }

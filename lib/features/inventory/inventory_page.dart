@@ -138,56 +138,56 @@ class _FilterBar extends ConsumerWidget {
         runSpacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          DropdownButton<String?>(
-            key: const Key('inventory_filter_location'),
+          _FilterMenu<String?>(
+            fieldKey: const Key('inventory_filter_location'),
+            label: l10n.inventoryFilterLocation,
             value: filter.locationId,
-            hint: Text(l10n.inventoryFilterLocation),
-            items: [
-              DropdownMenuItem<String?>(
+            entries: [
+              DropdownMenuEntry<String?>(
                 value: null,
-                child: Text(l10n.inventoryFilterAll),
+                label: l10n.inventoryFilterAll,
               ),
               for (final location in locations)
-                DropdownMenuItem<String?>(
+                DropdownMenuEntry<String?>(
                   value: location.id,
-                  child: Text(location.name),
+                  label: location.name,
                 ),
             ],
-            onChanged: (value) => notifier.setLocation(value),
+            onSelected: notifier.setLocation,
           ),
-          DropdownButton<ProductStatus?>(
-            key: const Key('inventory_filter_status'),
+          _FilterMenu<ProductStatus?>(
+            fieldKey: const Key('inventory_filter_status'),
+            label: l10n.inventoryFilterStatus,
             value: filter.status,
-            hint: Text(l10n.inventoryFilterStatus),
-            items: [
-              DropdownMenuItem<ProductStatus?>(
+            entries: [
+              DropdownMenuEntry<ProductStatus?>(
                 value: null,
-                child: Text(l10n.inventoryFilterAll),
+                label: l10n.inventoryFilterAll,
               ),
               for (final status in ProductStatus.values)
-                DropdownMenuItem<ProductStatus?>(
+                DropdownMenuEntry<ProductStatus?>(
                   value: status,
-                  child: Text(_statusLabel(l10n, status)),
+                  label: _statusLabel(l10n, status),
                 ),
             ],
-            onChanged: (value) => notifier.setStatus(value),
+            onSelected: notifier.setStatus,
           ),
-          DropdownButton<String?>(
-            key: const Key('inventory_filter_category'),
+          _FilterMenu<String?>(
+            fieldKey: const Key('inventory_filter_category'),
+            label: l10n.inventoryFilterCategory,
             value: filter.categoryId,
-            hint: Text(l10n.inventoryFilterCategory),
-            items: [
-              DropdownMenuItem<String?>(
+            entries: [
+              DropdownMenuEntry<String?>(
                 value: null,
-                child: Text(l10n.inventoryFilterAll),
+                label: l10n.inventoryFilterAll,
               ),
               for (final category in categories)
-                DropdownMenuItem<String?>(
+                DropdownMenuEntry<String?>(
                   value: category.id,
-                  child: Text(category.name),
+                  label: category.name,
                 ),
             ],
-            onChanged: (value) => notifier.setCategory(value),
+            onSelected: notifier.setCategory,
           ),
           if (!filter.isEmpty)
             TextButton(
@@ -206,4 +206,42 @@ class _FilterBar extends ConsumerWidget {
         ProductStatus.expiring => l10n.statusExpiring,
         ProductStatus.expired => l10n.statusExpired,
       };
+}
+
+/// A labelled dropdown whose label stays visible even when the value is
+/// "All" (null).
+///
+/// [DropdownMenu] only reads `initialSelection` when created, so the widget is
+/// re-keyed by the current value: external changes (Overview tile, "clear")
+/// rebuild it with the right selection.
+class _FilterMenu<T> extends StatelessWidget {
+  const _FilterMenu({
+    required this.fieldKey,
+    required this.label,
+    required this.value,
+    required this.entries,
+    required this.onSelected,
+  });
+
+  final Key fieldKey;
+  final String label;
+  final T value;
+  final List<DropdownMenuEntry<T>> entries;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return KeyedSubtree(
+      key: ValueKey<Object?>(value),
+      child: DropdownMenu<T>(
+        key: fieldKey,
+        width: 152,
+        label: Text(label),
+        initialSelection: value,
+        requestFocusOnTap: false,
+        dropdownMenuEntries: entries,
+        onSelected: (selected) => onSelected(selected as T),
+      ),
+    );
+  }
 }
