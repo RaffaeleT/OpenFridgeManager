@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/entities.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/undo_snack_bar.dart';
 import '../settings/settings_providers.dart';
 import 'camera/barcode_scanner.dart';
 import 'camera/expiry_photo_capture.dart';
@@ -218,6 +219,8 @@ class _ScanSessionBodyState extends State<_ScanSessionBody> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
+          persist: false,
+          duration: kUndoSnackBarDuration,
           action: SnackBarAction(
             label: l10n.scanRemoveUndo,
             onPressed: () => _undo(messenger, l10n),

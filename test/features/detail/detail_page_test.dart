@@ -9,6 +9,7 @@ import 'package:open_fridge_manager/domain/repositories/product_items_repository
 import 'package:open_fridge_manager/domain/services/service_providers.dart';
 import 'package:open_fridge_manager/features/detail/detail_page.dart';
 import 'package:open_fridge_manager/l10n/generated/app_localizations.dart';
+import 'package:open_fridge_manager/shared/undo_snack_bar.dart';
 
 import '../test_database_helper.dart';
 
@@ -159,6 +160,40 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(await repository.findById(item.id), isNotNull);
+      },
+    );
+
+    testWidgets(
+      'the remove Undo snackbar auto-dismisses instead of persisting',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWith((ref) => openTestDatabase()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final actions = await container.read(inventoryActionsProvider.future);
+        final added = await actions.add(
+          const NewProductItem(
+            name: 'Milk',
+            categoryId: BuiltInCategoryIds.dairy,
+            locationId: BuiltInLocationIds.fridge,
+          ),
+        );
+        final item = added.valueOrNull!;
+
+        await _pumpDetailPage(tester, container, item.id);
+
+        await tester.tap(find.byKey(const Key('detail_remove')));
+        await tester.pumpAndSettle();
+        expect(find.text('Undo'), findsOneWidget);
+
+        // Past the display duration plus the exit animation.
+        await tester.pump(kUndoSnackBarDuration + const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Undo'), findsNothing);
       },
     );
 

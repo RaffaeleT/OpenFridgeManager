@@ -13,6 +13,7 @@ import 'package:open_fridge_manager/features/scan/camera/fake_barcode_scanner.da
 import 'package:open_fridge_manager/features/scan/scan_page.dart';
 import 'package:open_fridge_manager/features/scan/scan_providers.dart';
 import 'package:open_fridge_manager/features/scan/scan_session_state.dart';
+import 'package:open_fridge_manager/shared/undo_snack_bar.dart';
 import 'package:open_fridge_manager/l10n/generated/app_localizations.dart';
 
 import '../../off/fake_off_client.dart';
@@ -103,14 +104,35 @@ void main() {
 
         // No tap happened between the scan and this assertion: the row is
         // already in `focused`.
-        expect(
-          find.byKey(const Key('scan_focused_title')),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('scan_focused_title')), findsOneWidget);
         final title = tester.widget<Text>(
           find.byKey(const Key('scan_focused_title')),
         );
         expect(title.data, contains('Whole milk'));
+      },
+    );
+
+    testWidgets(
+      'the Undo snackbar shown after a commit auto-dismisses instead of '
+      'persisting (SnackBar.persist defaults to true when it has an action)',
+      (tester) async {
+        final offClient = FakeOffClient()
+          ..productToReturn = const OffProduct(
+            barcode: '8001505005707',
+            name: 'Whole milk',
+            categoriesTags: ['en:dairies'],
+          );
+        final scanner = await _pumpScanPage(tester, offClient: offClient);
+
+        scanner.emit('8001505005707');
+        await tester.pumpAndSettle();
+        expect(find.text('Undo'), findsOneWidget);
+
+        // Past the display duration plus the exit animation.
+        await tester.pump(kUndoSnackBarDuration + const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Undo'), findsNothing);
       },
     );
 
@@ -128,10 +150,7 @@ void main() {
         scanner.emit('0000000000000');
         await tester.pumpAndSettle();
 
-        expect(
-          find.byKey(const Key('scan_needs_info_name')),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('scan_needs_info_name')), findsOneWidget);
         expect(find.textContaining('0000000000000'), findsOneWidget);
 
         await tester.enterText(
@@ -175,10 +194,7 @@ void main() {
         scanner.emit(barcode);
         await tester.pumpAndSettle();
 
-        expect(
-          find.byKey(const Key('scan_choosing_summary')),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('scan_choosing_summary')), findsOneWidget);
         // `find.byKey` matches both `_VerbButton` (the key's original owner)
         // and the concrete `FilledButton`/`OutlinedButton` it forwards the
         // same key to, hence `findsWidgets` (>=1) rather than `findsOneWidget`
@@ -262,10 +278,7 @@ void main() {
         await tester.tap(find.byKey(const Key('manual_date_confirm')));
         await tester.pumpAndSettle();
 
-        expect(
-          find.textContaining(DateFormatMatcher.expected),
-          findsOneWidget,
-        );
+        expect(find.textContaining(DateFormatMatcher.expected), findsOneWidget);
       },
     );
 
@@ -286,10 +299,7 @@ void main() {
 
         scanner.emit(barcode);
         await tester.pumpAndSettle();
-        expect(
-          find.byKey(const Key('scan_choosing_summary')),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('scan_choosing_summary')), findsOneWidget);
 
         // The debounce window is measured against the real wall clock
         // (`ScanSessionController`'s injected clock defaults to

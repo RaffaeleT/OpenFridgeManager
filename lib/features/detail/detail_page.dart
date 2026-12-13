@@ -7,6 +7,7 @@ import '../../domain/repositories/product_items_repository.dart';
 import '../../domain/services/expiry_status_service.dart';
 import '../../domain/services/service_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/undo_snack_bar.dart';
 import '../../shared/widgets/expiry_text.dart';
 import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/location_dot.dart';
@@ -399,10 +400,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
   }
 
   Future<void> _typeExpiryDate(BuildContext context) async {
-    final typed = await showManualDateDialog(
-      context,
-      initialDate: _expiryDate,
-    );
+    final typed = await showManualDateDialog(context, initialDate: _expiryDate);
     if (typed != null && mounted) {
       setState(() => _expiryDate = typed);
     }
@@ -480,6 +478,8 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
         messenger.showSnackBar(
           SnackBar(
             content: Text(l10n.detailRemoved(value.name)),
+            persist: false,
+            duration: kUndoSnackBarDuration,
             action: SnackBarAction(
               label: l10n.detailUndo,
               onPressed: () =>
