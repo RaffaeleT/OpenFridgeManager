@@ -787,22 +787,27 @@ class SyncEngine {
   static Result<SyncReport> _fail(SyncFailureReason reason, String message) =>
       Result.failure(_failure(reason, message));
 
-  static Failure _failure(SyncFailureReason reason, String message) =>
-      Failure(message, cause: reason);
+  static Failure _failure(
+    SyncFailureReason reason,
+    String message, [
+    SyncHttpError? http,
+  ]) => Failure(message, cause: reason, details: http);
 
   static Failure _failureFrom(Object error) {
     return switch (error) {
-      SyncTransportException(:final kind, :final message) => _failure(
-        switch (kind) {
-          SyncTransportFailure.notFound => SyncFailureReason.notFound,
-          SyncTransportFailure.accessDenied => SyncFailureReason.accessDenied,
-          SyncTransportFailure.authorizationRequired =>
-            SyncFailureReason.authorizationRequired,
-          SyncTransportFailure.network => SyncFailureReason.network,
-          SyncTransportFailure.unexpected => SyncFailureReason.unexpected,
-        },
-        message,
-      ),
+      SyncTransportException(:final kind, :final message, :final http) =>
+        _failure(
+          switch (kind) {
+            SyncTransportFailure.notFound => SyncFailureReason.notFound,
+            SyncTransportFailure.accessDenied => SyncFailureReason.accessDenied,
+            SyncTransportFailure.authorizationRequired =>
+              SyncFailureReason.authorizationRequired,
+            SyncTransportFailure.network => SyncFailureReason.network,
+            SyncTransportFailure.unexpected => SyncFailureReason.unexpected,
+          },
+          message,
+          http,
+        ),
       PantryPayloadException(:final problem, :final message) => _failure(
         switch (problem) {
           PantryPayloadProblem.tooNew => SyncFailureReason.payloadTooNew,

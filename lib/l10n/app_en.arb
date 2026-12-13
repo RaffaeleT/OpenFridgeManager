@@ -1319,6 +1319,19 @@
   "@sharingErrorUnexpected": {
     "description": "Settings/Sharing: anything else"
   },
+  "sharingErrorDetails": "Technical details: {details}",
+  "@sharingErrorDetails": {
+    "description": "Settings/Sharing: added under an access error; details are untranslated HTTP status, Drive reason, account and scope",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingCopyDetails": "Copy details",
+  "@sharingCopyDetails": {
+    "description": "Settings/Sharing: copies the technical details of an error"
+  },
   "backupRestoreConfirmShared": "You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.",
   "@backupRestoreConfirmShared": {
     "description": "Restore confirmation: extra paragraph for a pantry member"

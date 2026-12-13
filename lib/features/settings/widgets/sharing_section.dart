@@ -132,6 +132,14 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
           null => null,
           final error => _reasonOfError(error),
         };
+    final technical = failure == null
+        ? null
+        : _technicalDetails(
+            failure,
+            status.failure != null
+                ? _httpOfFailure(status.lastResult!.failureOrNull!)
+                : _httpOfError(file.error!),
+          );
 
     return [
       Text(key: const Key('sharing_status'), switch (info) {
@@ -152,6 +160,7 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
           _errorMessage(failure),
           style: TextStyle(color: theme.colorScheme.error),
         ),
+        if (technical != null) _detailsText(technical),
       ],
       const SizedBox(height: 8),
       Wrap(
@@ -258,6 +267,9 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
       ...switch (members) {
         AsyncValue(hasError: true, :final error?) => [
           Text(_errorMessage(_reasonOfError(error))),
+          if (_technicalDetails(_reasonOfError(error), _httpOfError(error))
+              case final technical?)
+            _detailsText(technical),
           TextButton(
             onPressed: () =>
                 ref.invalidate(pantryMembersProvider(member.fileId)),
@@ -334,11 +346,74 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     }
   }
 
-  void _say(String message) {
+  /// Shows [message]. With [technical] details the snack bar stays until
+  /// closed, so that they can be read and copied.
+  void _say(String message, {String? technical}) {
     ScaffoldMessenger.of(context)
       // The latest outcome, not the queue of the previous ones.
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        technical == null
+            ? SnackBar(content: Text(message))
+            : SnackBar(
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [Text(message), _detailsText(technical)],
+                ),
+                showCloseIcon: true,
+                action: SnackBarAction(
+                  label: _l10n.sharingCopyDetails,
+                  onPressed: () => _copy(technical),
+                ),
+              ),
+      );
+  }
+
+  /// Says [message] for [failure], with its technical details if it has any.
+  void _sayFailure(String message, Failure failure) => _say(
+    message,
+    technical: _technicalDetails(
+      _reasonOfFailure(failure),
+      _httpOfFailure(failure),
+    ),
+  );
+
+  Widget _detailsText(String technical) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: SelectableText(
+      key: const Key('sharing_error_details'),
+      technical,
+      style: const TextStyle(fontSize: 12),
+    ),
+  );
+
+  /// What tells apart the causes behind one message of an access error: the
+  /// HTTP answer, the account asking and the scope asked for. `null` for the
+  /// other errors.
+  String? _technicalDetails(SyncFailureReason reason, SyncHttpError? http) {
+    switch (reason) {
+      case SyncFailureReason.notFound ||
+          SyncFailureReason.accessDenied ||
+          SyncFailureReason.authorizationRequired ||
+          SyncFailureReason.unexpected:
+        break;
+      default:
+        return null;
+    }
+    final email = ref.read(googleAuthServiceProvider).currentAccount?.email;
+    final scopes = ref
+        .read(pantryScopesProvider)
+        .map((scope) => scope.split('/').last);
+    return _l10n.sharingErrorDetails(
+      [
+        if (http != null) 'HTTP ${http.statusCode}',
+        if (http != null && http.reasons.isNotEmpty)
+          'reason: ${http.reasons.join(', ')}',
+        if (email != null) 'account: $email',
+        'scope: ${scopes.join(', ')}',
+      ].join(' · '),
+    );
   }
 
   /// Shows the error of [result]; returns its value, or `null` on failure.
@@ -347,7 +422,7 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
       case Success<T>(:final value):
         return value;
       case FailureResult<T>(:final failure):
-        _say(_errorMessage(_reasonOfFailure(failure)));
+        _sayFailure(_errorMessage(_reasonOfFailure(failure)), failure);
         return null;
     }
   }
@@ -544,7 +619,7 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     }
     final failure = result.failureOrNull;
     if (failure != null) {
-      _say(_removalErrorMessage(_reasonOfFailure(failure)));
+      _sayFailure(_removalErrorMessage(_reasonOfFailure(failure)), failure);
       return;
     }
     ref.invalidate(pantryMembersProvider(member.fileId));
@@ -593,6 +668,14 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     final cause = failure.cause;
     return cause is SyncFailureReason ? cause : SyncFailureReason.unexpected;
   }
+
+  SyncHttpError? _httpOfFailure(Failure failure) {
+    final details = failure.details;
+    return details is SyncHttpError ? details : null;
+  }
+
+  SyncHttpError? _httpOfError(Object error) =>
+      error is SyncTransportException ? error.http : null;
 
   /// The reason behind an error of a Drive provider.
   SyncFailureReason _reasonOfError(Object error) =>

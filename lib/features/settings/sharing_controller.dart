@@ -126,7 +126,7 @@ class SharingController {
       return Result.success(await operation(membership));
     } on SyncTransportException catch (e) {
       return Result.failure(
-        Failure(e.message, cause: syncFailureReasonOf(e.kind)),
+        Failure(e.message, cause: syncFailureReasonOf(e.kind), details: e.http),
       );
     } on Object catch (e) {
       return Result.failure(Failure('$e', cause: SyncFailureReason.unexpected));

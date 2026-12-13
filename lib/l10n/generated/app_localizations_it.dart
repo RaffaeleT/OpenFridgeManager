@@ -989,6 +989,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'L’operazione sulla dispensa condivisa non è riuscita.';
 
   @override
+  String sharingErrorDetails(String details) {
+    return 'Dettagli tecnici: $details';
+  }
+
+  @override
+  String get sharingCopyDetails => 'Copia dettagli';
+
+  @override
   String get backupRestoreConfirmShared =>
       'Sei in una dispensa condivisa: il ripristino riporta indietro il dispositivo, non la dispensa. La sincronizzazione successiva riporta le versioni più recenti della dispensa, e gli elementi ripristinati che la dispensa non ha mai visto vengono condivisi.';
 

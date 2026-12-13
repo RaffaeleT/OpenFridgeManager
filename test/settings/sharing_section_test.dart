@@ -14,6 +14,7 @@ import 'package:open_fridge_manager/data/google/google_auth_providers.dart';
 import 'package:open_fridge_manager/data/google/google_auth_service.dart';
 import 'package:open_fridge_manager/data/google/google_scopes.dart';
 import 'package:open_fridge_manager/data/sync/drive_pantry_membership.dart';
+import 'package:open_fridge_manager/data/sync/drive_sync_transport.dart';
 import 'package:open_fridge_manager/data/sync/pantry_payload.dart';
 import 'package:open_fridge_manager/data/sync/sync_providers.dart';
 import 'package:open_fridge_manager/data/sync/sync_scheduler_provider.dart';
@@ -22,6 +23,7 @@ import 'package:open_fridge_manager/features/settings/backup_destination_control
 import 'package:open_fridge_manager/features/settings/widgets/sharing_section.dart';
 import 'package:open_fridge_manager/l10n/generated/app_localizations.dart';
 
+import '../backup/fake_drive_server.dart';
 import '../google/fake_google_auth_service.dart';
 import '../sync/sync_test_support.dart';
 
@@ -33,6 +35,7 @@ class _FakeMembership implements DrivePantryMembership {
   bool cancelAuthorize = false;
   bool ownedByMe = true;
   SyncTransportFailure? readFailure;
+  SyncHttpError? readHttp;
   SyncTransportFailure? trashFailure;
   SyncTransportFailure? removeFailure;
   final List<DrivePantryMember> members = <DrivePantryMember>[
@@ -76,7 +79,7 @@ class _FakeMembership implements DrivePantryMembership {
     calls++;
     final failure = readFailure;
     if (failure != null) {
-      throw SyncTransportException(failure);
+      throw SyncTransportException(failure, '', readHttp);
     }
     return _file(fileId, ownedByMe: ownedByMe);
   }
@@ -188,6 +191,8 @@ void main() {
     WidgetTester tester, {
     bool available = true,
     List<String>? scopes,
+    GoogleAuthService? auth,
+    SyncTransport? drive,
   }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
@@ -205,9 +210,9 @@ void main() {
       overrides: [
         databaseProvider.overrideWith((ref) => database),
         googleAuthServiceProvider.overrideWithValue(
-          FakeGoogleAuthService(isAvailable: available),
+          auth ?? FakeGoogleAuthService(isAvailable: available),
         ),
-        syncTransportProvider.overrideWithValue(transport),
+        syncTransportProvider.overrideWithValue(drive ?? transport),
         drivePantryMembershipProvider.overrideWithValue(membership),
         backupDestinationControllerProvider.overrideWithValue(backup),
         if (scopes != null) pantryScopesProvider.overrideWithValue(scopes),
@@ -604,6 +609,103 @@ void main() {
       findsOneWidget,
     );
     expect(await memberOf(), isNull);
+    await finish(tester);
+  });
+
+  /// Joins through the real Drive transport over [server], as
+  /// `child@example.com`.
+  Future<void> joinOnDrive(WidgetTester tester, FakeDriveServer server) async {
+    final auth = FakeGoogleAuthService(
+      account: const GoogleAccount(id: '2', email: 'child@example.com'),
+    );
+    await auth.connect();
+    await pump(
+      tester,
+      auth: auth,
+      drive: DriveSyncTransport(tokens: auth, httpClientFactory: server.client),
+      scopes: pantryScopesFor('full'),
+    );
+    await joinWithCode(tester, 'a-file-id-nobody-shared');
+  }
+
+  testWidgets('join refused with 404: the details say so, and can be copied', (
+    tester,
+  ) async {
+    await joinOnDrive(tester, FakeDriveServer());
+
+    expect(find.textContaining('no longer accessible'), findsOneWidget);
+    const details =
+        'Technical details: HTTP 404 · reason: notFound · '
+        'account: child@example.com · scope: drive';
+    expect(
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('sharing_error_details')),
+          )
+          .data,
+      details,
+    );
+    // Stays until closed.
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy details'));
+    await tester.pumpAndSettle();
+    expect(clipboard, details);
+    await finish(tester);
+  });
+
+  testWidgets('join refused with 403: the details carry the reason only', (
+    tester,
+  ) async {
+    final server = FakeDriveServer()
+      ..forcedStatus = 403
+      ..forcedReason = 'appNotAuthorizedToFile';
+
+    await joinOnDrive(tester, server);
+
+    expect(find.textContaining('no longer accessible'), findsOneWidget);
+    expect(
+      find.text(
+        'Technical details: HTTP 403 · reason: appNotAuthorizedToFile · '
+        'account: child@example.com · scope: drive',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Forced error'), findsNothing);
+    expect(find.textContaining('token-1'), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('a failed read of the pantry file shows the details under the '
+      'error', (tester) async {
+    await pump(tester);
+    membership
+      ..readFailure = SyncTransportFailure.accessDenied
+      ..readHttp = const SyncHttpError(403, {'insufficientFilePermissions'});
+
+    await tap(tester, 'sharing_create');
+
+    expect(find.byKey(const Key('sharing_error')), findsOneWidget);
+    // No account connected in the fake: the email is left out.
+    expect(
+      find.text(
+        'Technical details: HTTP 403 · reason: insufficientFilePermissions · '
+        'scope: drive.file',
+      ),
+      findsOneWidget,
+    );
+    await finish(tester);
+  });
+
+  testWidgets('a network error has no technical details', (tester) async {
+    await pump(tester);
+    await tap(tester, 'sharing_create');
+    transport.failWith = SyncTransportFailure.network;
+
+    await tap(tester, 'sharing_sync_now');
+
+    expect(find.byKey(const Key('sharing_error')), findsOneWidget);
+    expect(find.byKey(const Key('sharing_error_details')), findsNothing);
     await finish(tester);
   });
 

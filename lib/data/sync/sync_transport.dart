@@ -69,16 +69,32 @@ enum SyncTransportFailure {
   unexpected,
 }
 
+/// The HTTP answer behind a failure, reduced to what may be shown to the user
+/// as a technical detail: never a token, a header or a body.
+class SyncHttpError {
+  /// Creates a description.
+  const SyncHttpError(this.statusCode, [this.reasons = const <String>{}]);
+
+  /// HTTP status.
+  final int statusCode;
+
+  /// The server's `reason`s.
+  final Set<String> reasons;
+}
+
 /// A failed [SyncTransport] operation.
 class SyncTransportException implements Exception {
   /// Creates a failure of [kind].
-  const SyncTransportException(this.kind, [this.message = '']);
+  const SyncTransportException(this.kind, [this.message = '', this.http]);
 
   /// What went wrong, as far as the engine is concerned.
   final SyncTransportFailure kind;
 
   /// Diagnostic detail, never shown to the user as is.
   final String message;
+
+  /// The HTTP answer, when there was one.
+  final SyncHttpError? http;
 
   @override
   String toString() => 'SyncTransportException(${kind.name}): $message';

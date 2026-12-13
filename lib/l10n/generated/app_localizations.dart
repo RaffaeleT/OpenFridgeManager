@@ -1741,6 +1741,18 @@ abstract class AppLocalizations {
   /// **'The operation on the shared pantry failed.'**
   String get sharingErrorUnexpected;
 
+  /// Settings/Sharing: added under an access error; details are untranslated HTTP status, Drive reason, account and scope
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details: {details}'**
+  String sharingErrorDetails(String details);
+
+  /// Settings/Sharing: copies the technical details of an error
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get sharingCopyDetails;
+
   /// Restore confirmation: extra paragraph for a pantry member
   ///
   /// In en, this message translates to:

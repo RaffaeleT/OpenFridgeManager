@@ -77,7 +77,7 @@ final class FailureResult<T> extends Result<T> {
 
 /// Describes why an operation failed.
 final class Failure {
-  const Failure(this.message, {this.cause});
+  const Failure(this.message, {this.cause, this.details});
 
   /// A human-readable (or loggable) description of what went wrong.
   final String message;
@@ -85,13 +85,19 @@ final class Failure {
   /// The underlying exception/error that caused this failure, if any.
   final Object? cause;
 
+  /// Structured diagnostic data that goes with [cause], if any.
+  final Object? details;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Failure && other.message == message && other.cause == cause);
+      (other is Failure &&
+          other.message == message &&
+          other.cause == cause &&
+          other.details == details);
 
   @override
-  int get hashCode => Object.hash(message, cause);
+  int get hashCode => Object.hash(message, cause, details);
 
   @override
   String toString() =>

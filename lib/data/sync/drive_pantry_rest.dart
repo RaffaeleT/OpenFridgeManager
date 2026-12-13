@@ -154,7 +154,13 @@ class DrivePantryRest {
       _ when isNetworkError(cause) => SyncTransportFailure.network,
       _ => SyncTransportFailure.unexpected,
     };
-    return SyncTransportException(kind, 'Failed to $what: $cause');
+    return SyncTransportException(
+      kind,
+      'Failed to $what: $cause',
+      cause is DriveHttpException
+          ? SyncHttpError(cause.statusCode, cause.reasons)
+          : null,
+    );
   }
 
   /// Reasons of answers that a later attempt can get past.

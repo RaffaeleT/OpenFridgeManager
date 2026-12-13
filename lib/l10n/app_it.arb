@@ -295,6 +295,8 @@
   "sharingErrorNetwork": "Google Drive non è raggiungibile. Riprova più tardi.",
   "sharingErrorBusy": "È in corso un ripristino. Riprova quando è terminato.",
   "sharingErrorUnexpected": "L’operazione sulla dispensa condivisa non è riuscita.",
+  "sharingErrorDetails": "Dettagli tecnici: {details}",
+  "sharingCopyDetails": "Copia dettagli",
   "backupRestoreConfirmShared": "Sei in una dispensa condivisa: il ripristino riporta indietro il dispositivo, non la dispensa. La sincronizzazione successiva riporta le versioni più recenti della dispensa, e gli elementi ripristinati che la dispensa non ha mai visto vengono condivisi.",
   "taxonomyDeletedName": "{name} (eliminata)",
   "detailCategoryDeleted": "Questa categoria è stata eliminata: scegline un’altra.",

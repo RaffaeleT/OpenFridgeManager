@@ -980,6 +980,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The operation on the shared pantry failed.';
 
   @override
+  String sharingErrorDetails(String details) {
+    return 'Technical details: $details';
+  }
+
+  @override
+  String get sharingCopyDetails => 'Copy details';
+
+  @override
   String get backupRestoreConfirmShared =>
       'You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.';
 
