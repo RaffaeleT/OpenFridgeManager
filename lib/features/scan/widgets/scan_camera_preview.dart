@@ -138,10 +138,7 @@ class _FocusOverlay extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            l10n.scanFocusHint,
-            style: const TextStyle(color: Colors.white),
-          ),
+          Text(l10n.scanFocusHint, style: const TextStyle(color: Colors.white)),
         ],
       ),
     );

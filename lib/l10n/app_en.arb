@@ -901,5 +901,13 @@
   "scanExpiryCalendarAction": "Calendar",
   "@scanExpiryCalendarAction": {
     "description": "Scan (mode-less session, expiry slot): button that opens the calendar date picker"
+  },
+  "scanExpiryDateSaved": "Expiry date saved",
+  "@scanExpiryDateSaved": {
+    "description": "Scan (expiry slot): inline confirmation, also announced to screen readers, shown after the expiry date was written onto the lot"
+  },
+  "scanExpiryDateSaving": "Saving expiry date",
+  "@scanExpiryDateSaving": {
+    "description": "Scan (expiry slot): semantic label of the small progress indicator shown while the expiry date is being written"
   }
 }

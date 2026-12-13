@@ -658,4 +658,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanExpiryCalendarAction => 'Calendar';
+
+  @override
+  String get scanExpiryDateSaved => 'Expiry date saved';
+
+  @override
+  String get scanExpiryDateSaving => 'Saving expiry date';
 }

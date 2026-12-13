@@ -157,6 +157,31 @@ class ScanCommit {
   bool get undoRestoresRow => kind == ScanCommitKind.consumedFully;
 }
 
+/// Proof that an expiry date was written onto a lot, for the inline "saved"
+/// feedback in the expiry slot.
+///
+/// [serial] is monotonically increasing per session, so the UI can tell a
+/// *new* confirmation from the previous one even when the very same date is
+/// set twice on the same lot (same [itemId], same [date]): the highlight
+/// animation and the accessibility announcement key off it.
+class ScanDateConfirmation {
+  /// Creates a confirmation.
+  const ScanDateConfirmation({
+    required this.itemId,
+    required this.date,
+    required this.serial,
+  });
+
+  /// The lot the date was written onto.
+  final String itemId;
+
+  /// The date that was written.
+  final DateTime date;
+
+  /// Monotonic counter, unique per confirmation within a session.
+  final int serial;
+}
+
 /// State of the mode-less scan session (ADR-10).
 ///
 /// Immutable, replaced wholesale on every transition, with explicit `clearX`
@@ -185,6 +210,7 @@ class ScanSessionState {
     this.isRecognizingText,
     this.ocrNotice,
     this.isSaving = false,
+    this.lastDateConfirmation,
     this.errorMessage,
   });
 
@@ -271,6 +297,11 @@ class ScanSessionState {
   /// commits twice.
   final bool isSaving;
 
+  /// Set when the last expiry date was successfully written onto the focused
+  /// lot; cleared when the focus moves elsewhere. Drives the inline "date
+  /// saved" feedback. Never set on a failed or stale write.
+  final ScanDateConfirmation? lastDateConfirmation;
+
   /// User-presentable message for the last failed operation, if any.
   final String? errorMessage;
 
@@ -338,6 +369,8 @@ class ScanSessionState {
     ScanExpiryOcrNotice? ocrNotice,
     bool clearOcrNotice = false,
     bool? isSaving,
+    ScanDateConfirmation? lastDateConfirmation,
+    bool clearDateConfirmation = false,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -364,6 +397,9 @@ class ScanSessionState {
       isRecognizingText: isRecognizingText ?? this.isRecognizingText,
       ocrNotice: clearOcrNotice ? null : (ocrNotice ?? this.ocrNotice),
       isSaving: isSaving ?? this.isSaving,
+      lastDateConfirmation: clearDateConfirmation
+          ? null
+          : (lastDateConfirmation ?? this.lastDateConfirmation),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }

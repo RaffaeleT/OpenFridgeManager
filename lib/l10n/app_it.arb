@@ -205,5 +205,7 @@
   "scanQuantityStepperLabel": "{quantity} {unit}",
   "scanDetailsLink": "Dettagli",
   "scanExpiryTypeAction": "Scrivi",
-  "scanExpiryCalendarAction": "Calendario"
+  "scanExpiryCalendarAction": "Calendario",
+  "scanExpiryDateSaved": "Data registrata",
+  "scanExpiryDateSaving": "Salvataggio della data"
 }

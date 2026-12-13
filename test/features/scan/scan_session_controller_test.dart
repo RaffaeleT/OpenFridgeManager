@@ -108,7 +108,10 @@ void main() {
       expect(controller.state.barcode, barcode);
       expect(controller.state.focus?.item.expiryDate, DateTime(2026, 12, 1));
       expect(await productItems.findById('p1'), isNotNull);
-      expect((await productItems.findById('p1'))!.expiryDate, DateTime(2026, 12, 1));
+      expect(
+        (await productItems.findById('p1'))!.expiryDate,
+        DateTime(2026, 12, 1),
+      );
       expect(controller.state.pendingDate, isNull);
     });
 
@@ -124,21 +127,30 @@ void main() {
       expect(textRecognition.recognizedPaths, ['/tmp/expiry.jpg']);
       expect(controller.state.isRecognizingText, isFalse);
       expect(controller.state.ocrNotice, isNull);
-      expect((await productItems.findById('p1'))!.expiryDate, DateTime(2027, 3, 25));
+      expect(
+        (await productItems.findById('p1'))!.expiryDate,
+        DateTime(2027, 3, 25),
+      );
     });
 
-    test('text with no plausible date changes nothing but the notice', () async {
-      await insertLot(id: 'p1');
-      await controller.onBarcodeDetected(barcode);
-      await controller.focusOnExisting(controller.state.candidates.single);
+    test(
+      'text with no plausible date changes nothing but the notice',
+      () async {
+        await insertLot(id: 'p1');
+        await controller.onBarcodeDetected(barcode);
+        await controller.focusOnExisting(controller.state.candidates.single);
 
-      textRecognition.textToReturn = 'Ingredients: milk, salt. L2450123456';
-      await controller.recognizeExpiryDate('/tmp/expiry.jpg', now: clockNow);
+        textRecognition.textToReturn = 'Ingredients: milk, salt. L2450123456';
+        await controller.recognizeExpiryDate('/tmp/expiry.jpg', now: clockNow);
 
-      expect(controller.state.ocrNotice, ScanExpiryOcrNotice.noDateRecognized);
-      expect(controller.state.pendingDate, isNull);
-      expect((await productItems.findById('p1'))!.expiryDate, isNull);
-    });
+        expect(
+          controller.state.ocrNotice,
+          ScanExpiryOcrNotice.noDateRecognized,
+        );
+        expect(controller.state.pendingDate, isNull);
+        expect((await productItems.findById('p1'))!.expiryDate, isNull);
+      },
+    );
 
     test('an OCR failure reports captureFailed without throwing', () async {
       textRecognition.failureToReturn = const Failure('recognizer exploded');
@@ -165,7 +177,10 @@ void main() {
 
       expect(controller.state.focus?.item.id, 'p1');
       expect(controller.state.pendingDate, isNull);
-      expect((await productItems.findById('p1'))!.expiryDate, DateTime(2027, 1, 31));
+      expect(
+        (await productItems.findById('p1'))!.expiryDate,
+        DateTime(2027, 1, 31),
+      );
     });
 
     test('scanning an unknown barcode after a date auto-adds the lot already '
@@ -322,17 +337,19 @@ void main() {
   });
 
   group('choosing: an already-known barcode', () {
-    test('the header count is the total across lots, not the lot count',
-        () async {
-      await insertLot(id: 'a', name: 'Yogurt', quantity: 3);
-      await insertLot(id: 'b', name: 'Yogurt', quantity: 2);
+    test(
+      'the header count is the total across lots, not the lot count',
+      () async {
+        await insertLot(id: 'a', name: 'Yogurt', quantity: 3);
+        await insertLot(id: 'b', name: 'Yogurt', quantity: 2);
 
-      await controller.onBarcodeDetected(barcode);
+        await controller.onBarcodeDetected(barcode);
 
-      expect(controller.state.step, ScanStep.choosing);
-      expect(controller.state.totalQuantity, 5);
-      expect(controller.state.candidates, hasLength(2));
-    });
+        expect(controller.state.step, ScanStep.choosing);
+        expect(controller.state.totalQuantity, 5);
+        expect(controller.state.candidates, hasLength(2));
+      },
+    );
 
     test('AGGIUNGI creates a new lot, cloning name/category/location/unit '
         'from the existing one but not its expiry date', () async {
@@ -444,56 +461,65 @@ void main() {
       expect((await productItems.findById('later'))!.quantity, 5);
     });
 
-    test('a partial consumption keeps the lot and records the pre-quantity',
-        () async {
-      await insertLot(id: 'a', name: 'Yogurt', quantity: 5);
-      await controller.onBarcodeDetected(barcode);
-      controller.setQuantity(2);
+    test(
+      'a partial consumption keeps the lot and records the pre-quantity',
+      () async {
+        await insertLot(id: 'a', name: 'Yogurt', quantity: 5);
+        await controller.onBarcodeDetected(barcode);
+        controller.setQuantity(2);
 
-      final outcome = await controller.removeOne();
+        final outcome = await controller.removeOne();
 
-      expect(outcome!.wasRemoved, isFalse);
-      expect(outcome.after!.quantity, 3);
-      expect(controller.state.lastCommit!.kind, ScanCommitKind.consumedPartially);
-      expect(controller.state.lastCommit!.previousQuantity, 5);
-    });
+        expect(outcome!.wasRemoved, isFalse);
+        expect(outcome.after!.quantity, 3);
+        expect(
+          controller.state.lastCommit!.kind,
+          ScanCommitKind.consumedPartially,
+        );
+        expect(controller.state.lastCommit!.previousQuantity, 5);
+      },
+    );
 
-    test('with nothing to consume it is a no-op, never a "consume everything"',
-        () async {
-      await controller.onBarcodeDetected(otherBarcode);
-      // Unknown barcode with no OFF match: nothing in `candidates`.
-      expect(controller.state.fefoLot, isNull);
-      expect(controller.state.consumableQuantity, 0);
+    test(
+      'with nothing to consume it is a no-op, never a "consume everything"',
+      () async {
+        await controller.onBarcodeDetected(otherBarcode);
+        // Unknown barcode with no OFF match: nothing in `candidates`.
+        expect(controller.state.fefoLot, isNull);
+        expect(controller.state.consumableQuantity, 0);
 
-      expect(await controller.removeOne(), isNull);
-    });
+        expect(await controller.removeOne(), isNull);
+      },
+    );
   });
 
   group('unknown barcode', () {
-    test('a complete OFF lookup auto-adds with zero taps and lands in focused',
-        () async {
-      offClient.productToReturn = const OffProduct(
-        barcode: barcode,
-        name: 'Greek yogurt',
-        brand: 'Acme',
-        categoriesTags: ['en:dairies'],
-      );
-      controller.categoryIdForOffTag = (tag) =>
-          tag == 'en:dairies' ? 'cat_dairy' : null;
-      controller.defaultLocationIdForCategory = (id) =>
-          id == 'cat_dairy' ? 'loc_fridge' : null;
+    test(
+      'a complete OFF lookup auto-adds with zero taps and lands in focused',
+      () async {
+        offClient.productToReturn = const OffProduct(
+          barcode: barcode,
+          name: 'Greek yogurt',
+          brand: 'Acme',
+          categoriesTags: ['en:dairies'],
+        );
+        controller.categoryIdForOffTag = (tag) =>
+            tag == 'en:dairies' ? 'cat_dairy' : null;
+        controller.defaultLocationIdForCategory = (id) =>
+            id == 'cat_dairy' ? 'loc_fridge' : null;
 
-      await controller.onBarcodeDetected(barcode);
+        await controller.onBarcodeDetected(barcode);
 
-      expect(controller.state.step, ScanStep.focused);
-      final created = controller.state.focus!.item;
-      expect(created.name, 'Greek yogurt');
-      expect(created.brand, 'Acme');
-      expect(created.categoryId, 'cat_dairy');
-      expect(created.locationId, 'loc_fridge');
-      expect(await productItems.findByBarcode(barcode), hasLength(1));
-      expect(controller.state.lastCommit!.kind, ScanCommitKind.added);
-    });
+        expect(controller.state.step, ScanStep.focused);
+        final created = controller.state.focus!.item;
+        expect(created.name, 'Greek yogurt');
+        expect(created.brand, 'Acme');
+        expect(created.categoryId, 'cat_dairy');
+        expect(created.locationId, 'loc_fridge');
+        expect(await productItems.findByBarcode(barcode), hasLength(1));
+        expect(controller.state.lastCommit!.kind, ScanCommitKind.added);
+      },
+    );
 
     test('an unmapped OFF category falls back to `other` and to the session '
         'location, which starts at the fridge', () async {
@@ -552,7 +578,10 @@ void main() {
 
     test('an OFF hit with a blank name also stops at needsInfo rather than '
         'inserting an unnamed lot', () async {
-      offClient.productToReturn = const OffProduct(barcode: barcode, name: '  ');
+      offClient.productToReturn = const OffProduct(
+        barcode: barcode,
+        name: '  ',
+      );
 
       await controller.onBarcodeDetected(barcode);
 
@@ -560,23 +589,25 @@ void main() {
       expect(await productItems.findByBarcode(barcode), isEmpty);
     });
 
-    test('commitDraft creates the lot once the one missing field is filled',
-        () async {
-      offClient.failureToReturn = const Failure(
-        'not found',
-        cause: OffFailureReason.notFound,
-      );
-      await controller.onBarcodeDetected(barcode);
+    test(
+      'commitDraft creates the lot once the one missing field is filled',
+      () async {
+        offClient.failureToReturn = const Failure(
+          'not found',
+          cause: OffFailureReason.notFound,
+        );
+        await controller.onBarcodeDetected(barcode);
 
-      controller.updateDraftName('Home-made jam');
-      final created = await controller.commitDraft();
+        controller.updateDraftName('Home-made jam');
+        final created = await controller.commitDraft();
 
-      expect(created, isNotNull);
-      expect(created!.name, 'Home-made jam');
-      expect(created.barcode, barcode);
-      expect(controller.state.step, ScanStep.focused);
-      expect(controller.state.focus!.createdInSession, isTrue);
-    });
+        expect(created, isNotNull);
+        expect(created!.name, 'Home-made jam');
+        expect(created.barcode, barcode);
+        expect(controller.state.step, ScanStep.focused);
+        expect(controller.state.focus!.createdInSession, isTrue);
+      },
+    );
 
     test('commitDraft with a still-empty name surfaces the validation error '
         'instead of inserting', () async {
@@ -638,24 +669,26 @@ void main() {
       expect(controller.state.lastCommit!.item.id, created.id);
     });
 
-    test('undoing a run that began by creating the lot removes the lot, '
-        'rather than leaving a one-unit remnant from its first press',
-        () async {
-      await insertLot(id: 'a', name: 'Whole milk');
-      await controller.onBarcodeDetected(barcode);
+    test(
+      'undoing a run that began by creating the lot removes the lot, '
+      'rather than leaving a one-unit remnant from its first press',
+      () async {
+        await insertLot(id: 'a', name: 'Whole milk');
+        await controller.onBarcodeDetected(barcode);
 
-      final created = await controller.addOne();
-      await controller.addOne();
-      await controller.addOne();
-      expect(controller.state.lastCommit!.kind, ScanCommitKind.added);
+        final created = await controller.addOne();
+        await controller.addOne();
+        await controller.addOne();
+        expect(controller.state.lastCommit!.kind, ScanCommitKind.added);
 
-      expect(await controller.undoLastCommit(), isTrue);
+        expect(await controller.undoLastCommit(), isTrue);
 
-      // The whole run is undone: the lot the first press created is gone, not
-      // parked at the quantity that press left it with.
-      expect(await productItems.findById(created!.id), isNull);
-      expect((await productItems.findById('a'))!.quantity, 1);
-    });
+        // The whole run is undone: the lot the first press created is gone, not
+        // parked at the quantity that press left it with.
+        expect(await productItems.findById(created!.id), isNull);
+        expect((await productItems.findById('a'))!.quantity, 1);
+      },
+    );
 
     test('AGGIUNGI never increments a lot this session did not create, so an '
         'increment run always has a creation at its head', () async {
@@ -801,8 +834,7 @@ void main() {
   });
 
   group('stepper', () {
-    test('never goes below 1: a verb that moves zero units is no action',
-        () {
+    test('never goes below 1: a verb that moves zero units is no action', () {
       controller.setQuantity(5);
       controller.decrementQuantity();
       expect(controller.state.quantity, 4);
@@ -824,6 +856,88 @@ void main() {
       await controller.onBarcodeDetected(otherBarcode);
 
       expect(controller.state.quantity, 1);
+    });
+  });
+
+  group('date confirmation', () {
+    Future<void> focusOnP1() async {
+      await insertLot(id: 'p1');
+      await controller.onBarcodeDetected(barcode);
+      await controller.focusOnExisting(controller.state.candidates.single);
+    }
+
+    test('is set on a successful write, for that lot and date', () async {
+      await focusOnP1();
+      expect(controller.state.lastDateConfirmation, isNull);
+
+      await controller.onDateRecognized(DateTime(2026, 12, 1));
+
+      final confirmation = controller.state.lastDateConfirmation;
+      expect(confirmation, isNotNull);
+      expect(confirmation!.itemId, 'p1');
+      expect(confirmation.date, DateTime(2026, 12, 1));
+    });
+
+    test('the serial increases even when the same date is set twice', () async {
+      await focusOnP1();
+
+      await controller.onDateRecognized(DateTime(2026, 12, 1));
+      final first = controller.state.lastDateConfirmation!.serial;
+      await controller.onDateRecognized(DateTime(2026, 12, 1));
+
+      expect(controller.state.lastDateConfirmation!.serial, greaterThan(first));
+    });
+
+    test('is not set when the write fails', () async {
+      await focusOnP1();
+      await inventoryActions.remove('p1', now: clockNow);
+
+      await controller.onDateRecognized(DateTime(2026, 12, 1));
+
+      expect(controller.state.errorMessage, isNotNull);
+      expect(controller.state.lastDateConfirmation, isNull);
+    });
+
+    test('is not set when a newer barcode made the write stale', () async {
+      await focusOnP1();
+      // An unknown barcode that stops at needsInfo, so nothing re-drains the
+      // date left pending by the stale write.
+      offClient.failureToReturn = const Failure(
+        'not found',
+        cause: OffFailureReason.notFound,
+      );
+
+      final pending = controller.onDateRecognized(DateTime(2026, 12, 1));
+      await controller.onBarcodeDetected(otherBarcode);
+      await pending;
+
+      expect(controller.state.lastDateConfirmation, isNull);
+      expect(controller.state.isSaving, isFalse);
+    });
+
+    test('is cleared when the focus moves to another lot', () async {
+      await focusOnP1();
+      await insertLot(id: 'p2', barcodeValue: barcode);
+      await controller.onDateRecognized(DateTime(2026, 12, 1));
+      expect(controller.state.lastDateConfirmation, isNotNull);
+
+      final other = (await productItems.findById('p2'))!;
+      await controller.focusOnExisting(other);
+
+      expect(controller.state.lastDateConfirmation, isNull);
+    });
+
+    test('is cleared on a new barcode and on reset', () async {
+      await focusOnP1();
+      await controller.onDateRecognized(DateTime(2026, 12, 1));
+      await controller.onBarcodeDetected(otherBarcode);
+      expect(controller.state.lastDateConfirmation, isNull);
+
+      await controller.focusOnExisting((await productItems.findById('p1'))!);
+      await controller.onDateRecognized(DateTime(2026, 12, 2));
+      expect(controller.state.lastDateConfirmation, isNotNull);
+      controller.reset();
+      expect(controller.state.lastDateConfirmation, isNull);
     });
   });
 

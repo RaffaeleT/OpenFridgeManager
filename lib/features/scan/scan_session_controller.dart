@@ -212,6 +212,7 @@ class ScanSessionController extends ChangeNotifier {
         clearOcrNotice: true,
         clearError: true,
         clearLastCommit: true,
+        clearDateConfirmation: true,
       ),
     );
 
@@ -249,9 +250,7 @@ class ScanSessionController extends ChangeNotifier {
     int generation,
     List<ProductItem> candidates,
   ) async {
-    _update(
-      (s) => s.copyWith(step: ScanStep.choosing, candidates: candidates),
-    );
+    _update((s) => s.copyWith(step: ScanStep.choosing, candidates: candidates));
     // A date read before this barcode resolved was waiting for something to
     // land on. With several lots to choose from, the FEFO head is the one the
     // user is holding often enough — and the one every other verb here acts
@@ -375,8 +374,19 @@ class ScanSessionController extends ChangeNotifier {
 
   void _focusOn(ScanFocus focus, {required ScanStep step}) {
     _sessionLocationId = focus.item.locationId;
-    _update((s) => s.copyWith(step: step, focus: focus));
+    _update(
+      (s) => s.copyWith(
+        step: step,
+        focus: focus,
+        // The "date saved" mark belongs to one lot: keep it only while the
+        // focus stays on that same lot.
+        clearDateConfirmation: s.lastDateConfirmation?.itemId != focus.item.id,
+      ),
+    );
   }
+
+  /// Source of [ScanDateConfirmation.serial].
+  int _dateConfirmationSerial = 0;
 
   // ------------------------------------------------------------------- date
 
@@ -478,6 +488,11 @@ class ScanSessionController extends ChangeNotifier {
             focus: focus.withItem(value),
             candidates: _replaceCandidate(s.candidates, value),
             clearPendingDate: true,
+            lastDateConfirmation: ScanDateConfirmation(
+              itemId: value.id,
+              date: date,
+              serial: ++_dateConfirmationSerial,
+            ),
           ),
         );
       case FailureResult<ProductItem>(:final failure):
@@ -749,6 +764,7 @@ class ScanSessionController extends ChangeNotifier {
           step: remaining.isEmpty ? ScanStep.hunting : ScanStep.choosing,
           candidates: remaining,
           clearFocus: true,
+          clearDateConfirmation: true,
           quantity: 1,
           lastCommit: ScanCommit(
             kind: ScanCommitKind.consumedFully,
@@ -768,6 +784,7 @@ class ScanSessionController extends ChangeNotifier {
         // alone. `TOGLI` acts on the FEFO head, which need not be the lot the
         // user last touched.
         focus: s.focus?.item.id == after.id ? s.focus!.withItem(after) : null,
+        clearDateConfirmation: s.focus?.item.id != after.id,
         lastCommit: ScanCommit(
           kind: ScanCommitKind.consumedPartially,
           item: after,
@@ -825,7 +842,9 @@ class ScanSessionController extends ChangeNotifier {
         clearLastCommit: true,
         errorMessage: succeeded
             ? null
-            : (result is FailureResult<Object?> ? result.failure.message : null),
+            : (result is FailureResult<Object?>
+                  ? result.failure.message
+                  : null),
         clearError: succeeded,
       ),
     );
@@ -847,7 +866,9 @@ class ScanSessionController extends ChangeNotifier {
       return;
     }
     final generation = _generation;
-    final lots = FefoOrdering.sorted(await _productItems.findByBarcode(barcode));
+    final lots = FefoOrdering.sorted(
+      await _productItems.findByBarcode(barcode),
+    );
     if (generation != _generation) {
       return;
     }
@@ -859,6 +880,7 @@ class ScanSessionController extends ChangeNotifier {
         step: lots.isEmpty ? ScanStep.hunting : s.step,
         focus: stillThere == null ? null : s.focus!.withItem(stillThere),
         clearFocus: stillThere == null,
+        clearDateConfirmation: stillThere == null,
       ),
     );
   }
@@ -955,9 +977,7 @@ class ScanSessionController extends ChangeNotifier {
   /// user resetting the panel has not put the package down, so the code still
   /// in frame must not immediately re-trigger).
   void reset() {
-    _update(
-      (s) => ScanSessionState(intent: s.intent, draftUnit: s.draftUnit),
-    );
+    _update((s) => ScanSessionState(intent: s.intent, draftUnit: s.draftUnit));
   }
 
   static List<ProductItem> _replaceCandidate(

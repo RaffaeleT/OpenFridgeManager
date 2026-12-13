@@ -283,6 +283,35 @@ void main() {
     );
 
     testWidgets(
+      'after a typed date the slot confirms it inline with "Expiry date saved"',
+      (tester) async {
+        final offClient = FakeOffClient()
+          ..productToReturn = const OffProduct(
+            barcode: '2222222222222',
+            name: 'Greek yogurt',
+          );
+        final scanner = await _pumpScanPage(tester, offClient: offClient);
+
+        scanner.emit('2222222222222');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('scan_expiry_saved')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('scan_expiry_type')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('manual_date_field')),
+          '01122027',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('manual_date_confirm')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('scan_expiry_saved')), findsOneWidget);
+        expect(find.text('Expiry date saved'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'the same barcode read twice, far enough apart, is not ignored a '
       'second time (regression on the legacy last-handled-barcode flag)',
       (tester) async {

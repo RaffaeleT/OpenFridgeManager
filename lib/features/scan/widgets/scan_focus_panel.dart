@@ -297,6 +297,10 @@ class _FocusedPanel extends StatelessWidget {
             capturePhoto: capturePhoto,
             isRecognizingText: state.isRecognizingText ?? false,
             ocrNotice: state.ocrNotice,
+            dateConfirmation: state.lastDateConfirmation?.itemId == item.id
+                ? state.lastDateConfirmation
+                : null,
+            isSavingDate: state.isSaving && state.pendingDate != null,
             onCapture: controller.recognizeExpiryDate,
             onDatePicked: (date) => controller.onDateRecognized(date),
           ),

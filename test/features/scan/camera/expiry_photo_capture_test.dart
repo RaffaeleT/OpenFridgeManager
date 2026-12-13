@@ -105,16 +105,19 @@ void main() {
     await expectLater(capture(), completion(isNull));
   });
 
-  test('never calls resume — that stays the lifecycle observer\'s job', () async {
-    final scanner = FakeBarcodeScanner();
-    fakePlatform.pathToReturn = '/tmp/expiry.jpg';
-    final capture = createExpiryPhotoCapture(
-      scanner: scanner,
-      imagePicker: ImagePicker(),
-    );
+  test(
+    'never calls resume — that stays the lifecycle observer\'s job',
+    () async {
+      final scanner = FakeBarcodeScanner();
+      fakePlatform.pathToReturn = '/tmp/expiry.jpg';
+      final capture = createExpiryPhotoCapture(
+        scanner: scanner,
+        imagePicker: ImagePicker(),
+      );
 
-    await capture();
+      await capture();
 
-    expect(scanner.resumeCallCount, 0);
-  });
+      expect(scanner.resumeCallCount, 0);
+    },
+  );
 }

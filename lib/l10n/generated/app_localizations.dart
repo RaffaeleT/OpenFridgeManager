@@ -1199,6 +1199,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calendar'**
   String get scanExpiryCalendarAction;
+
+  /// Scan (expiry slot): inline confirmation, also announced to screen readers, shown after the expiry date was written onto the lot
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date saved'**
+  String get scanExpiryDateSaved;
+
+  /// Scan (expiry slot): semantic label of the small progress indicator shown while the expiry date is being written
+  ///
+  /// In en, this message translates to:
+  /// **'Saving expiry date'**
+  String get scanExpiryDateSaving;
 }
 
 class _AppLocalizationsDelegate
