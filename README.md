@@ -63,9 +63,9 @@ A navigation rail ties these pages together.
 
 ### Shared pantry
 
-The inventory can be shared through a single file in the owner's Google Drive (no server): from Settings → Sharing, create a pantry and send its code or link, or join one. When a device already has data, you choose between merging it into the pantry or replacing it, with no default. The app syncs while it is open (after changes, on resume, periodically) and never in the background.
+The inventory can be shared through a single file in the owner's Google Drive (no server): from Settings → Sharing, create a pantry, invite the Google account each person uses in the app, then send them its code or link to join. **Access comes from the invitation**: the code or link alone opens nothing, and the file is never shared with "anyone with the link". When a device already has data, you choose between merging it into the pantry or replacing it, with no default. The app syncs while it is open (after changes, on resume, periodically) and never in the background.
 
-**Known limit:** with the default `drive.file` scope, a Google account *different* from the owner's may be unable to open the pantry even after being invited (the app reports it as not accessible). Sharing between devices signed in with the same account is not affected. Whether and how this is solved depends on a spike still to be run; builds made with `--dart-define=SYNC_DRIVE_SCOPE=full` request the broader `drive` scope to try it. See [`docs/drive-setup.md`](docs/drive-setup.md).
+**Google Drive permission:** to let *other* Google accounts open the owner's file, the shared-pantry operations ask for the full `drive` scope (only when creating, joining or reconnecting a pantry; the Drive backup keeps the narrow `drive.file` scope). Without Google verification this means an "unverified app" warning, a cap of 100 users, and an app that could read and delete everything in the members' Drive (it only touches its own files). Builds made with `--dart-define=SYNC_DRIVE_SCOPE=file` stay on `drive.file`, which shares only between devices of the same account. See [`docs/drive-setup.md`](docs/drive-setup.md) and [ADR-11](docs/adr/0011-google-drive-backup-e-sync-condiviso.md), amendment E10.
 
 ## Tech stack
 

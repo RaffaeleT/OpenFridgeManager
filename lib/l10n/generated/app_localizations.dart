@@ -1362,10 +1362,10 @@ abstract class AppLocalizations {
   /// **'Invitation'**
   String get sharingCodeTitle;
 
-  /// Settings/Sharing: how to use the code
+  /// Settings/Sharing: how to use the code, after the invitation
   ///
   /// In en, this message translates to:
-  /// **'Send the code or the link to the person you invite: they paste it under Join.'**
+  /// **'Then send them the code or the link, to paste under Join. They grant no access by themselves: they only work for someone already invited.'**
   String get sharingCodeHint;
 
   /// Settings/Sharing: copy the invitation code
@@ -1386,10 +1386,16 @@ abstract class AppLocalizations {
   /// **'Copied to the clipboard.'**
   String get sharingCopied;
 
+  /// Settings/Sharing: above the invitation field; the invitation, not the code, grants access
+  ///
+  /// In en, this message translates to:
+  /// **'Access comes from the invitation: enter the email of the Google account the other person uses in the app on their phone.'**
+  String get sharingInviteHint;
+
   /// Settings/Sharing: invite field
   ///
   /// In en, this message translates to:
-  /// **'Email of the person to invite'**
+  /// **'Google email of the person to invite'**
   String get sharingInviteLabel;
 
   /// Settings/Sharing: invite button
@@ -1407,13 +1413,13 @@ abstract class AppLocalizations {
   /// Settings/Sharing: invitation succeeded
   ///
   /// In en, this message translates to:
-  /// **'Invitation sent to {email}.'**
+  /// **'Invitation sent to {email}. Now send them the code or the link.'**
   String sharingInviteSent(String email);
 
-  /// Settings/Sharing: drive.file limitation shown to the owner
+  /// Settings/Sharing: drive.file limitation shown to the owner (build option SYNC_DRIVE_SCOPE=file)
   ///
   /// In en, this message translates to:
-  /// **'Known limit: a Google account different from yours may not be able to open the pantry, even when invited.'**
+  /// **'With this build of the app a Google account different from yours cannot open the pantry, even when invited.'**
   String get sharingInviteLimit;
 
   /// Settings/Sharing: members heading
@@ -1578,6 +1584,18 @@ abstract class AppLocalizations {
   /// **'Join a pantry'**
   String get sharingCodeDialogTitle;
 
+  /// Settings/Sharing: paste dialog, above the field
+  ///
+  /// In en, this message translates to:
+  /// **'It only works if the owner has already invited the Google account you use in this app.'**
+  String get sharingCodeDialogHint;
+
+  /// Settings/Sharing: paste dialog, the Google account of this app
+  ///
+  /// In en, this message translates to:
+  /// **'Account in use: {email}'**
+  String sharingCodeDialogAccount(String email);
+
   /// Settings/Sharing: paste field
   ///
   /// In en, this message translates to:
@@ -1693,10 +1711,16 @@ abstract class AppLocalizations {
   /// **'The pantry is no longer accessible, or you are not allowed to open it. Your data stays on this device.'**
   String get sharingErrorNotAccessible;
 
+  /// Settings/Sharing: notFound and accessDenied while joining
+  ///
+  /// In en, this message translates to:
+  /// **'Pantry not found, or not accessible with this account. Ask the owner to invite the Google account you use in this app: the code alone is not enough.'**
+  String get sharingErrorNotInvited;
+
   /// Settings/Sharing: added to the above with the drive.file scope
   ///
   /// In en, this message translates to:
-  /// **'If your Google account is not the one that created it, this version may not be able to open it even if you were invited.'**
+  /// **'If your Google account is not the one that created it, this build of the app cannot open it even if you were invited.'**
   String get sharingErrorOtherAccountLimit;
 
   /// Settings/Sharing: authorizationRequired

@@ -761,7 +761,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sharingCodeHint =>
-      'Invia il codice o il link alla persona che inviti: lo incollerà in «Unisciti».';
+      'Poi mandale il codice o il link, da incollare in «Unisciti». Da soli non danno accesso: funzionano solo per chi è già stato invitato.';
 
   @override
   String get sharingCopyCode => 'Copia codice';
@@ -773,7 +773,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sharingCopied => 'Copiato negli appunti.';
 
   @override
-  String get sharingInviteLabel => 'Email della persona da invitare';
+  String get sharingInviteHint =>
+      'L’accesso lo dà l’invito: inserisci l’email dell’account Google che l’altra persona usa nell’app sul suo telefono.';
+
+  @override
+  String get sharingInviteLabel => 'Email Google della persona da invitare';
 
   @override
   String get sharingInvite => 'Invita';
@@ -783,12 +787,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String sharingInviteSent(String email) {
-    return 'Invito inviato a $email.';
+    return 'Invito inviato a $email. Ora mandale il codice o il link.';
   }
 
   @override
   String get sharingInviteLimit =>
-      'Limite noto: un account Google diverso dal tuo potrebbe non riuscire ad aprire la dispensa, anche se invitato.';
+      'Con questa versione dell’app un account Google diverso dal tuo non riesce ad aprire la dispensa, anche se invitato.';
 
   @override
   String get sharingMembersTitle => 'Persone con accesso';
@@ -884,6 +888,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sharingCodeDialogTitle => 'Unisciti a una dispensa';
 
   @override
+  String get sharingCodeDialogHint =>
+      'Funziona solo se il proprietario ha già invitato l’account Google che usi in questa app.';
+
+  @override
+  String sharingCodeDialogAccount(String email) {
+    return 'Account in uso: $email';
+  }
+
+  @override
   String get sharingCodeFieldLabel => 'Codice di invito o link';
 
   @override
@@ -958,8 +971,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'La dispensa non è più accessibile, o non ti è consentito aprirla. I tuoi dati restano su questo dispositivo.';
 
   @override
+  String get sharingErrorNotInvited =>
+      'Dispensa non trovata o non accessibile con questo account. Chiedi al proprietario di invitare l’account Google che usi in questa app: il codice da solo non basta.';
+
+  @override
   String get sharingErrorOtherAccountLimit =>
-      'Se il tuo account Google non è quello che l’ha creata, questa versione potrebbe non riuscire ad aprirla anche se sei stato invitato.';
+      'Se il tuo account Google non è quello che l’ha creata, questa versione dell’app non riesce ad aprirla anche se sei stato invitato.';
 
   @override
   String get sharingErrorAuthorizationRequired => 'Google Drive va riconnesso.';

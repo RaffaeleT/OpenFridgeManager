@@ -2,7 +2,9 @@
 
 **Date**: 2026-12-13
 **Status**: accepted (2026-12-13); emendato dall'implementazione (C1–C6,
-2026-12-13): vedi [Emendamenti dall'implementazione](#emendamenti-dallimplementazione-c1c6-2026-12-13)
+2026-12-13): vedi [Emendamenti dall'implementazione](#emendamenti-dallimplementazione-c1c6-2026-12-13).
+Scelta dello scope della dispensa condivisa: **P2**, emendamento E10
+(2026-12-13)
 **Supersedes (parzialmente)**:
 
 | ADR | Cosa cambia | Cosa resta in vigore |
@@ -67,8 +69,11 @@ con OAuth.
 | Picker per app native: solo flusso browser (`trigger_onepick=true`), solo `drive.file` | documentato | idem |
 | Un grant `drive.file` vale per tutti i dispositivi dello stesso account e progetto | **inferenza** | da verificare in S0.1 |
 | Un'app con `drive.file` può chiamare `permissions.create` sui file che ha creato | **inferenza** | S0.2 |
-| B può ottenere `drive.file` su un file di A via Picker da Android, e poi leggerlo *e* aggiornarlo | **non confermato** | S0.3 |
-| Durata dei grant restricted in *Production* non verificata | **non confermato** | S0.4 |
+| B può ottenere `drive.file` su un file di A via Picker da Android, e poi leggerlo *e* aggiornarlo | **non confermato** (mai provato: P1 scartata, E10) | S0.3 |
+| Durata dei grant restricted in *Production* non verificata | **non confermato** | S0.4, E10 |
+| Con `drive.file` un account invitato (non proprietario) non apre il file | **verificato** su dispositivo (E5, E10) | prova manuale, 2026-12-13 |
+| Con `drive` un account invitato dall'app entra nella dispensa e la sincronizzazione funziona nei due sensi fra due account | **verificato** su dispositivo | prova manuale, 2026-12-13 (E10) |
+| Con `drive`, senza invito, il codice o il link danno 404 | **verificato** su dispositivo | idem |
 
 ## Decision
 
@@ -80,6 +85,8 @@ last-writer-wins *totale* e lo riscrive solo quando possiede informazione che
 il file non ha. Lo scope con cui un invitato accede al file **non è deciso qui
 ma dallo spike S0**, secondo un ordine di preferenza vincolante (P1, P2, P3);
 il motore di sync è progettato per funzionare identico in tutti e tre i casi.
+*Emendato (E10): l'utente ha scelto **P2**; lo scope `drive` è il default
+delle sole operazioni della dispensa.*
 
 ## D1 — Drive come seconda destinazione di backup
 
@@ -148,7 +155,8 @@ una dispensa: chi usa solo il backup non dovrebbe mai vedere la schermata di
 app non verificata (atteso, da osservare in S0.4). Anche con P2 il codice non
 elenca mai fuori dalle cartelle dell'app (query sempre per id o con
 `'<id>' in parents`), e la retention continua a passare per
-`BackupSnapshotNaming.parse`.
+`BackupSnapshotNaming.parse`. *Emendato (E10): scelta P2, senza che S0.3
+(P1) sia stato provato.*
 
 **Perché il motore non deve dipendere dall'esito.** Il punto non confermato è
 se un'app con `drive.file` veda i file creati da *altri* utenti. Un modello in
@@ -425,7 +433,7 @@ modifiche nuove) è un'altra funzione, deliberatamente fuori scope.
 `docs/drive-setup.md` va ripristinato da `7ff1369` e corretto:
 
 - scope `drive.file` (non più `drive.appdata`), più `drive` solo se S0 porta a
-  P2;
+  P2 (*emendato, E10: `drive` è ora necessario per la dispensa condivisa*);
 - schermata di consenso **External**, pubblicata **In production** (in
   *Testing* il consenso scade ogni 7 giorni anche per `drive.file`);
 - un client OAuth **Android** per ogni SHA-1 (debug; release da `key.properties`;
@@ -468,6 +476,10 @@ C4:
 - S0.1 fallisce: si ferma anche il backup su Drive, da capire prima di C2.
 
 C3 non dipende da S0 e procede in parallelo; C4 e C5 sì.
+
+*Emendato (E10): S0 non è stato eseguito come da protocollo; la prova di
+S0.4 su due account è riuscita salvo la durata a D+8, e l'utente ha scelto
+P2 senza provare S0.3.*
 
 ## Piano della fase C
 
@@ -553,8 +565,9 @@ due adapter (C4); la classificazione degli errori del backup è invariata.
 eseguito. Il trasporto e la UI usano `drive.file`; P2 è disponibile solo come
 opzione di compilazione `--dart-define=SYNC_DRIVE_SCOPE=full`, **spenta per
 default**, che chiede `drive` per le sole operazioni della dispensa (il backup
-resta su `drive.file`). P1 (Picker) non è implementato. **La scelta fra P1, P2
-e P3 resta aperta** e va registrata dopo S0. Con P2 la cartella
+resta su `drive.file`). P1 (Picker) non è implementato. La scelta fra P1, P2
+e P3, aperta a questo punto, è registrata in **E10** (P2, default `drive`;
+l'opzione di build ora è `SYNC_DRIVE_SCOPE=file`). Con P2 la cartella
 `Open Fridge Manager` può essere creata dalla dispensa con un token `drive`;
 che `drive.file` la veda poi per il backup (stessa app, scope diverso) è
 atteso ma non verificato: `docs/drive-checklist.md`, passo 16.
@@ -563,7 +576,8 @@ atteso ma non verificato: `docs/drive-checklist.md`, passo 16.
 creato il file non lo vede con `drive.file` finché non c'è il Picker: l'unione
 fallisce con "dispensa non accessibile" (`notFound`). È il limite atteso di D2,
 documentato in `docs/drive-setup.md`; oggi la condivisione affidabile è fra
-dispositivi dello stesso account.
+dispositivi dello stesso account. *Emendato (E10): verificato su dispositivo;
+vale ora solo per le build con `SYNC_DRIVE_SCOPE=file`.*
 
 **E6 — File nel cestino = `notFound`.** Drive continua a servire un file
 cestinato a chi vi aveva accesso; per la dispensa il cestino del proprietario
@@ -616,14 +630,79 @@ accettato, con la cronologia delle revisioni di Drive come rete.
   database, al più una volta al giorno, e non dipendere dalla configurazione
   Google.
 
+**E10 — Scope della dispensa condivisa: P2, `drive` per default (decisione
+dell'utente, 2026-12-13).**
+
+*Contesto.* Lo spike S0 non è stato eseguito come da protocollo. L'utente ha
+provato su due telefoni reali una build `SYNC_DRIVE_SCOPE=full` (E4) e una
+build di default (`drive.file`). Verificato su dispositivo:
+
+- con `drive`, un secondo account Google è entrato nella dispensa dopo essere
+  stato **invitato dall'app**, e la sincronizzazione fra i due telefoni
+  funziona **nei due sensi**;
+- senza invito il solo codice, o il solo link, danno 404: è voluto (l'invito
+  è il solo modo di dare accesso), ma la schermata non lo faceva capire;
+- con `drive.file` il secondo account non entra, nemmeno invitato (E5).
+
+Non verificato: per quanti giorni il token di `drive` resta ottenibile in
+silenzio con il consenso *In production* (il D+8 di S0.4); che un account con
+il solo backup non veda mai la schermata "non verificata" (garantito dal codice
+e dai test, non osservato su un terzo account); che `drive.file` veda per il
+backup la cartella `Open Fridge Manager` creata dalla dispensa con `drive`
+(E4, checklist passo 16), ora il caso comune per chi crea prima la dispensa.
+Se non la vedesse, il backup creerebbe una seconda cartella: nessun dato perso.
+
+*Decisione.* **P2.** Lo scope `drive` diventa il default delle **sole**
+operazioni della dispensa condivisa (creare, cercare, unirsi, invitare,
+sincronizzare, riconnettere). Il backup resta su `drive.file`
+(`defaultGoogleScopes`), quindi chi usa solo il backup non si vede mai
+chiedere `drive`. L'opzione di build `--dart-define=SYNC_DRIVE_SCOPE=file`
+riporta la dispensa a `drive.file`; `full`, il nome dell'opzione di prova di
+E4, equivale al default; ogni altro valore vale come `file`, perché un errore
+di battitura non deve mai finire per chiedere lo scope più ampio. Il codice
+continua a non elencare nulla fuori dalle cartelle dell'app (D2).
+
+*Costi accettati.* L'app può leggere e cancellare **tutto** il Drive di ogni
+membro che concede `drive`; senza verifica di Google, schermata "app non
+verificata" a chi crea o raggiunge una dispensa e tetto di **100 utenti**; la
+durata dell'accesso silenzioso è da misurare (se scade, compare *Riconnetti*,
+mai una finestra non richiesta).
+
+*Alternative scartate.* **P1** (`drive.file` + selettore di file di Google)
+avrebbe evitato lo scope restricted, ma è scartata **senza essere stata
+provata**: richiede il flusso nel browser e una pagina di redirect, con
+fattibilità su Android non confermata (S0.3), mentre P2 è già verificata sul
+caso reale. **P3** (un account unico per la famiglia) mette un account altrui
+fra quelli di ogni telefono. Restare su `drive.file` per default lascia la
+condivisione fra account diversi non funzionante (E5).
+
+*Conseguenze.*
+
+- **Chi aggiorna** essendo già in una dispensa con il solo `drive.file`: il
+  token silenzioso per `drive` è `null` (`authorizationForScopes` non apre
+  mai UI), il primo ciclo e la lettura del file falliscono con
+  `authorizationRequired`, i cicli automatici si fermano (E7) e la sezione
+  Condivisione mostra **Riconnetti**; premendolo si concede `drive` e il sync
+  riparte. Appartenenza e dati locali restano. Nessuna UI di Google compare
+  da sola (test `sharing_section_test.dart`).
+- UI e testi (it/en): l'invito viene prima del codice e dice che **l'accesso
+  lo dà l'invito**, all'email dell'account Google usato nell'app sul telefono
+  dell'altra persona; codice e link servono solo a chi è già stato invitato;
+  la finestra del codice lo ripete e mostra l'account in uso; l'errore di chi
+  si unisce senza accesso chiede di farsi invitare. L'avviso sul limite di
+  `drive.file` resta solo nelle build `file`. Nessun accesso "chiunque abbia
+  il link": l'invito resta un permesso `type: user`.
+- `docs/drive-setup.md` e `docs/drive-checklist.md`: `drive` va dichiarato in
+  *Data Access*; nessuna opzione di build da passare.
+
 ## Consequences
 
 - (+) Il backup su Drive esiste (I6), off-site per costruzione e visibile
   all'utente; la destinazione SAF resta, senza configurazione.
 - (+) La condivisione non richiede un server: il Drive del proprietario *è* il
   punto d'incontro.
-- (+) Il motore di sync non dipende dalla domanda aperta sugli scope: S0 decide
-  solo il trasporto e il modo in cui ci si unisce.
+- (+) Il motore di sync non dipende dalla scelta dello scope: la scelta (P2,
+  E10) ha toccato solo gli scope chiesti e i testi della UI.
 - (+) L'anti-loop è strutturale: un apply remoto non può diventare un cambio
   locale, e un restore non può ripubblicare stato vecchio come nuovo.
 - (+) Chiusi i TODO di ADR-01 e il difetto delle built-in, che avrebbe reso
@@ -641,13 +720,15 @@ accettato, con la cronologia delle revisioni di Drive come rete.
 - (−) Gli stub crescono senza limite (circa 150 byte per cancellazione).
 - (−) `drive.file` non vede uno snapshot caricato a mano nella cartella di
   backup: si ripristina via SAF, dopo averlo scaricato.
-- (−) Con P2: schermata di app non verificata, tetto di 100 utenti, accesso
-  dell'app all'intero Drive dei membri.
+- (−) Con P2, ora il default (E10): schermata di app non verificata, tetto di
+  100 utenti, accesso dell'app all'intero Drive dei membri; durata
+  dell'accesso silenzioso a `drive` nei giorni ancora da verificare.
 - (−) Dopo F0 cambiare un'impostazione non programma più un backup.
-- (−) La scelta P1/P2/P3 è ancora aperta (E4); fino ad allora la condivisione
-  fra account diversi non funziona con la build di default (E5).
+- (−) Chi era già in una dispensa con il solo `drive.file` deve premere
+  *Riconnetti* una volta dopo l'aggiornamento (E10).
 - TODO: "ripristina e propaga" per riportare indietro la dispensa (HIGH);
-  spike S0 e scelta dello scope (E4);
+  verificare a D+8 che il token di `drive` si ottenga ancora in silenzio
+  (E10; ex S0.4);
   compattazione degli stub molto vecchi; opzione "solo Wi-Fi"; avviso per
   timestamp molto nel futuro; rivalutare i log per dispositivo se S0.6 è
   positivo e il volume lo giustifica.
@@ -674,6 +755,8 @@ accettato, con la cronologia delle revisioni di Drive come rete.
 
 - **Why rejected**: restricted, e accesso dell'app all'intero Drive di ogni
   membro; resta solo come fallback P2, chiesto a chi attiva la condivisione.
+  *Emendato (E10): resta scartato come default **dell'app** (il backup non lo
+  chiede mai), ma è diventato il default delle operazioni della dispensa.*
 
 ### SAF `ACTION_OPEN_DOCUMENT` su un singolo file Drive come trasporto, senza OAuth
 

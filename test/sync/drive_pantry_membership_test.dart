@@ -214,11 +214,19 @@ void main() {
   });
 
   group('scope option', () {
-    test('full selects drive, anything else drive.file', () {
-      expect(pantryScopesFor('full'), [googleDriveScope]);
-      for (final option in ['', 'file', 'FULL']) {
+    test('no option (or full) selects drive; file, or any other value, '
+        'drive.file', () {
+      for (final option in ['', 'full']) {
+        expect(pantryScopesFor(option), [googleDriveScope], reason: option);
+      }
+      for (final option in ['file', 'FULL', 'File', 'drive', 'fille']) {
         expect(pantryScopesFor(option), [googleDriveFileScope], reason: option);
       }
+    });
+
+    test('the build under test has no option: the default is drive', () {
+      expect(syncDriveScopeOption, isEmpty);
+      expect(pantryScopesFor(syncDriveScopeOption), [googleDriveScope]);
     });
 
     ProviderContainer container({List<String>? scopes}) {
@@ -234,8 +242,8 @@ void main() {
     }
 
     for (final (label, override, expected) in [
-      ('by default', null, googleDriveFileScope),
-      ('with the option', pantryScopesFor('full'), googleDriveScope),
+      ('by default', null, googleDriveScope),
+      ('with the file option', pantryScopesFor('file'), googleDriveFileScope),
     ]) {
       test('$label the pantry asks for $expected', () async {
         final providers = container(scopes: override);

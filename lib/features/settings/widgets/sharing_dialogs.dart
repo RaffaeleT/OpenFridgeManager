@@ -116,14 +116,22 @@ Future<OwnPantryChoice?> showOwnPantryDialog(
 }
 
 /// Asks for an invitation code or link; returns the file id, or `null`.
-Future<String?> showPantryCodeDialog(BuildContext context) =>
-    showDialog<String>(
-      context: context,
-      builder: (context) => const _PantryCodeDialog(),
-    );
+///
+/// Says that the code works only for an account already invited, and which
+/// account this app uses ([accountEmail], when known): access comes from the
+/// invitation, not from the code (ADR-11, E10).
+Future<String?> showPantryCodeDialog(
+  BuildContext context, {
+  String? accountEmail,
+}) => showDialog<String>(
+  context: context,
+  builder: (context) => _PantryCodeDialog(accountEmail: accountEmail),
+);
 
 class _PantryCodeDialog extends StatefulWidget {
-  const _PantryCodeDialog();
+  const _PantryCodeDialog({this.accountEmail});
+
+  final String? accountEmail;
 
   @override
   State<_PantryCodeDialog> createState() => _PantryCodeDialogState();
@@ -153,17 +161,38 @@ class _PantryCodeDialogState extends State<_PantryCodeDialog> {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       title: Text(l10n.sharingCodeDialogTitle),
-      content: TextField(
-        key: const Key('sharing_code_field'),
-        controller: _controller,
-        autofocus: true,
-        autocorrect: false,
-        decoration: InputDecoration(
-          labelText: l10n.sharingCodeFieldLabel,
-          errorText: _invalid ? l10n.sharingCodeInvalid : null,
-          errorMaxLines: 3,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              key: const Key('sharing_code_dialog_hint'),
+              l10n.sharingCodeDialogHint,
+            ),
+            if (widget.accountEmail case final email?)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  key: const Key('sharing_code_account'),
+                  l10n.sharingCodeDialogAccount(email),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            TextField(
+              key: const Key('sharing_code_field'),
+              controller: _controller,
+              autofocus: true,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: l10n.sharingCodeFieldLabel,
+                errorText: _invalid ? l10n.sharingCodeInvalid : null,
+                errorMaxLines: 3,
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+          ],
         ),
-        onSubmitted: (_) => _submit(),
       ),
       actions: [
         TextButton(

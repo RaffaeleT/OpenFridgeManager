@@ -67,6 +67,25 @@ void main() {
     },
   );
 
+  test('the default scopes, the backup\'s, are drive.file only: connecting '
+      'and silent tokens never ask for drive (ADR-11, E10)', () async {
+    final bound = _FakeAuthorization('bound');
+    signIn.lightweightAccount = _FakeAccount(bound);
+
+    // What the backup does: `connect()` and `silentAccessToken()` with no
+    // scopes of their own.
+    await service.connect();
+    await service.silentAccessToken();
+
+    expect(bound.promptRequests, [
+      [googleDriveFileScope],
+    ]);
+    expect(bound.silentRequests, [
+      [googleDriveFileScope],
+    ]);
+    expect(defaultGoogleScopes, isNot(contains(googleDriveScope)));
+  });
+
   test('without a server client id nothing reaches the plugin', () async {
     final unconfigured = GoogleSignInAuthService(
       serverClientId: '',

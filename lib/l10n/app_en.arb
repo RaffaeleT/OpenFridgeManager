@@ -1026,9 +1026,9 @@
   "@sharingCodeTitle": {
     "description": "Settings/Sharing: heading above the code and link buttons"
   },
-  "sharingCodeHint": "Send the code or the link to the person you invite: they paste it under Join.",
+  "sharingCodeHint": "Then send them the code or the link, to paste under Join. They grant no access by themselves: they only work for someone already invited.",
   "@sharingCodeHint": {
-    "description": "Settings/Sharing: how to use the code"
+    "description": "Settings/Sharing: how to use the code, after the invitation"
   },
   "sharingCopyCode": "Copy code",
   "@sharingCopyCode": {
@@ -1042,7 +1042,11 @@
   "@sharingCopied": {
     "description": "Settings/Sharing: after copying"
   },
-  "sharingInviteLabel": "Email of the person to invite",
+  "sharingInviteHint": "Access comes from the invitation: enter the email of the Google account the other person uses in the app on their phone.",
+  "@sharingInviteHint": {
+    "description": "Settings/Sharing: above the invitation field; the invitation, not the code, grants access"
+  },
+  "sharingInviteLabel": "Google email of the person to invite",
   "@sharingInviteLabel": {
     "description": "Settings/Sharing: invite field"
   },
@@ -1054,7 +1058,7 @@
   "@sharingInviteInvalid": {
     "description": "Settings/Sharing: invalid email"
   },
-  "sharingInviteSent": "Invitation sent to {email}.",
+  "sharingInviteSent": "Invitation sent to {email}. Now send them the code or the link.",
   "@sharingInviteSent": {
     "description": "Settings/Sharing: invitation succeeded",
     "placeholders": {
@@ -1063,9 +1067,9 @@
       }
     }
   },
-  "sharingInviteLimit": "Known limit: a Google account different from yours may not be able to open the pantry, even when invited.",
+  "sharingInviteLimit": "With this build of the app a Google account different from yours cannot open the pantry, even when invited.",
   "@sharingInviteLimit": {
-    "description": "Settings/Sharing: drive.file limitation shown to the owner"
+    "description": "Settings/Sharing: drive.file limitation shown to the owner (build option SYNC_DRIVE_SCOPE=file)"
   },
   "sharingMembersTitle": "People with access",
   "@sharingMembersTitle": {
@@ -1185,6 +1189,19 @@
   "@sharingCodeDialogTitle": {
     "description": "Settings/Sharing: paste dialog title"
   },
+  "sharingCodeDialogHint": "It only works if the owner has already invited the Google account you use in this app.",
+  "@sharingCodeDialogHint": {
+    "description": "Settings/Sharing: paste dialog, above the field"
+  },
+  "sharingCodeDialogAccount": "Account in use: {email}",
+  "@sharingCodeDialogAccount": {
+    "description": "Settings/Sharing: paste dialog, the Google account of this app",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "sharingCodeFieldLabel": "Invitation code or link",
   "@sharingCodeFieldLabel": {
     "description": "Settings/Sharing: paste field"
@@ -1287,7 +1304,11 @@
   "@sharingErrorNotAccessible": {
     "description": "Settings/Sharing: notFound and accessDenied"
   },
-  "sharingErrorOtherAccountLimit": "If your Google account is not the one that created it, this version may not be able to open it even if you were invited.",
+  "sharingErrorNotInvited": "Pantry not found, or not accessible with this account. Ask the owner to invite the Google account you use in this app: the code alone is not enough.",
+  "@sharingErrorNotInvited": {
+    "description": "Settings/Sharing: notFound and accessDenied while joining"
+  },
+  "sharingErrorOtherAccountLimit": "If your Google account is not the one that created it, this build of the app cannot open it even if you were invited.",
   "@sharingErrorOtherAccountLimit": {
     "description": "Settings/Sharing: added to the above with the drive.file scope"
   },

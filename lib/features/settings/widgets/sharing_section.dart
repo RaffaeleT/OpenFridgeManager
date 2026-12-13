@@ -45,8 +45,9 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
 
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
 
-  /// Whether the pantry asks for `drive.file` only, with which another
-  /// account may not be able to open the file (ADR-11, D2, spike S0 pending).
+  /// Whether the pantry asks for `drive.file` only (build option
+  /// `SYNC_DRIVE_SCOPE=file`), with which another account cannot open the
+  /// file even when invited (ADR-11, E5 and E10).
   bool get _limitedScope =>
       !ref.read(pantryScopesProvider).contains(googleDriveScope);
 
@@ -216,28 +217,16 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     final l10n = _l10n;
     final theme = Theme.of(context);
     final members = ref.watch(pantryMembersProvider(member.fileId));
+    // Invitation first, code after: the invitation is what grants access
+    // (ADR-11, E10), the code only finds the file for whoever has it.
     return [
       const SizedBox(height: 16),
       Text(l10n.sharingCodeTitle, style: theme.textTheme.titleSmall),
-      Text(l10n.sharingCodeHint, style: theme.textTheme.bodySmall),
-      const SizedBox(height: 4),
-      Wrap(
-        spacing: 8,
-        children: [
-          OutlinedButton(
-            key: const Key('sharing_copy_code'),
-            onPressed: () => _copy(member.fileId),
-            child: Text(l10n.sharingCopyCode),
-          ),
-          OutlinedButton(
-            key: const Key('sharing_copy_link'),
-            onPressed: () =>
-                _copy('https://drive.google.com/file/d/${member.fileId}/view'),
-            child: Text(l10n.sharingCopyLink),
-          ),
-        ],
+      Text(
+        key: const Key('sharing_invite_hint'),
+        l10n.sharingInviteHint,
+        style: theme.textTheme.bodySmall,
       ),
-      const SizedBox(height: 8),
       TextField(
         key: const Key('sharing_invite_email'),
         controller: _email,
@@ -261,6 +250,29 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
         key: const Key('sharing_invite'),
         onPressed: _busy ? null : () => _run(() => _invite(member)),
         child: Text(l10n.sharingInvite),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        key: const Key('sharing_code_hint'),
+        l10n.sharingCodeHint,
+        style: theme.textTheme.bodySmall,
+      ),
+      const SizedBox(height: 4),
+      Wrap(
+        spacing: 8,
+        children: [
+          OutlinedButton(
+            key: const Key('sharing_copy_code'),
+            onPressed: () => _copy(member.fileId),
+            child: Text(l10n.sharingCopyCode),
+          ),
+          OutlinedButton(
+            key: const Key('sharing_copy_link'),
+            onPressed: () =>
+                _copy('https://drive.google.com/file/d/${member.fileId}/view'),
+            child: Text(l10n.sharingCopyLink),
+          ),
+        ],
       ),
       const SizedBox(height: 16),
       Text(l10n.sharingMembersTitle, style: theme.textTheme.titleSmall),
@@ -477,7 +489,10 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     final fileId = switch (choice) {
       null => null,
       JoinOwnPantry(:final fileId) => fileId,
-      UsePantryCode() => await showPantryCodeDialog(context),
+      UsePantryCode() => await showPantryCodeDialog(
+        context,
+        accountEmail: ref.read(googleAuthServiceProvider).currentAccount?.email,
+      ),
     };
     if (fileId != null && mounted) {
       await _joinFile(fileId);
@@ -489,9 +504,13 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     if (!mounted) {
       return;
     }
-    final preview = _unwrap(previewed);
-    if (preview == null) {
-      return;
+    final JoinPreview preview;
+    switch (previewed) {
+      case Success(:final value):
+        preview = value;
+      case FailureResult(:final failure):
+        _sayFailure(_joinErrorMessage(_reasonOfFailure(failure)), failure);
+        return;
     }
     var mode = JoinMode.merge;
     if (preview.requiresChoice) {
@@ -511,7 +530,12 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     if (!mounted) {
       return;
     }
-    final report = _unwrap(result);
+    final failure = result.failureOrNull;
+    if (failure != null) {
+      _sayFailure(_joinErrorMessage(_reasonOfFailure(failure)), failure);
+      return;
+    }
+    final report = result.valueOrNull;
     if (report != null) {
       _say(
         report.uploadPending
@@ -704,6 +728,18 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
       SyncFailureReason.unexpected => l10n.sharingErrorUnexpected,
     };
   }
+
+  /// The error of a failed join. A file this account cannot see is, for the
+  /// one joining, almost always a missing invitation, or one sent to another
+  /// account: the code alone grants nothing (ADR-11, E10).
+  String _joinErrorMessage(SyncFailureReason reason) => switch (reason) {
+    SyncFailureReason.notFound || SyncFailureReason.accessDenied =>
+      _limitedScope
+          ? '${_l10n.sharingErrorNotInvited} '
+                '${_l10n.sharingErrorOtherAccountLimit}'
+          : _l10n.sharingErrorNotInvited,
+    _ => _errorMessage(reason),
+  };
 
   /// The error of a failed removal: it is the removal that did not work, not
   /// the pantry that cannot be reached.

@@ -16,6 +16,7 @@ import 'package:open_fridge_manager/data/db/tables/app_settings.dart';
 import 'package:open_fridge_manager/data/db/tables/sync_state.dart';
 import 'package:open_fridge_manager/data/google/google_auth_providers.dart';
 import 'package:open_fridge_manager/data/google/google_auth_service.dart';
+import 'package:open_fridge_manager/data/google/google_scopes.dart';
 import 'package:open_fridge_manager/data/sync/sync_providers.dart';
 import 'package:open_fridge_manager/features/settings/backup_destination_controller.dart';
 import 'package:open_fridge_manager/features/settings/backup_destination_controller_impl.dart';
@@ -184,6 +185,23 @@ void main() {
       final second = await connect();
 
       expect(second, isNot(first));
+    });
+
+    test('connecting, backing up and listing never ask for the pantry\'s '
+        'drive scope (ADR-11, E10)', () async {
+      // The pantry asks for `drive` in this very build…
+      expect(container.read(pantryScopesProvider), [googleDriveScope]);
+
+      await connect();
+      expect((await controller().backupNow()).isSuccess, isTrue);
+      expect((await controller().listSnapshots()).valueOrNull, hasLength(1));
+
+      // …the backup only for the default scopes, which are `drive.file`
+      // (`google_sign_in_auth_service_test.dart`).
+      expect(auth.connectCalls, 1);
+      expect(auth.connectScopes, isNull);
+      expect(auth.silentScopes, isEmpty);
+      expect(defaultGoogleScopes, [googleDriveFileScope]);
     });
 
     test('a canceled Google UI changes nothing', () async {

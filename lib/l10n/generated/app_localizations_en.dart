@@ -752,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharingCodeHint =>
-      'Send the code or the link to the person you invite: they paste it under Join.';
+      'Then send them the code or the link, to paste under Join. They grant no access by themselves: they only work for someone already invited.';
 
   @override
   String get sharingCopyCode => 'Copy code';
@@ -764,7 +764,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharingCopied => 'Copied to the clipboard.';
 
   @override
-  String get sharingInviteLabel => 'Email of the person to invite';
+  String get sharingInviteHint =>
+      'Access comes from the invitation: enter the email of the Google account the other person uses in the app on their phone.';
+
+  @override
+  String get sharingInviteLabel => 'Google email of the person to invite';
 
   @override
   String get sharingInvite => 'Invite';
@@ -774,12 +778,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sharingInviteSent(String email) {
-    return 'Invitation sent to $email.';
+    return 'Invitation sent to $email. Now send them the code or the link.';
   }
 
   @override
   String get sharingInviteLimit =>
-      'Known limit: a Google account different from yours may not be able to open the pantry, even when invited.';
+      'With this build of the app a Google account different from yours cannot open the pantry, even when invited.';
 
   @override
   String get sharingMembersTitle => 'People with access';
@@ -875,6 +879,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharingCodeDialogTitle => 'Join a pantry';
 
   @override
+  String get sharingCodeDialogHint =>
+      'It only works if the owner has already invited the Google account you use in this app.';
+
+  @override
+  String sharingCodeDialogAccount(String email) {
+    return 'Account in use: $email';
+  }
+
+  @override
   String get sharingCodeFieldLabel => 'Invitation code or link';
 
   @override
@@ -948,8 +961,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The pantry is no longer accessible, or you are not allowed to open it. Your data stays on this device.';
 
   @override
+  String get sharingErrorNotInvited =>
+      'Pantry not found, or not accessible with this account. Ask the owner to invite the Google account you use in this app: the code alone is not enough.';
+
+  @override
   String get sharingErrorOtherAccountLimit =>
-      'If your Google account is not the one that created it, this version may not be able to open it even if you were invited.';
+      'If your Google account is not the one that created it, this build of the app cannot open it even if you were invited.';
 
   @override
   String get sharingErrorAuthorizationRequired =>

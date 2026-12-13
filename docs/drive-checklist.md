@@ -10,7 +10,9 @@ diverso va annotato con ora, telefono e schermata.
 per lo SHA-1 della build installata, client Web). Due telefoni **T1** e **T2**
 con build **release** compilata con
 `--dart-define=GOOGLE_SERVER_CLIENT_ID=…`; due account Google **A** e **B**.
-Usare dati di prova, non l'inventario reale.
+Usare dati di prova, non l'inventario reale. Non serve alcuna opzione di
+build per lo scope: la dispensa chiede `drive` per default (ADR-11, E10), e lo
+scope `drive` deve essere fra quelli dichiarati in *Data Access*.
 
 ## A. Senza dispensa e senza Drive
 
@@ -23,8 +25,9 @@ Usare dati di prova, non l'inventario reale.
 ## B. Stesso account su due telefoni (A su T1 e T2)
 
 2. T1: *Condivisione → Crea dispensa*, scegli A e concedi l'accesso.
-   **Atteso:** stato "Proprietario"; nel Drive di A compare
-   `Open Fridge Manager/Dispensa condivisa`.
+   **Atteso:** schermata "app non verificata" e richiesta di accesso
+   all'intero Drive (scope `drive`); poi stato "Proprietario"; nel Drive di A
+   compare `Open Fridge Manager/Dispensa condivisa`.
 3. T1: aggiungi "Latte" e attendi 20 secondi.
    **Atteso:** "Ultima sincronizzazione" aggiornata.
 4. T2 con le sole categorie e posizioni di serie: *Unisciti*, account A.
@@ -51,18 +54,29 @@ Usare dati di prova, non l'inventario reale.
 
 ## C. Account diversi (A proprietario su T1, B su T2)
 
-9. T1: invita l'email di B.
-   **Atteso:** B riceve la mail di condivisione di Drive.
-10. T2 con account B: *Unisciti*, incolla il link ricevuto.
-    **Atteso con la build di default (`drive.file`):** "dispensa non
-    accessibile" (Drive risponde 404): è il limite noto finché lo spike S0
-    non sceglie P1, P2 o P3, non un difetto. **Con entrambe le build compilate
-    con `SYNC_DRIVE_SCOPE=full`:** schermata "app non verificata", poi
-    l'ingresso riesce e i dati convergono come nei passi 3–7.
-11. (Solo build `full`) T1 rimuove B dai membri; T2 torna in primo piano.
+9. Prima dell'invito, T2 con account B: *Unisciti*, incolla il codice di A.
+   **Atteso:** la finestra dice che il codice funziona solo per un account
+   invitato e mostra "Account in uso: <B>"; dopo *Continua*, "Dispensa non
+   trovata o non accessibile con questo account. Chiedi al proprietario di
+   invitare…", con `HTTP 404` nei dettagli tecnici. È voluto: il codice da
+   solo non dà accesso.
+10. T1: sopra il campo email la sezione dice che l'accesso lo dà l'invito;
+    invita l'email di B (proprio l'account usato nell'app su T2). Poi T2:
+    *Unisciti*, incolla il codice o il link.
+    **Atteso:** su T1 "Invito inviato a <B>. Ora mandale il codice o il
+    link."; B riceve la mail di Drive e compare fra le persone con accesso;
+    in Drive il file **non** è condiviso con "chiunque abbia il link". Su T2
+    schermata "app non verificata" e richiesta dell'intero Drive, poi
+    l'ingresso riesce e i dati convergono nei due sensi come nei passi 3–7
+    (verificato il 2026-12-13, ADR-11 E10).
+    **Ancora da verificare:** lasciando T1 e T2 senza riconnettere per
+    **8 giorni**, la sincronizzazione continua senza *Riconnetti*. Se compare
+    *Riconnetti*, annotare dopo quanti giorni e su quale telefono: il token di
+    `drive` non resta ottenibile in silenzio.
+11. T1 rimuove B dai membri; T2 torna in primo piano.
     **Atteso:** su T2 sync in pausa con "accesso revocato"; i dati locali
     restano.
-12. (Solo build `full`) T1 *Elimina dispensa*; T2 torna in primo piano.
+12. T1 *Elimina dispensa*; T2 torna in primo piano.
     **Atteso:** su T2 "dispensa non trovata"; dati locali intatti.
 
 ## D. Nessuna UI di Google non richiesta
@@ -89,9 +103,11 @@ Usare dati di prova, non l'inventario reale.
 16. T1: *Backup → Usa Google Drive*, poi *Esegui backup ora*.
     **Atteso:** uno snapshot in `Open Fridge Manager/Backup`, e nel Drive di
     A **una sola** cartella `Open Fridge Manager`, accanto al file della
-    dispensa. Con le build `full` la cartella può essere stata creata dalla
-    dispensa con lo scope `drive`: una seconda cartella vuol dire che
-    `drive.file` non la vede (ADR-11, E4).
+    dispensa. La cartella può essere stata creata dalla dispensa con lo
+    scope `drive`: una seconda cartella vuol dire che `drive.file` non la
+    vede (ADR-11, E4 ed E10). Ripetuto con un account che non è mai entrato
+    in una dispensa, il consenso chiede **solo** `drive.file`: niente
+    schermata "app non verificata" né richiesta dell'intero Drive.
 17. T1: aggiungi "Uova", attendi la sincronizzazione, poi ripristina lo
     snapshot del passo 16.
     **Atteso:** la conferma avvisa che il ripristino riporta indietro il

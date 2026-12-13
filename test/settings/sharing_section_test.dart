@@ -124,6 +124,30 @@ class _FakeMembership implements DrivePantryMembership {
   }
 }
 
+/// A Google account that granted only [granted]: a silent token for any
+/// other scope is `null`, as `authorizationForScopes` answers on Android when
+/// consent is missing. Only [connect], the interactive call, grants more.
+class _GrantedScopesAuth extends FakeGoogleAuthService {
+  _GrantedScopesAuth(this.granted) : super(account: _account);
+
+  final Set<String> granted;
+
+  @override
+  Future<GoogleAccount?> connect({List<String>? scopes}) async {
+    final account = await super.connect(scopes: scopes);
+    if (account != null) {
+      granted.addAll(scopes ?? defaultGoogleScopes);
+    }
+    return account;
+  }
+
+  @override
+  Future<String?> silentAccessTokenFor(List<String> scopes) async {
+    silentScopes.add(scopes);
+    return scopes.every(granted.contains) ? silentAccessToken() : null;
+  }
+}
+
 DrivePantryFile _file(String id, {bool ownedByMe = true}) => DrivePantryFile(
   id: id,
   name: 'Dispensa condivisa',
@@ -193,6 +217,7 @@ void main() {
     List<String>? scopes,
     GoogleAuthService? auth,
     SyncTransport? drive,
+    DrivePantryMembership? pantryMembership,
   }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
@@ -213,7 +238,9 @@ void main() {
           auth ?? FakeGoogleAuthService(isAvailable: available),
         ),
         syncTransportProvider.overrideWithValue(drive ?? transport),
-        drivePantryMembershipProvider.overrideWithValue(membership),
+        drivePantryMembershipProvider.overrideWithValue(
+          pantryMembership ?? membership,
+        ),
         backupDestinationControllerProvider.overrideWithValue(backup),
         if (scopes != null) pantryScopesProvider.overrideWithValue(scopes),
       ],
@@ -327,7 +354,8 @@ void main() {
     expect(find.text('You own this shared pantry.'), findsOneWidget);
     expect(find.textContaining('Last sync:'), findsOneWidget);
     expect(find.byKey(const Key('sharing_invite')), findsOneWidget);
-    expect(find.byKey(const Key('sharing_invite_limit')), findsOneWidget);
+    // The default `drive` scope: no drive.file limit to warn about.
+    expect(find.byKey(const Key('sharing_invite_limit')), findsNothing);
     expect(find.byKey(const Key('sharing_delete')), findsOneWidget);
     expect(find.text('anna@example.com'), findsOneWidget);
     await finish(tester);
@@ -457,14 +485,104 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('with the full drive scope the drive.file limit is not '
-      'mentioned', (tester) async {
-    await pump(tester, scopes: pantryScopesFor('full'));
+  testWidgets('the owner is told that the invitation grants access, and the '
+      'code only serves who was invited', (tester) async {
+    await pump(tester);
+    await tap(tester, 'sharing_create');
+
+    expect(
+      find.text(
+        'Access comes from the invitation: enter the email of the Google '
+        'account the other person uses in the app on their phone.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Then send them the code or the link, to paste under Join. They grant '
+        'no access by themselves: they only work for someone already invited.',
+      ),
+      findsOneWidget,
+    );
+    // The invitation comes before the code.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('sharing_invite'))).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('sharing_copy_code'))).dy,
+      ),
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('sharing_invite_email')),
+      'bob@example.com',
+    );
+    await tap(tester, 'sharing_invite');
+    expect(
+      find.text(
+        'Invitation sent to bob@example.com. Now send them the code or the '
+        'link.',
+      ),
+      findsOneWidget,
+    );
+    await finish(tester);
+  });
+
+  testWidgets('with the file option the owner is warned that another account '
+      'cannot open the pantry', (tester) async {
+    await pump(tester, scopes: pantryScopesFor('file'));
+    await tap(tester, 'sharing_create');
+
+    expect(find.byKey(const Key('sharing_invite_limit')), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('the paste dialog says the code needs an invitation of the '
+      'account in use', (tester) async {
+    final auth = FakeGoogleAuthService(account: _account);
+    await auth.connect();
+    await pump(tester, auth: auth);
+
+    await tap(tester, 'sharing_join');
+
+    expect(
+      find.text(
+        'It only works if the owner has already invited the Google account '
+        'you use in this app.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Account in use: me@example.com'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('the paste dialog without a known account still explains the '
+      'invitation', (tester) async {
+    await pump(tester);
+
+    await tap(tester, 'sharing_join');
+
+    expect(find.byKey(const Key('sharing_code_dialog_hint')), findsOneWidget);
+    expect(find.byKey(const Key('sharing_code_account')), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('by default (drive) a refused join asks for an invitation, '
+      'without the drive.file limit', (tester) async {
+    await pump(tester);
 
     await joinWithCode(tester, 'a-file-id-nobody-shared');
 
-    expect(find.textContaining('no longer accessible'), findsOneWidget);
-    expect(find.textContaining('may not be able to open it'), findsNothing);
+    expect(
+      find.textContaining(
+        'Pantry not found, or not accessible with this account. Ask the '
+        'owner to invite the Google account you use in this app: the code '
+        'alone is not enough.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no longer accessible'), findsNothing);
+    expect(find.textContaining('cannot open it even if'), findsNothing);
+    expect(await memberOf(), isNull);
     await finish(tester);
   });
 
@@ -593,19 +711,18 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('joining a file this account cannot see explains the limit', (
-    tester,
-  ) async {
-    await pump(tester);
+  testWidgets('with the file option, joining a file this account cannot see '
+      'also explains the limit', (tester) async {
+    await pump(tester, scopes: pantryScopesFor('file'));
 
     await joinWithCode(tester, 'a-file-id-nobody-shared');
 
     expect(
-      find.textContaining('no longer accessible, or you are not allowed'),
+      find.textContaining('Ask the owner to invite the Google account'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('may not be able to open it even if you were'),
+      find.textContaining('cannot open it even if you were invited'),
       findsOneWidget,
     );
     expect(await memberOf(), isNull);
@@ -623,7 +740,6 @@ void main() {
       tester,
       auth: auth,
       drive: DriveSyncTransport(tokens: auth, httpClientFactory: server.client),
-      scopes: pantryScopesFor('full'),
     );
     await joinWithCode(tester, 'a-file-id-nobody-shared');
   }
@@ -633,7 +749,7 @@ void main() {
   ) async {
     await joinOnDrive(tester, FakeDriveServer());
 
-    expect(find.textContaining('no longer accessible'), findsOneWidget);
+    expect(find.textContaining('Ask the owner to invite'), findsOneWidget);
     const details =
         'Technical details: HTTP 404 · reason: notFound · '
         'account: child@example.com · scope: drive';
@@ -663,7 +779,7 @@ void main() {
 
     await joinOnDrive(tester, server);
 
-    expect(find.textContaining('no longer accessible'), findsOneWidget);
+    expect(find.textContaining('Ask the owner to invite'), findsOneWidget);
     expect(
       find.text(
         'Technical details: HTTP 403 · reason: appNotAuthorizedToFile · '
@@ -690,7 +806,7 @@ void main() {
     expect(
       find.text(
         'Technical details: HTTP 403 · reason: insufficientFilePermissions · '
-        'scope: drive.file',
+        'scope: drive',
       ),
       findsOneWidget,
     );
@@ -755,6 +871,73 @@ void main() {
 
     expect(membership.authorizeCalls, authorizations + 1);
     expect(find.byKey(const Key('sharing_error')), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('after the update, a member that granted only drive.file sees '
+      'Reconnect and no Google UI; reconnecting asks for drive', (
+    tester,
+  ) async {
+    final server = FakeDriveServer();
+    final auth = _GrantedScopesAuth({googleDriveFileScope});
+    await auth.connect();
+    // The pantry, created with the previous build's drive.file scope.
+    final joined = await tester.runAsync(() async {
+      final owner = await SimDevice.create(
+        'owner',
+        store: FakePantryStore(),
+        clock: SimClock(DateTime.now()),
+        transport: DriveSyncTransport(
+          tokens: ScopedAccessTokenSource(auth, defaultGoogleScopes),
+          httpClientFactory: server.client,
+        ),
+      );
+      await owner.addProduct('p-remote', name: 'Remote milk');
+      expect((await owner.engine.createPantry()).isSuccess, isTrue);
+      final membership = (await owner.engine.readMembership())!;
+      await owner.close();
+      return membership;
+    });
+    await database.syncStateDao.setMembership(
+      fileId: joined!.fileId,
+      pantryId: joined.pantryId,
+    );
+    final connects = auth.connectCalls;
+    auth.silentScopes.clear();
+    server.log.clear();
+
+    // The updated build: the pantry now asks for `drive`.
+    final scopes = pantryScopesFor(syncDriveScopeOption);
+    expect(scopes, [googleDriveScope]);
+    await pump(
+      tester,
+      auth: auth,
+      drive: DriveSyncTransport(
+        tokens: ScopedAccessTokenSource(auth, scopes),
+        httpClientFactory: server.client,
+      ),
+      pantryMembership: DrivePantryMembership(
+        auth: auth,
+        scopes: scopes,
+        httpClientFactory: server.client,
+      ),
+    );
+
+    expect(find.byKey(const Key('sharing_reconnect')), findsOneWidget);
+    expect(find.text('Google Drive needs to be reconnected.'), findsOneWidget);
+    expect(find.textContaining('scope: drive'), findsOneWidget);
+    expect(auth.connectCalls, connects, reason: 'no Google UI on its own');
+    expect(auth.silentScopes, isNotEmpty);
+    expect(auth.silentScopes, everyElement([googleDriveScope]));
+    expect(server.log, isEmpty, reason: 'nothing reaches Drive untokened');
+    expect(await memberOf(), joined.fileId, reason: 'membership kept');
+
+    await tap(tester, 'sharing_reconnect');
+
+    expect(auth.connectScopes, [googleDriveScope]);
+    expect(find.byKey(const Key('sharing_reconnect')), findsNothing);
+    expect(find.byKey(const Key('sharing_error')), findsNothing);
+    expect(await productNames(), ['Remote milk']);
     await finish(tester);
   });
 

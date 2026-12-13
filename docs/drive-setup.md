@@ -16,8 +16,11 @@ compila l'app. Non è qualcosa che l'utente finale debba fare.
 
 > **Stato**: autenticazione (C1), backup su Drive (C2), motore di sync (C3),
 > trasporto su Drive (C4) e interfaccia della dispensa condivisa (C5) di
-> ADR-11 sono nel codice. La condivisione fra account Google **diversi** non è
-> garantita: dipende dallo spike S0, non ancora eseguito (vedi §8).
+> ADR-11 sono nel codice. La dispensa condivisa usa per default lo scope
+> `drive` (ADR-11, emendamento E10): con esso un secondo account Google,
+> invitato dall'app, entra nella dispensa e sincronizza nei due sensi
+> (verificato su due telefoni). Resta da verificare quanto dura l'accesso
+> silenzioso nei giorni (vedi §3 e §8).
 
 ## Cosa configurare, in sintesi
 
@@ -25,7 +28,8 @@ compila l'app. Non è qualcosa che l'utente finale debba fare.
 |---|---|
 | Package name | `com.raffaeleturra.openfridgemanager` |
 | API da abilitare | Google Drive API |
-| Scope OAuth | `https://www.googleapis.com/auth/drive.file` (non sensibile) |
+| Scope OAuth del backup | `https://www.googleapis.com/auth/drive.file` (non sensibile) |
+| Scope OAuth della dispensa condivisa | `https://www.googleapis.com/auth/drive` (**restricted**), necessario per condividere fra account diversi |
 | Schermata di consenso | External, pubblicata **In production** |
 | OAuth client | **Android**, uno per ogni SHA-1 (debug, release, Play App Signing) |
 | OAuth client | **Web**, il cui id va in `--dart-define=GOOGLE_SERVER_CLIENT_ID=...` |
@@ -67,22 +71,35 @@ versione e l'altra della console.
      un'organizzazione Google Workspace e limita l'app ai suoi utenti);
    - *Contact Information*: un'email per le comunicazioni di Google;
    - *Finish*: accettare la policy sui dati utente, poi *Create*.
-2. **Scope** → *Data Access* → *Add or remove scopes*. Filtrare per `drive.file`
-   e selezionare **solo**:
+2. **Scope** → *Data Access* → *Add or remove scopes*. Selezionare questi due,
+   e nient'altro:
 
    ```
    https://www.googleapis.com/auth/drive.file
+   https://www.googleapis.com/auth/drive
    ```
 
-   poi *Update* e *Save*. Se lo scope non compare nella lista, la Drive API non
-   è abilitata (§2). Dà accesso ai soli file creati o aperti dall'app, e a
-   nient'altro del Drive dell'utente. È uno scope **non sensibile**: finisce
-   fra i *non-sensitive scopes* e non richiede la verifica di Google. I backup
-   restano visibili all'utente nel proprio Drive (a differenza di
-   `drive.appdata`, che li nasconderebbe).
+   poi *Update* e *Save*. Se gli scope non compaiono nella lista, la Drive API
+   non è abilitata (§2).
 
-   L'app in realtà chiede lo scope a runtime; registrarlo qui serve a
-   dichiararlo nella schermata di consenso.
+   - `drive.file` serve al **backup**: dà accesso ai soli file creati o aperti
+     dall'app, e a nient'altro del Drive dell'utente. È **non sensibile**
+     (finisce fra i *non-sensitive scopes*) e non richiede la verifica di
+     Google. I backup restano visibili all'utente nel proprio Drive (a
+     differenza di `drive.appdata`, che li nasconderebbe).
+   - `drive` serve alla **dispensa condivisa**: senza di esso un account
+     invitato non riesce ad aprire il file del proprietario (ADR-11, E5 ed
+     E10). È **restricted**: finisce fra i *restricted scopes* e la console
+     segnala che richiederebbe la verifica di Google. Senza verifica l'app
+     resta utilizzabile, ma con la schermata "app non verificata" e un tetto
+     di **100 utenti**; e chi concede lo scope dà all'app accesso in lettura e
+     cancellazione a **tutto** il proprio Drive (vedi §8).
+
+   L'app chiede gli scope a runtime, in modo incrementale: `drive.file` quando
+   si sceglie il backup su Drive, `drive` solo quando si crea, si raggiunge o
+   si riconnette una dispensa condivisa. Chi usa solo il backup non vede mai la
+   richiesta di `drive`. Registrarli qui serve a dichiararli nella schermata di
+   consenso.
 3. **Pubblicazione** → *Audience* → *Publishing status* mostra *Testing*:
    premere **Publish app** e confermare. Lo stato diventa *In production*. È la
    scelta approvata in ADR-11 (D2). Con l'app in *Testing* i token di refresh
@@ -90,8 +107,10 @@ versione e l'altra della console.
    riconnettersi ogni settimana: inaccettabile per un backup automatico. Con
    soli scope non sensibili la pubblicazione non richiede la verifica di
    Google; la console può comunque mostrare un avviso sulla verifica, che per
-   questo caso si può ignorare. Che il token resti ottenibile in silenzio dopo
-   8 giorni va confermato nello spike S0.1 di ADR-11.
+   questo caso si può ignorare. Lo scope `drive` della dispensa è restricted:
+   senza verifica l'app resta nel regime "non verificata" descritto sopra.
+   Che il token resti ottenibile in silenzio dopo 8 giorni, per `drive.file`
+   e per `drive`, **non è ancora verificato** (ADR-11, S0.1, S0.4 ed E10).
 
    Finché resta in *Testing*, solo gli account elencati in *Audience* → *Test
    users* possono accedere: se si vuole provare prima di pubblicare, aggiungere
@@ -207,7 +226,9 @@ OAuth sono valutate sulla firma dell'APK installato.
 1. Compilare con `--dart-define=GOOGLE_SERVER_CLIENT_ID=...` e installare.
 2. In Impostazioni → Backup deve comparire il pulsante **Usa Google Drive**;
    premerlo deve mostrare il selettore di account Google, seguito dalla
-   richiesta di consenso per `drive.file`. Al termine la destinazione diventa
+   richiesta di consenso per `drive.file` **soltanto**: né la richiesta
+   dell'intero Drive né la schermata "app non verificata", che appartengono
+   alla dispensa condivisa. Al termine la destinazione diventa
    "Google Drive: <email>" e il pulsante diventa **Riconnetti Google Drive**.
 3. Eseguire un backup manuale: il file compare in `Open Fridge Manager/Backup`
    nel Drive dell'utente (visibile, a differenza di `drive.appdata`).
@@ -224,15 +245,24 @@ UI di Google non richiesta, backup e ripristino con la dispensa) è in
 Con la configurazione sopra, in Impostazioni compare la sezione
 **Condivisione**.
 
-- **Crea dispensa** (chi la possiede): autorizza Google Drive e scrive il file
+- **Crea dispensa** (chi la possiede): autorizza Google Drive, con la
+  richiesta di accesso all'intero Drive (scope `drive`) e, senza verifica di
+  Google, la schermata "app non verificata"; poi scrive il file
   `Open Fridge Manager/Dispensa condivisa`. Se l'account ne ha già una, l'app
   propone di unirsi a quella.
-- **Invito**: *Copia codice* o *Copia link*, e *Invita* con l'email della
-  persona (Drive le manda una mail e le dà accesso in scrittura). Il
-  proprietario vede chi ha accesso e può rimuoverlo.
+- **Invito**: **l'accesso lo dà l'invito**. Il proprietario scrive in *Invita*
+  l'email dell'account Google che l'altra persona usa **nell'app sul suo
+  telefono** (Drive le manda una mail e le dà accesso in scrittura al solo file
+  della dispensa), poi le manda *Copia codice* o *Copia link*. Codice e link
+  servono solo a trovare il file: da soli non danno accesso, e l'app non crea
+  mai un accesso aperto a "chiunque abbia il link". Il proprietario vede chi ha
+  accesso e può rimuoverlo.
 - **Unisciti**: con lo **stesso account** la dispensa viene trovata da sola;
-  altrimenti si incolla il codice o il link. Se il dispositivo ha già dei dati
-  si sceglie fra **Unisci** e **Sostituisci**.
+  altrimenti si incolla il codice o il link. La finestra mostra l'account in
+  uso nell'app: deve essere quello invitato. Senza invito, o con l'invito
+  mandato a un altro indirizzo, Drive risponde 404 e l'app lo dice
+  ("Dispensa non trovata o non accessibile con questo account"). Se il
+  dispositivo ha già dei dati si sceglie fra **Unisci** e **Sostituisci**.
 - **Esci** lascia i dati sul dispositivo; **Elimina dispensa** (solo il
   proprietario) sposta il file nel cestino di Drive.
 
@@ -240,48 +270,42 @@ La sincronizzazione avviene solo con l'app aperta (dopo una modifica, al
 ritorno in primo piano, ogni 5 minuti) e quando va in background con modifiche
 in attesa; non c'è alcun job in background.
 
-**Limite noto: secondo account.** Con lo scope di default (`drive.file`) un
-account diverso da quello del proprietario può non riuscire ad aprire il file
-**anche se è stato invitato**: l'app risponde che la dispensa non è accessibile.
-Finché lo spike S0 di ADR-11 non è stato eseguito, la condivisione sicura è fra
-dispositivi con lo stesso account. Per provare con due account si può
-compilare **entrambi** i telefoni con l'opzione seguente:
+### Lo scope `drive` e i suoi costi
+
+Dall'emendamento E10 di ADR-11 la dispensa condivisa chiede `drive` per
+default; **non serve più alcuna opzione di build**. Il backup resta su
+`drive.file`. I costi, accettati dall'utente:
+
+- `drive` è **restricted**: senza la verifica di Google (con valutazione di
+  sicurezza) l'app mostra la schermata "app non verificata" a chi crea o
+  raggiunge una dispensa, ed è limitata a **100 utenti**;
+- chi concede lo scope dà all'app la possibilità di leggere e cancellare
+  **tutto** il proprio Drive. Il codice non la usa: raggiunge i file solo per
+  id, dentro le cartelle dell'app o tramite i suoi marcatori `appProperties`;
+- quanto resta ottenibile in silenzio il token di `drive` nei giorni **non è
+  ancora verificato**: se scadesse, la sezione Condivisione mostrerebbe
+  *Riconnetti*, mai una finestra di Google non richiesta.
+
+**Chi aggiorna l'app** essendo già in una dispensa, con il solo `drive.file`
+concesso: il primo sync (o l'apertura della sezione Condivisione) trova il
+token di `drive` mancante, i sync automatici si fermano e compare
+**Riconnetti**; premendolo si concede `drive` e il sync riparte. I dati locali
+e l'appartenenza alla dispensa restano.
+
+**Tornare a `drive.file`** (nessuno scope restricted, ma niente condivisione
+fra account diversi: solo fra dispositivi dello stesso account):
 
 ```powershell
 flutter build apk --release `
   --dart-define=GOOGLE_SERVER_CLIENT_ID=<client-id-web>.apps.googleusercontent.com `
-  --dart-define=SYNC_DRIVE_SCOPE=full
+  --dart-define=SYNC_DRIVE_SCOPE=file
 ```
 
-(e aggiungere lo scope `drive` in *Data Access*, vedi sotto).
-
-## Se lo spike S0 sceglie lo scope `drive` (possibilità, non un passo da fare ora)
-
-Il backup usa sempre `drive.file`. Anche la dispensa condivisa usa `drive.file`,
-a meno di compilare con l'opzione (spenta per default) che serve a provare P2
-nello spike S0.4:
-
-```powershell
-flutter build apk --release `
-  --dart-define=GOOGLE_SERVER_CLIENT_ID=<client-id-web>.apps.googleusercontent.com `
-  --dart-define=SYNC_DRIVE_SCOPE=full
-```
-
-Con `SYNC_DRIVE_SCOPE=full` le sole operazioni della dispensa chiedono lo scope
-`https://www.googleapis.com/auth/drive`, che va aggiunto in *Data Access* (§3).
-Solo se lo spike S0 di ADR-11 porta a P2 (la condivisione fra account diversi
-richiede lo scope `drive`), valgono queste conseguenze:
-
-- `drive` è uno scope **restricted**: andrebbe aggiunto alla schermata di
-  consenso, ma verrebbe richiesto in modo incrementale solo a chi attiva la
-  condivisione;
-- senza la verifica di Google (con valutazione di sicurezza) l'app mostrerebbe
-  la schermata "app non verificata" e sarebbe limitata a **100 utenti**;
-- l'app potrebbe leggere e cancellare tutto il Drive dei membri che concedono
-  lo scope.
-
-Se S0 conferma P1 (`drive.file` + Picker) o P3, nessuna di queste conseguenze
-si applica. L'esito sarà registrato come emendamento di ADR-11.
+In questa build il proprietario vede un avviso accanto a *Invita*. Ogni valore
+diverso da `file` e `full` (quest'ultimo, il nome dell'opzione di prova
+precedente, equivale al default) è trattato come `file`: un errore di battitura
+non deve mai finire per chiedere lo scope più ampio. Il selettore di file di
+Google (opzione P1 di ADR-11, che avrebbe evitato `drive`) non è implementato.
 
 ## Problemi frequenti
 
@@ -293,6 +317,9 @@ si applica. L'esito sarà registrato come emendamento di ADR-11.
 | Sign-in riesce, le chiamate falliscono con 403 | Drive API non abilitata sul progetto (passo 2). |
 | *Accesso negato* durante il consenso | App ancora in *Testing* e account non tra i *Test users*: pubblicarla *In production* (passo 3). |
 | Funzionava, ha smesso dopo circa una settimana | App rimasta in *Testing*: i token di refresh scadono dopo 7 giorni. Pubblicarla *In production*. |
+| Chi si unisce con il codice riceve "Dispensa non trovata o non accessibile con questo account" | Il proprietario non lo ha invitato, o ha invitato un indirizzo diverso dall'account Google usato nell'app su quel telefono (la finestra del codice lo mostra). Codice e link da soli non danno accesso. I dettagli tecnici riportano `HTTP 404`, l'account e lo scope. |
+| Dopo l'aggiornamento la sezione Condivisione chiede *Riconnetti* | Atteso una volta per chi era in una dispensa con il solo `drive.file`: la dispensa ora chiede `drive`. |
+| Il consenso della dispensa mostra "app non verificata" | Atteso con lo scope `drive` senza verifica di Google (§3). Non compare per il solo backup. |
 | Funziona in debug ma non in release | Manca il client Android con lo SHA-1 della chiave di release, oppure un problema R8 visibile solo in release. |
 | Smette di funzionare dopo la pubblicazione su Play | Play App Signing rifirma l'APK: registrare anche lo SHA-1 mostrato da Play Console. |
 | Su un telefono con più account Google compare *Riconnetti* dopo ogni riavvio dell'app | Backup e sync automatici chiedono il token senza indicare l'account, per non mostrare mai UI di Google in background (ADR-11, E9); se il sistema non sa quale account usare risponde "non autorizzato". Annotarlo: è il passo 14 di [`drive-checklist.md`](drive-checklist.md). |
@@ -300,6 +327,7 @@ si applica. L'esito sarà registrato come emendamento di ADR-11.
 ## Riferimenti
 
 - [ADR-11](adr/0011-google-drive-backup-e-sync-condiviso.md) — D1 (Drive come
-  destinazione di backup), D2 (scope), D8 (questi prerequisiti), spike S0.
+  destinazione di backup), D2 (scope), D8 (questi prerequisiti), spike S0,
+  emendamento E10 (scope `drive` per la dispensa).
 - [`docs/release.md`](release.md) — keystore di release e `key.properties`.
 - [`docs/dev-environment.md`](dev-environment.md) — toolchain (JDK, Android SDK).

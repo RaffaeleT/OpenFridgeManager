@@ -72,22 +72,22 @@ final class SyncGateProvider
 
 String _$syncGateHash() => r'768d1fd0cf0d264cb227bca2fcc79c5a331be5b2';
 
-/// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
-/// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+/// The OAuth scopes of the shared pantry: `drive`, or `drive.file` in builds
+/// made with `--dart-define=SYNC_DRIVE_SCOPE=file` (see [pantryScopesFor]).
 /// A provider so that tests can exercise both.
 
 @ProviderFor(pantryScopes)
 final pantryScopesProvider = PantryScopesProvider._();
 
-/// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
-/// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+/// The OAuth scopes of the shared pantry: `drive`, or `drive.file` in builds
+/// made with `--dart-define=SYNC_DRIVE_SCOPE=file` (see [pantryScopesFor]).
 /// A provider so that tests can exercise both.
 
 final class PantryScopesProvider
     extends $FunctionalProvider<List<String>, List<String>, List<String>>
     with $Provider<List<String>> {
-  /// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
-  /// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+  /// The OAuth scopes of the shared pantry: `drive`, or `drive.file` in builds
+  /// made with `--dart-define=SYNC_DRIVE_SCOPE=file` (see [pantryScopesFor]).
   /// A provider so that tests can exercise both.
   PantryScopesProvider._()
     : super(

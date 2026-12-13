@@ -23,8 +23,8 @@ part 'sync_providers.g.dart';
 @Riverpod(keepAlive: true)
 SyncGate syncGate(Ref ref) => SyncGate();
 
-/// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
-/// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+/// The OAuth scopes of the shared pantry: `drive`, or `drive.file` in builds
+/// made with `--dart-define=SYNC_DRIVE_SCOPE=file` (see [pantryScopesFor]).
 /// A provider so that tests can exercise both.
 @Riverpod(keepAlive: true)
 List<String> pantryScopes(Ref ref) => pantryScopesFor(syncDriveScopeOption);
