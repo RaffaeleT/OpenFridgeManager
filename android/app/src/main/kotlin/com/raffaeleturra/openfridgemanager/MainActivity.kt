@@ -1,4 +1,4 @@
-package com.openfridgemanager.open_fridge_manager
+package com.raffaeleturra.openfridgemanager
 
 import io.flutter.embedding.android.FlutterActivity
 

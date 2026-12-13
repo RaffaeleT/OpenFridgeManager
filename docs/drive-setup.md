@@ -21,7 +21,7 @@ compila l'app. Non è qualcosa che l'utente finale debba fare.
 
 | Voce | Valore per questo progetto |
 |---|---|
-| Package name | `com.openfridgemanager.app` |
+| Package name | `com.raffaeleturra.openfridgemanager` |
 | API da abilitare | Google Drive API |
 | Scope OAuth | `https://www.googleapis.com/auth/drive.file` (non sensibile) |
 | Schermata di consenso | External, pubblicata **In production** |
@@ -29,11 +29,10 @@ compila l'app. Non è qualcosa che l'utente finale debba fare.
 | OAuth client | **Web**, il cui id va in `--dart-define=GOOGLE_SERVER_CLIENT_ID=...` |
 
 Il package name è l'`applicationId` definito in
-`android/app/build.gradle.kts`. **Attenzione**: non coincide con il `namespace`
-(`com.openfridgemanager.open_fridge_manager`) che compare nello stesso file.
-Google vuole l'`applicationId`, cioè `com.openfridgemanager.app`; usare l'altro
-produce un fallimento di sign-in con codice 10 (`DEVELOPER_ERROR`), che non
-spiega la causa.
+`android/app/build.gradle.kts`, oggi uguale al `namespace` dello stesso file.
+Google vuole l'`applicationId`: se un giorno i due divergessero, usare il
+`namespace` produrrebbe un fallimento di sign-in con codice 10
+(`DEVELOPER_ERROR`), che non spiega la causa.
 
 ## 1. Creare il progetto Google Cloud
 
@@ -77,7 +76,7 @@ fallisce con un errore 403 di API disabilitata.
 
 1. *APIs & Services* → *Credentials* → *Create Credentials* → *OAuth client ID*.
 2. *Application type*: **Android**.
-3. *Package name*: `com.openfridgemanager.app`.
+3. *Package name*: `com.raffaeleturra.openfridgemanager`.
 4. *SHA-1 certificate fingerprint*: l'impronta della chiave con cui l'APK viene
    firmato (vedi §5).
 
@@ -208,7 +207,7 @@ si applica. L'esito sarà registrato come emendamento di ADR-11.
 |---|---|
 | Le opzioni Drive non compaiono | Build senza `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`. |
 | Errore `serverClientId must be provided on Android` | Come sopra, o id passato vuoto. |
-| Sign-in fallisce subito, codice 10 / `DEVELOPER_ERROR` | SHA-1 o package name non corrispondono a un OAuth client Android. Verificare l'`applicationId` `com.openfridgemanager.app` e lo SHA-1 della variante effettivamente installata. |
+| Sign-in fallisce subito, codice 10 / `DEVELOPER_ERROR` | SHA-1 o package name non corrispondono a un OAuth client Android. Verificare l'`applicationId` `com.raffaeleturra.openfridgemanager` e lo SHA-1 della variante effettivamente installata. |
 | Sign-in riesce, le chiamate falliscono con 403 | Drive API non abilitata sul progetto (passo 2). |
 | *Accesso negato* durante il consenso | App ancora in *Testing* e account non tra i *Test users*: pubblicarla *In production* (passo 3). |
 | Funzionava, ha smesso dopo circa una settimana | App rimasta in *Testing*: i token di refresh scadono dopo 7 giorni. Pubblicarla *In production*. |

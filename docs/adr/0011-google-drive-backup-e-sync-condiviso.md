@@ -421,7 +421,7 @@ modifiche nuove) è un'altra funzione, deliberatamente fuori scope.
 - schermata di consenso **External**, pubblicata **In production** (in
   *Testing* il consenso scade ogni 7 giorni anche per `drive.file`);
 - un client OAuth **Android** per ogni SHA-1 (debug; release da `key.properties`;
-  Play App Signing) con l'`applicationId` `com.openfridgemanager.app`;
+  Play App Signing) con l'`applicationId` `com.raffaeleturra.openfridgemanager`;
 - **nuovo**: un client OAuth **Web**, il cui id va passato a
   `GoogleSignIn.initialize(serverClientId: …)` con
   `--dart-define=GOOGLE_SERVER_CLIENT_ID=…` (un client id è pubblico, come
