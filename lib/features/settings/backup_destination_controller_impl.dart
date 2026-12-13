@@ -2,16 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saf_util/saf_util.dart';
 
 import '../../core/result.dart';
+import '../../data/db/app_database.dart' show AppSetting;
 import '../../data/db/database_providers.dart';
 import '../../data/backup/backup_failure_reason.dart';
 import '../../data/backup/backup_providers.dart';
 import '../../data/backup/backup_service.dart';
 import '../../data/backup/backup_snapshot.dart';
+import '../../data/backup/backup_storage_client.dart';
+import '../../data/backup/drive_backup_storage_client.dart';
+import '../../data/google/google_auth_providers.dart';
+import '../../data/google/google_auth_service.dart';
 import '../../data/repositories/repository_providers.dart';
+import '../../domain/entities/entities.dart';
 import 'backup_destination_controller.dart';
 
 /// The real [BackupDestinationController], wiring Settings to the SAF folder
-/// picker and `BackupService`.
+/// picker, Google Drive (ADR-11) and `BackupService`.
 ///
 /// Holds a [Ref] rather than the services themselves because the restore has
 /// to *invalidate* the database provider mid-operation: it needs the container,
@@ -42,36 +48,124 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
       return false;
     }
 
-    // Written together, in one call, because the app must never back up to
-    // one folder while showing the user another — see the doc on
-    // `AppSettingsRepository.setBackupFolder`.
+    // Every destination column is written in one call (ADR-11, D1): the app
+    // must never back up to one place while showing the user another. Any
+    // Drive destination is replaced, not kept alongside.
     await _ref
         .read(appSettingsRepositoryProvider)
-        .setBackupFolder(uri: picked.uri, name: picked.name);
+        .setBackupDestination(
+          SafBackupDestination(folderUri: picked.uri, folderName: picked.name),
+        );
     _ref.invalidate(backupStorageClientProvider);
+    _ref.read(backupAuthorizationRequiredProvider.notifier).clear();
     return true;
   }
 
+  /// The in-flight [connectDrive], so a second tap joins it instead of
+  /// racing it: two concurrent runs could each create an app folder before
+  /// either finds the other's.
+  Future<Result<bool>>? _connectingDrive;
+
   @override
-  Future<void> forgetFolder() async {
-    final settings = await _ref
-        .read(appSettingsRepositoryProvider)
-        .ensureSettings();
-    final uri = settings.backupFolderUri;
+  Future<Result<bool>> connectDrive() {
+    return _connectingDrive ??= _connectDrive().whenComplete(
+      () => _connectingDrive = null,
+    );
+  }
 
-    await _ref.read(appSettingsRepositoryProvider).setBackupFolder(uri: null);
+  Future<Result<bool>> _connectDrive() async {
+    final auth = _ref.read(googleAuthServiceProvider);
+    if (!auth.isAvailable) {
+      return const Result.failure(
+        Failure(
+          'Google Drive is not configured in this build.',
+          cause: BackupFailureReason.unexpected,
+        ),
+      );
+    }
+
+    // The interactive step. Reached only from a button: background code uses
+    // silent tokens and fails with `authorizationRequired` instead.
+    final GoogleAccount? account;
+    try {
+      account = await auth.connect();
+    } on Object catch (e) {
+      return Result.failure(
+        Failure(
+          'Google sign-in failed: $e',
+          cause: BackupFailureReason.unexpected,
+        ),
+      );
+    }
+    if (account == null) {
+      // Canceled in the Google UI: a deliberate choice, settings untouched.
+      return const Result.success(false);
+    }
+
+    final repository = _ref.read(appSettingsRepositoryProvider);
+    final previous = (await repository.ensureSettings()).backupDestination;
+    // The recorded folder is worth re-validating only for the same account;
+    // another account's id would merely answer 404.
+    final knownFolderId =
+        previous is DriveBackupDestination &&
+            previous.accountEmail == account.email
+        ? previous.folderId
+        : null;
+
+    final String folderId;
+    try {
+      folderId = await DriveBackupFolderResolver(
+        tokens: auth,
+        httpClientFactory: _ref.read(driveHttpClientFactoryProvider),
+      ).ensureBackupFolder(knownFolderId: knownFolderId);
+    } on BackupStorageException catch (e) {
+      return Result.failure(BackupService.failureFromStorage(e));
+    }
+
+    await repository.setBackupDestination(
+      DriveBackupDestination(folderId: folderId, accountEmail: account.email),
+    );
     _ref.invalidate(backupStorageClientProvider);
+    _ref.read(backupAuthorizationRequiredProvider.notifier).clear();
 
-    // Released rather than left dangling: once the user has forgotten this
-    // folder from the app's point of view, there is no remaining use for the
-    // grant, and Android caps the number of persistable URI permissions an
-    // app can hold (128, see `ContentResolver`) — an app that only ever
-    // accumulates grants across many "choose a different folder" cycles
-    // could eventually fail to take a new one. `hasWritePermission` (asked by
-    // `BackupService`/[chooseFolder]) does not depend on this grant still
-    // existing once nothing points at it any more.
-    if (uri != null) {
+    // Switching from SAF to Drive releases the SAF grant (ADR-11, D1), after
+    // the new destination is recorded so a failure here cannot leave the app
+    // without one.
+    if (previous is SafBackupDestination) {
+      await _releaseGrant(previous.folderUri);
+    }
+    return const Result.success(true);
+  }
+
+  @override
+  Future<void> forgetDestination() async {
+    final repository = _ref.read(appSettingsRepositoryProvider);
+    final previous = (await repository.ensureSettings()).backupDestination;
+
+    await repository.setBackupDestination(null);
+    _ref.invalidate(backupStorageClientProvider);
+    _ref.read(backupAuthorizationRequiredProvider.notifier).clear();
+
+    if (previous is SafBackupDestination) {
+      await _releaseGrant(previous.folderUri);
+    }
+  }
+
+  /// Releases the persisted SAF grant on [uri], best effort.
+  ///
+  /// Released rather than left dangling: once the app no longer points at
+  /// this folder there is no remaining use for the grant, and Android caps
+  /// the number of persistable URI permissions an app can hold (128, see
+  /// `ContentResolver`) — an app that only ever accumulates grants across many
+  /// "choose a different folder" cycles could eventually fail to take a new
+  /// one. Best effort because the destination has already changed by the
+  /// time this runs: a failure here costs one stale grant, not a broken
+  /// setting, and must not be reported as if the change had failed.
+  Future<void> _releaseGrant(String uri) async {
+    try {
       await _safUtil.releasePersistedPermission(uri, read: true, write: true);
+    } on Object {
+      // See above.
     }
   }
 
@@ -82,6 +176,9 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
       return const Result.failure(_notConnected);
     }
     final result = await service.backupNow();
+    _ref
+        .read(backupAuthorizationRequiredProvider.notifier)
+        .recordOutcome(result);
     if (result.isSuccess) {
       await _ref
           .read(appSettingsRepositoryProvider)
@@ -106,7 +203,26 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
       return const Result.failure(_notConnected);
     }
 
-    return service.restore(
+    // ADR-11, D7: the restore brings back the inventory, not this device's
+    // configuration or identity. The settings row is read now, while the live
+    // database is open and before anything has been downloaded or touched, so
+    // a failure here costs nothing; it is written back inside `afterSwap`.
+    final AppSetting deviceSettings;
+    try {
+      deviceSettings = await _ref
+          .read(databaseProvider)
+          .appSettingsDao
+          .ensureSettings();
+    } on Object catch (e) {
+      return Result.failure(
+        Failure(
+          "Could not read this device's settings before restoring: $e",
+          cause: BackupFailureReason.io,
+        ),
+      );
+    }
+
+    final result = await service.restore(
       snapshot,
       // Closes the live connection. Invalidating `databaseProvider` disposes
       // every repository and service provider derived from it *first*, then
@@ -125,17 +241,46 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
       // Reading `deviceId` is not a formality: it is the cheapest query that
       // touches a real table, so an unopenable or foreign database throws
       // here, which is what tells `restore` to roll back.
+      //
+      // Then this device's settings are written back over the snapshot's
+      // (ADR-11, D7). Inside `afterSwap` on purpose: if the write fails,
+      // `restore` rolls back exactly as for an unopenable database, so the
+      // app never runs on restored data with another device's destination or
+      // id. On the rollback paths this runs against the original database and
+      // writes the values it already holds — harmless by construction.
+      //
+      // On failure the connection just opened is closed before rethrowing:
+      // `restore` is about to move the restored file away and put the
+      // original back, and the second `afterSwap` it then runs must open a
+      // fresh connection to the original, not reuse one still holding the
+      // file being rolled back (which Windows refuses to rename, and which on
+      // Android would keep reading the discarded inode).
       afterSwap: () async {
         _ref.invalidate(databaseFilePathProvider);
         final database = _ref.read(databaseProvider);
-        await database.appSettingsDao.ensureSettings();
+        try {
+          await database.appSettingsDao.ensureSettings();
+          await database.appSettingsDao.replaceDeviceSettings(deviceSettings);
+        } on Object {
+          _ref.invalidate(databaseProvider);
+          try {
+            await database.close();
+          } on Object {
+            // Already unusable; what matters is that it is no longer cached.
+          }
+          rethrow;
+        }
         _ref.invalidate(backupServiceProvider);
       },
     );
+    _ref
+        .read(backupAuthorizationRequiredProvider.notifier)
+        .recordOutcome(result);
+    return result;
   }
 
   static const Failure _notConnected = Failure(
-    'No backup folder is configured.',
+    'No backup destination is configured.',
     cause: BackupFailureReason.folderNotChosen,
   );
 
@@ -143,9 +288,10 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
     try {
       return await _ref.read(backupServiceProvider.future);
     } on Object {
-      // Building the service performs the silent permission check, which
-      // throws when the stored SAF grant was revoked. That is "not connected"
-      // from the user's point of view.
+      // Building the service can fail (settings unreadable, the database
+      // being reopened). That is "not connected" from the user's point of
+      // view; problems with the destination itself surface from the
+      // operations, which check it before acting.
       return null;
     }
   }

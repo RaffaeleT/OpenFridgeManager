@@ -522,7 +522,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String backupRestoreConfirmBody(String createdAt) {
-    return 'Il backup del $createdAt sostituirà tutto ciò che si trova ora su questo dispositivo.\n\nProdotti, posizioni, categorie e impostazioni aggiunti o modificati dopo quel backup andranno persi definitivamente. L\'operazione non può essere annullata.';
+    return 'Il backup del $createdAt sostituirà l\'inventario che si trova ora su questo dispositivo.\n\nProdotti, posizioni e categorie aggiunti o modificati dopo quel backup andranno persi definitivamente. L\'operazione non può essere annullata.\n\nLe impostazioni di questo dispositivo, compresa la destinazione dei backup, restano invariate.';
   }
 
   @override
@@ -671,4 +671,37 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get scanExpiryDateSaving => 'Salvataggio della data';
+
+  @override
+  String settingsBackupDriveChosen(String account) {
+    return 'Google Drive: $account';
+  }
+
+  @override
+  String get settingsBackupDriveChosenNoAccount => 'Google Drive';
+
+  @override
+  String get settingsBackupUseDrive => 'Usa Google Drive';
+
+  @override
+  String get settingsBackupReconnectDrive => 'Riconnetti Google Drive';
+
+  @override
+  String get settingsBackupDriveReconnectNeeded =>
+      'Google Drive va riconnesso: finché non lo fai i backup non possono essere salvati.';
+
+  @override
+  String get backupDriveConnected =>
+      'I backup verranno salvati su Google Drive.';
+
+  @override
+  String get backupErrorAuthorizationRequired =>
+      'Google Drive va riconnesso. Tocca «Riconnetti Google Drive».';
+
+  @override
+  String get backupErrorDriveFolderUnavailable =>
+      'La cartella di backup su Google Drive non è più disponibile. Riconnetti Google Drive per ricrearla.';
+
+  @override
+  String get backupErrorDriveConnect => 'Impossibile collegare Google Drive.';
 }

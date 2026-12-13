@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/result.dart';
+import '../../../data/backup/backup_failure_reason.dart';
+import '../../../data/backup/backup_providers.dart';
+import '../../../data/google/google_auth_providers.dart';
 import '../../../data/repositories/repository_providers.dart';
+import '../../../domain/entities/entities.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../backup_destination_controller.dart';
 import '../settings_providers.dart';
@@ -18,8 +22,13 @@ import 'backup_restore_dialog.dart';
 /// ever produce one of these four well-understood values.
 const List<int> _retentionOptions = [1, 5, 10, 0];
 
-/// Settings section: backup destination status, choose/change/forget folder,
+/// Settings section: backup destination status, choose/change/forget the
+/// destination (a SAF folder or, when Google is configured, Google Drive),
 /// snapshot retention, automatic backup toggle, and last backup timestamp.
+///
+/// Without `GOOGLE_SERVER_CLIENT_ID` ([GoogleAuthService.isAvailable] `false`)
+/// no Drive control is shown and the section is exactly the SAF one (ADR-11,
+/// D8).
 class BackupDestinationSection extends ConsumerWidget {
   const BackupDestinationSection({super.key});
 
@@ -28,15 +37,18 @@ class BackupDestinationSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final repository = ref.watch(appSettingsRepositoryProvider);
     final controller = ref.watch(backupDestinationControllerProvider);
+    final driveAvailable = ref.watch(googleAuthServiceProvider).isAvailable;
+    final reconnectNeeded = ref.watch(backupAuthorizationRequiredProvider);
     final settingsAsync = ref.watch(watchAppSettingsProvider);
     final settings = settingsAsync.value;
-    // A non-null `backupFolderUri` is what "a backup destination is
-    // configured" means; `backupFolderName` is the human-readable label to
-    // show, falling back to the URI on the off chance the name was not
-    // captured (the schema allows it to be null while the URI is not).
-    final folderUri = settings?.backupFolderUri;
-    final folderChosen = folderUri != null;
-    final folderLabel = settings?.backupFolderName ?? folderUri;
+    // A Drive destination in a build without Google configured cannot be
+    // used, so it is shown — and offered to be replaced — as no destination,
+    // the same way `backupStorageClientProvider` treats it.
+    final stored = settings?.backupDestination;
+    final destination = stored is DriveBackupDestination && !driveAvailable
+        ? null
+        : stored;
+    final configured = destination != null;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -49,30 +61,58 @@ class BackupDestinationSection extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            folderChosen
-                ? l10n.settingsBackupFolderChosen(folderLabel!)
-                : l10n.settingsBackupFolderNotChosen,
+            key: const Key('settings_backup_destination_status'),
+            switch (destination) {
+              null => l10n.settingsBackupFolderNotChosen,
+              // The name is the label to show, falling back to the URI on the
+              // off chance it was not captured.
+              SafBackupDestination(:final folderUri, :final folderName) =>
+                l10n.settingsBackupFolderChosen(folderName ?? folderUri),
+              DriveBackupDestination(:final accountEmail) =>
+                accountEmail == null
+                    ? l10n.settingsBackupDriveChosenNoAccount
+                    : l10n.settingsBackupDriveChosen(accountEmail),
+            },
           ),
+          if (destination is DriveBackupDestination && reconnectNeeded) ...[
+            const SizedBox(height: 8),
+            Text(
+              key: const Key('settings_backup_drive_reconnect_needed'),
+              l10n.settingsBackupDriveReconnectNeeded,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
             child: Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: [
                 FilledButton(
                   key: const Key('settings_backup_choose_folder'),
                   onPressed: () => _chooseFolder(context, controller),
                   child: Text(
-                    folderChosen
+                    destination is SafBackupDestination
                         ? l10n.settingsBackupChangeFolder
                         : l10n.settingsBackupChooseFolder,
                   ),
                 ),
-                if (folderChosen)
+                if (driveAvailable)
+                  FilledButton.tonal(
+                    key: const Key('settings_backup_connect_drive'),
+                    onPressed: () => _connectDrive(context, controller),
+                    child: Text(
+                      destination is DriveBackupDestination
+                          ? l10n.settingsBackupReconnectDrive
+                          : l10n.settingsBackupUseDrive,
+                    ),
+                  ),
+                if (configured)
                   OutlinedButton(
                     key: const Key('settings_backup_forget_folder'),
                     onPressed: () async {
-                      await controller.forgetFolder();
+                      await controller.forgetDestination();
                     },
                     child: Text(l10n.settingsBackupForgetFolder),
                   ),
@@ -128,15 +168,15 @@ class BackupDestinationSection extends ConsumerWidget {
               children: [
                 TextButton(
                   key: const Key('settings_backup_now'),
-                  onPressed: folderChosen
-                      ? () => _backupNow(context, controller)
+                  onPressed: configured
+                      ? () => _backupNow(context, controller, destination)
                       : null,
                   child: Text(l10n.settingsBackupNow),
                 ),
                 TextButton(
                   key: const Key('settings_backup_restore'),
-                  onPressed: folderChosen
-                      ? () => _restore(context, controller)
+                  onPressed: configured
+                      ? () => _restore(context, controller, destination)
                       : null,
                   child: Text(l10n.backupRestoreAction),
                 ),
@@ -158,9 +198,31 @@ class BackupDestinationSection extends ConsumerWidget {
     await controller.chooseFolder();
   }
 
+  Future<void> _connectDrive(
+    BuildContext context,
+    BackupDestinationController controller,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await controller.connectDrive();
+    final message = switch (result) {
+      Success<bool>(value: true) => l10n.backupDriveConnected,
+      // Canceled in the Google UI: a deliberate choice, nothing to say.
+      Success<bool>() => null,
+      FailureResult<bool>(:final failure)
+          when failure.cause == BackupFailureReason.authorizationRequired =>
+        l10n.backupErrorAuthorizationRequired,
+      FailureResult<bool>() => l10n.backupErrorDriveConnect,
+    };
+    if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   Future<void> _backupNow(
     BuildContext context,
     BackupDestinationController controller,
+    BackupDestination? destination,
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -172,6 +234,7 @@ class BackupDestinationSection extends ConsumerWidget {
           FailureResult<void>(:final failure) => backupFailureMessage(
             l10n,
             failure,
+            destination: destination,
           ),
         }),
       ),
@@ -181,6 +244,7 @@ class BackupDestinationSection extends ConsumerWidget {
   Future<void> _restore(
     BuildContext context,
     BackupDestinationController controller,
+    BackupDestination? destination,
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -200,6 +264,7 @@ class BackupDestinationSection extends ConsumerWidget {
           FailureResult<void>(:final failure) => backupFailureMessage(
             l10n,
             failure,
+            destination: destination,
           ),
         }),
       ),

@@ -9,25 +9,41 @@ part 'backup_destination_controller.g.dart';
 
 /// Abstraction of the backup destination flow, so Settings can render
 /// choose/forget/backup controls without depending on `saf_util`/
-/// `saf_stream` directly.
+/// `saf_stream` or `google_sign_in` directly.
 ///
-/// [BackupDestinationControllerImpl] provides the real implementation,
-/// backed by the Storage Access Framework folder picker. The `autoBackup`
-/// toggle and `lastBackupAt` display are handled by Settings directly through
+/// [BackupDestinationControllerImpl] provides the real implementation, backed
+/// by the Storage Access Framework folder picker and, when Google is
+/// configured, by Google Drive (ADR-11). The `autoBackup` toggle and
+/// `lastBackupAt` display are handled by Settings directly through
 /// `AppSettingsRepository`, independently of this controller.
 abstract interface class BackupDestinationController {
-  /// Opens the SAF folder picker and, on success, records the chosen
-  /// destination in `app_settings` (via
-  /// `AppSettingsRepository.setBackupFolder`).
+  /// Opens the SAF folder picker and, on success, makes the chosen folder the
+  /// backup destination (via `AppSettingsRepository.setBackupDestination`).
   ///
   /// Returns `true` when a folder was chosen and recorded, `false` when the
   /// user dismissed the picker without choosing one — that is a deliberate
   /// cancellation, not a failure, and settings are left untouched.
   Future<bool> chooseFolder();
 
-  /// Clears the recorded backup destination (`app_settings.backup_folder_uri`
-  /// / `backup_folder_name`).
-  Future<void> forgetFolder();
+  /// INTERACTIVE. Connects Google Drive — sign-in and `drive.file`
+  /// authorization, with the platform UI — then finds or creates the app's
+  /// backup folder and makes it the destination.
+  ///
+  /// The same call is the one remedy for every Drive problem ("Reconnect
+  /// Google Drive", ADR-11 D1): it re-authorizes and recreates the folder if
+  /// it is gone, keeping the recorded one when it is still usable.
+  ///
+  /// `Success(true)` when Drive is now the destination, `Success(false)` when
+  /// the user canceled the Google UI (settings untouched), a failure
+  /// otherwise. Call only from a user action.
+  Future<Result<bool>> connectDrive();
+
+  /// Clears the backup destination, whichever it is.
+  ///
+  /// A SAF folder's persisted grant is released. For Drive nothing is signed
+  /// out or revoked: the Google account is per installation, not per
+  /// destination (ADR-11, D6).
+  Future<void> forgetDestination();
 
   /// Triggers a manual, on-demand backup right now.
   ///
@@ -50,6 +66,10 @@ abstract interface class BackupDestinationController {
   /// **Destructive.** Every change made on this device since [snapshot] was
   /// taken is lost, with no undo reachable from the UI. Callers must obtain an
   /// explicit, informed confirmation first (see `BackupRestoreDialog`).
+  ///
+  /// Restores the inventory, not this device's settings (ADR-11, D7): the
+  /// settings row — backup destination, retention, automatic backup, device
+  /// id and the rest — is the one this device had before the restore.
   ///
   /// On success the database has been reopened against the restored file and
   /// the provider graph rebuilt; on failure the previous database is still in
@@ -82,7 +102,11 @@ class UnavailableBackupDestinationController
   Future<bool> chooseFolder() async => false;
 
   @override
-  Future<void> forgetFolder() async {}
+  Future<Result<bool>> connectDrive() async =>
+      const Result.failure(_unavailable);
+
+  @override
+  Future<void> forgetDestination() async {}
 
   @override
   Future<Result<void>> backupNow() async => const Result.failure(_unavailable);

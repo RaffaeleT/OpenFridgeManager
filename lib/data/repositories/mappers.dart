@@ -8,6 +8,7 @@ library;
 import 'package:drift/drift.dart' show Value;
 
 import '../db/app_database.dart' as drift;
+import '../db/tables/app_settings.dart' show AppSettings;
 import '../../domain/entities/entities.dart' as domain;
 
 /// Maps a Drift [drift.ProductItem] row onto a [domain.ProductItem].
@@ -114,12 +115,42 @@ drift.OffProductCacheCompanion offCachedProductToCompanion(
 domain.AppSettings appSettingsFromRow(drift.AppSetting row) {
   return domain.AppSettings(
     expiringThresholdDays: row.expiringThresholdDays,
-    backupFolderUri: row.backupFolderUri,
-    backupFolderName: row.backupFolderName,
+    backupDestination: backupDestinationFromRow(row),
     retainedSnapshots: row.retainedSnapshots,
     autoBackup: row.autoBackup,
     lastBackupAt: row.lastBackupAt,
     contributeToOff: row.contributeToOff,
     deviceId: row.deviceId,
   );
+}
+
+/// Builds the typed backup destination of [row], or `null` when none is
+/// configured.
+///
+/// A kind without its handle (`'saf'` with no URI, `'drive'` with no folder id)
+/// or an unknown kind maps to `null` rather than to a destination that cannot
+/// work: `AppSettingsDao.setBackupDestination` never writes such a row, so it
+/// can only come from a bug or a hand-edited database, and "not configured"
+/// is the state Settings can recover from.
+domain.BackupDestination? backupDestinationFromRow(drift.AppSetting row) {
+  switch (row.backupDestination) {
+    case AppSettings.destinationSaf:
+      final uri = row.backupFolderUri;
+      return uri == null
+          ? null
+          : domain.SafBackupDestination(
+              folderUri: uri,
+              folderName: row.backupFolderName,
+            );
+    case AppSettings.destinationDrive:
+      final folderId = row.driveBackupFolderId;
+      return folderId == null
+          ? null
+          : domain.DriveBackupDestination(
+              folderId: folderId,
+              accountEmail: row.googleAccountEmail,
+            );
+    default:
+      return null;
+  }
 }

@@ -17,7 +17,7 @@ import '../features/test_database_helper.dart';
 /// [autoBackupTriggerProvider], and nobody calling [BackupScheduler.flush] on
 /// backgrounding.
 ///
-/// Does not instantiate [SafStorageClient]: `backupFolderUri` is null by
+/// Does not instantiate [SafStorageClient]: `backupDestination` is null by
 /// default (a fresh in-memory database has no backup folder configured), so
 /// `autoBackupScheduler`'s `onBackup` returns before ever reaching
 /// `backupServiceProvider` — the platform-channel-backed provider chain is

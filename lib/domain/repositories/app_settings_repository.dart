@@ -12,14 +12,13 @@ abstract interface class AppSettingsRepository {
   /// "expiring".
   Future<bool> setExpiringThresholdDays(int days);
 
-  /// Records the backup folder the user picked, or clears the destination when
-  /// [uri] is `null`.
+  /// Records the active backup destination, or clears it when [destination]
+  /// is `null`.
   ///
-  /// [uri] is the persisted Storage Access Framework URI and [name] its
-  /// human-readable label. They are set together, in one write, because the app
-  /// must never back up to one folder while showing the user another; [name] is
-  /// ignored when [uri] is `null`.
-  Future<bool> setBackupFolder({required String? uri, String? name});
+  /// One setter for every destination column, written in one update (ADR-11,
+  /// D1): the app must never back up to one place while showing the user
+  /// another, and the columns of the inactive destination are always cleared.
+  Future<bool> setBackupDestination(BackupDestination? destination);
 
   /// Sets how many backup snapshots to keep.
   ///

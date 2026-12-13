@@ -6,6 +6,7 @@
 library;
 
 export 'app_settings.dart';
+export 'backup_destination.dart';
 export 'off_cached_product.dart';
 export 'product_category.dart';
 export 'product_item.dart';

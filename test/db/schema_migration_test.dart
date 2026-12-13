@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
 import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
+import 'package:open_fridge_manager/data/repositories/mappers.dart';
+import 'package:open_fridge_manager/domain/entities/entities.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -22,6 +24,32 @@ import '../backup/backup_test_support.dart';
 const String _kV2Schema = '''
 CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 1 CHECK (id = 1), "expiring_threshold_days" INTEGER NOT NULL DEFAULT 3, "backup_folder_uri" TEXT NULL, "backup_folder_name" TEXT NULL, "retained_snapshots" INTEGER NOT NULL DEFAULT 5, "auto_backup" INTEGER NOT NULL DEFAULT 0 CHECK ("auto_backup" IN (0, 1)), "last_backup_at" INTEGER NULL, "contribute_to_off" INTEGER NOT NULL DEFAULT 0 CHECK ("contribute_to_off" IN (0, 1)), "device_id" TEXT NOT NULL, PRIMARY KEY ("id"));
 CREATE TABLE "categories" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "off_tag" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
+CREATE TABLE "locations" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_key" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
+CREATE TABLE "off_product_cache" ("barcode" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "off_category_tag" TEXT NULL, "quantity" TEXT NULL, "image_url" TEXT NULL, "raw_json" TEXT NULL, "fetched_at" INTEGER NOT NULL, PRIMARY KEY ("barcode"));
+CREATE TABLE "product_items" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "barcode" TEXT NULL, "category_id" TEXT NOT NULL REFERENCES categories (id) ON DELETE RESTRICT, "location_id" TEXT NOT NULL REFERENCES locations (id) ON DELETE RESTRICT, "quantity" REAL NOT NULL DEFAULT 1.0, "unit" TEXT NOT NULL DEFAULT 'pcs', "expiry_date" INTEGER NULL, "added_at" INTEGER NOT NULL, "image_path" TEXT NULL, "notes" TEXT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "status_rules" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "status_key" TEXT NOT NULL, "name" TEXT NOT NULL, "threshold_days" INTEGER NOT NULL DEFAULT 0, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"), UNIQUE ("status_key"));
+CREATE INDEX idx_categories_deleted_at ON categories (deleted_at);
+CREATE INDEX idx_categories_off_tag ON categories (off_tag);
+CREATE INDEX idx_locations_deleted_at ON locations (deleted_at);
+CREATE INDEX idx_off_cache_fetched_at ON off_product_cache (fetched_at);
+CREATE INDEX idx_product_items_barcode ON product_items (barcode);
+CREATE INDEX idx_product_items_category ON product_items (category_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_product_items_deleted_at ON product_items (deleted_at);
+CREATE INDEX idx_product_items_expiry ON product_items (expiry_date) WHERE deleted_at IS NULL;
+CREATE INDEX idx_product_items_location ON product_items (location_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_status_rules_deleted_at ON status_rules (deleted_at);
+''';
+
+/// The **verbatim** schema drift generates at `kSchemaVersion` 3, before the
+/// ADR-11 backup destination columns.
+///
+/// A frozen historical artifact, same rationale as [kV1Schema] and
+/// [_kV2Schema]. Captured from `sqlite_master` of a database freshly created by
+/// the v3 code (commit a533a41) just before v4 was introduced — not
+/// hand-written — so it is what a fresh v3 install really has on disk.
+const String _kV3Schema = '''
+CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 1 CHECK (id = 1), "expiring_threshold_days" INTEGER NOT NULL DEFAULT 3, "backup_folder_uri" TEXT NULL, "backup_folder_name" TEXT NULL, "retained_snapshots" INTEGER NOT NULL DEFAULT 5, "auto_backup" INTEGER NOT NULL DEFAULT 0 CHECK ("auto_backup" IN (0, 1)), "last_backup_at" INTEGER NULL, "contribute_to_off" INTEGER NOT NULL DEFAULT 0 CHECK ("contribute_to_off" IN (0, 1)), "device_id" TEXT NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "categories" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "off_tag" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "default_location_id" TEXT NULL REFERENCES locations (id) ON DELETE SET NULL, PRIMARY KEY ("id"));
 CREATE TABLE "locations" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_key" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
 CREATE TABLE "off_product_cache" ("barcode" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "off_category_tag" TEXT NULL, "quantity" TEXT NULL, "image_url" TEXT NULL, "raw_json" TEXT NULL, "fetched_at" INTEGER NOT NULL, PRIMARY KEY ("barcode"));
 CREATE TABLE "product_items" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "barcode" TEXT NULL, "category_id" TEXT NOT NULL REFERENCES categories (id) ON DELETE RESTRICT, "location_id" TEXT NOT NULL REFERENCES locations (id) ON DELETE RESTRICT, "quantity" REAL NOT NULL DEFAULT 1.0, "unit" TEXT NOT NULL DEFAULT 'pcs', "expiry_date" INTEGER NULL, "added_at" INTEGER NOT NULL, "image_path" TEXT NULL, "notes" TEXT NULL, PRIMARY KEY ("id"));
@@ -474,6 +502,209 @@ void main() {
         BuiltInCategoryIds.dairy,
       );
       expect(dairy!.defaultLocationId, BuiltInLocationIds.fridge);
+    });
+  });
+
+  group('upgrade 3 -> 4', () {
+    String v3Path() => p.join(dir.path, 'v3.sqlite');
+
+    const v3FolderUri = 'content://tree/primary%3ABackups';
+    const v3FolderName = 'Backups';
+    const v3DeviceId = 'device-from-v3';
+
+    /// Creates a populated schema-v3 database file using raw SQL against
+    /// [_kV3Schema], and closes it so the file is complete on disk.
+    ///
+    /// The settings row has a SAF folder when [withFolder] is true, and every
+    /// other value differs from its default, so the assertions below are
+    /// about this data and not about defaults that happen to match.
+    void createV3Database({required bool withFolder}) {
+      final raw = sqlite3.open(v3Path());
+      try {
+        raw.execute('PRAGMA user_version = 3;');
+        raw.execute(_kV3Schema);
+        raw.execute(
+          'INSERT INTO locations (updated_at, sync_version, '
+          'source_device_id, id, name, is_built_in, sort_order) VALUES '
+          "(1, 1, '$v3DeviceId', 'loc_fridge', 'Fridge', 1, 0);",
+        );
+        raw.execute(
+          'INSERT INTO categories (updated_at, sync_version, '
+          'source_device_id, id, name, is_built_in, sort_order, '
+          'default_location_id) VALUES '
+          "(1, 1, '$v3DeviceId', 'cat_dairy', 'Dairy', 1, 0, 'loc_fridge');",
+        );
+        raw.execute(
+          'INSERT INTO product_items (updated_at, sync_version, '
+          'source_device_id, id, name, category_id, location_id, quantity, '
+          "unit, added_at) VALUES (1, 1, '$v3DeviceId', 'p1', 'Yogurt', "
+          "'cat_dairy', 'loc_fridge', 2.0, 'pcs', 1);",
+        );
+        raw.execute(
+          'INSERT INTO app_settings (id, expiring_threshold_days, '
+          'backup_folder_uri, backup_folder_name, retained_snapshots, '
+          'auto_backup, last_backup_at, contribute_to_off, device_id) '
+          'VALUES (1, 11, ?, ?, 0, 1, $_v1LastBackupAtSeconds, 1, '
+          "'$v3DeviceId');",
+          <Object?>[
+            if (withFolder) v3FolderUri else null,
+            if (withFolder) v3FolderName else null,
+          ],
+        );
+      } finally {
+        raw.close();
+      }
+    }
+
+    Future<AppDatabase> openUpgradedV3() async {
+      final db = openFileDatabase(v3Path());
+      await db.appSettingsDao.findSettings();
+      return db;
+    }
+
+    Future<List<String>> settingsColumns(AppDatabase db) async {
+      final rows = await db
+          .customSelect("SELECT name FROM pragma_table_info('app_settings')")
+          .get();
+      return rows.map((r) => r.read<String>('name')).toList();
+    }
+
+    test('the fixture really is at schema version 3', () {
+      createV3Database(withFolder: true);
+
+      final raw = sqlite3.open(v3Path());
+      addTearDown(raw.close);
+
+      expect(raw.select('PRAGMA user_version').single['user_version'], 3);
+      expect(
+        raw
+            .select(
+              "SELECT name FROM pragma_table_info('app_settings') "
+              "WHERE name = 'backup_destination'",
+            )
+            .length,
+        0,
+        reason: 'a fixture with the column already would not test the add',
+      );
+    });
+
+    test('adds the three destination columns', () async {
+      createV3Database(withFolder: true);
+      final db = await openUpgradedV3();
+      addTearDown(db.close);
+
+      expect(
+        await settingsColumns(db),
+        containsAll(<String>[
+          'backup_destination',
+          'drive_backup_folder_id',
+          'google_account_email',
+        ]),
+      );
+    });
+
+    test(
+      'gives the upgraded table the column order of a fresh install',
+      () async {
+        createV3Database(withFolder: false);
+        final upgraded = await openUpgradedV3();
+        addTearDown(upgraded.close);
+        final fresh = openFileDatabase(p.join(dir.path, 'fresh.sqlite'));
+        addTearDown(fresh.close);
+        await fresh.appSettingsDao.ensureSettings();
+
+        // `ADD COLUMN` appends; the table declares the v4 columns last for
+        // exactly this reason. Diverging orders would be harmless today, but
+        // invisible until something relied on column positions.
+        expect(await settingsColumns(upgraded), await settingsColumns(fresh));
+      },
+    );
+
+    test('backfills "saf" where a backup folder was configured', () async {
+      createV3Database(withFolder: true);
+      final db = await openUpgradedV3();
+      addTearDown(db.close);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.backupDestination, 'saf');
+      expect(settings.backupFolderUri, v3FolderUri);
+      expect(settings.backupFolderName, v3FolderName);
+      expect(settings.driveBackupFolderId, isNull);
+      expect(settings.googleAccountEmail, isNull);
+
+      // And the domain view agrees: the destination is configured.
+      final mapped = backupDestinationFromRow(settings);
+      expect(mapped, isA<SafBackupDestination>());
+      expect((mapped! as SafBackupDestination).folderUri, v3FolderUri);
+    });
+
+    test('leaves the destination null where no folder was chosen', () async {
+      createV3Database(withFolder: false);
+      final db = await openUpgradedV3();
+      addTearDown(db.close);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.backupDestination, isNull);
+      expect(backupDestinationFromRow(settings), isNull);
+    });
+
+    test('preserves every other settings value and the data rows', () async {
+      createV3Database(withFolder: true);
+      final db = await openUpgradedV3();
+      addTearDown(db.close);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.expiringThresholdDays, 11);
+      expect(
+        settings.retainedSnapshots,
+        0,
+        reason: 'the "keep everything" sentinel must survive the upgrade',
+      );
+      expect(settings.autoBackup, isTrue);
+      expect(settings.contributeToOff, isTrue);
+      expect(
+        settings.lastBackupAt,
+        DateTime.fromMillisecondsSinceEpoch(_v1LastBackupAtSeconds * 1000),
+      );
+      expect(settings.deviceId, v3DeviceId);
+
+      expect(await productNames(db), <String>['Yogurt']);
+      final dairy = await db.categoriesDao.findById('cat_dairy');
+      expect(dairy!.defaultLocationId, 'loc_fridge');
+    });
+
+    test('reports the current schema version and no FK violation', () async {
+      createV3Database(withFolder: true);
+      final db = await openUpgradedV3();
+      addTearDown(db.close);
+
+      final row = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(row.read<int>('user_version'), kSchemaVersion);
+      expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    });
+
+    test('is idempotent across a close and reopen', () async {
+      createV3Database(withFolder: true);
+
+      final first = await openUpgradedV3();
+      await first.close();
+
+      final second = await openUpgradedV3();
+      addTearDown(second.close);
+
+      final settings = await second.appSettingsDao.findSettings();
+      expect(settings!.backupDestination, 'saf');
+      expect(settings.backupFolderUri, v3FolderUri);
+    });
+
+    test('a v1 database reaches v4 with no destination', () async {
+      createV1Database();
+      final db = await openUpgraded();
+      addTearDown(db.close);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.backupDestination, isNull);
+      expect(settings.driveBackupFolderId, isNull);
     });
   });
 }

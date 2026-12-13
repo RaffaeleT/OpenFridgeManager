@@ -25,6 +25,10 @@ import 'snapshot_validator.dart';
 ///
 /// # Where the snapshots go
 ///
+/// Behind [BackupStorageClient]: a SAF folder (ADR-05) or, since ADR-11, the
+/// app's folder in Google Drive; this class does not know which. The text below
+/// describes the SAF case, which sets the stricter constraints.
+///
 /// A folder the user picks, reached only through the persisted Storage Access
 /// Framework grant recorded in `app_settings.backup_folder_uri`. Two
 /// consequences run through this class: the app has no ambient right to that
@@ -409,6 +413,13 @@ class BackupService {
     try {
       writable = await client.hasWritePermission();
     } on Object catch (e) {
+      // A backend that *can* say why the question failed (Drive: "no token
+      // without UI") is translated like any other storage failure. An
+      // unclassified one (SAF, `kind == null`) gets the answer below,
+      // unchanged.
+      if (e is BackupStorageException && e.kind != null) {
+        return _failureFrom(e);
+      }
       // The question itself failed. That is not evidence the grant is gone, so
       // it must not be reported as a revoked permission — telling the user to
       // re-pick their folder when the provider merely hiccuped sends them to
@@ -465,8 +476,32 @@ class BackupService {
   ///
   /// If a future `saf_stream` gains real error codes, this is the single place
   /// that should learn to read them.
-  Failure _failureFrom(BackupStorageException e) {
-    return Failure(e.message, cause: BackupFailureReason.unexpected);
+  ///
+  /// # Classified backends (ADR-11)
+  ///
+  /// Google Drive does have real error codes, and its adapter reports them as
+  /// [BackupStorageException.kind]. Only one is turned into its own reason:
+  /// [BackupStorageErrorKind.authorizationRequired] becomes
+  /// [BackupFailureReason.authorizationRequired], because it is the one that
+  /// changes what the user must do (reconnect) and what background code must
+  /// not do (prompt). The other kinds stay `unexpected` with their message for
+  /// the log: telling "no network" or "Drive full" apart in the UI would need
+  /// reasons of their own, which nothing asks for yet. `kind == null` (SAF)
+  /// keeps exactly the behaviour described above.
+  Failure _failureFrom(BackupStorageException e) => failureFromStorage(e);
+
+  /// The translation [_failureFrom] performs, exposed for the one caller
+  /// outside this class that receives a [BackupStorageException] directly:
+  /// the Settings controller, when it prepares the Drive folder before any
+  /// service exists. Public so that translation still lives in one place.
+  static Failure failureFromStorage(BackupStorageException e) {
+    return switch (e.kind) {
+      BackupStorageErrorKind.authorizationRequired => Failure(
+        e.message,
+        cause: BackupFailureReason.authorizationRequired,
+      ),
+      _ => Failure(e.message, cause: BackupFailureReason.unexpected),
+    };
   }
 
   /// Maps a failed *download* onto a typed [Failure].

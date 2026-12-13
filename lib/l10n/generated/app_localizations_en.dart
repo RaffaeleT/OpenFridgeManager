@@ -516,7 +516,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String backupRestoreConfirmBody(String createdAt) {
-    return 'The backup from $createdAt will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.';
+    return 'The backup from $createdAt will replace the inventory currently on this device.\n\nProducts, locations and categories added or changed since that backup will be permanently lost. This cannot be undone.\n\nThis device\'s settings, including where backups are saved, stay as they are.';
   }
 
   @override
@@ -664,4 +664,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanExpiryDateSaving => 'Saving expiry date';
+
+  @override
+  String settingsBackupDriveChosen(String account) {
+    return 'Google Drive: $account';
+  }
+
+  @override
+  String get settingsBackupDriveChosenNoAccount => 'Google Drive';
+
+  @override
+  String get settingsBackupUseDrive => 'Use Google Drive';
+
+  @override
+  String get settingsBackupReconnectDrive => 'Reconnect Google Drive';
+
+  @override
+  String get settingsBackupDriveReconnectNeeded =>
+      'Google Drive needs to be reconnected: backups cannot be saved until you do.';
+
+  @override
+  String get backupDriveConnected => 'Backups will be saved to Google Drive.';
+
+  @override
+  String get backupErrorAuthorizationRequired =>
+      'Google Drive needs to be reconnected. Tap “Reconnect Google Drive”.';
+
+  @override
+  String get backupErrorDriveFolderUnavailable =>
+      'The backup folder on Google Drive is no longer available. Reconnect Google Drive to create it again.';
+
+  @override
+  String get backupErrorDriveConnect => 'Could not connect Google Drive.';
 }

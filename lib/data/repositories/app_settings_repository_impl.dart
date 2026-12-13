@@ -1,6 +1,13 @@
-import '../../domain/entities/entities.dart' as domain show AppSettings;
+import '../../domain/entities/entities.dart'
+    as domain
+    show
+        AppSettings,
+        BackupDestination,
+        DriveBackupDestination,
+        SafBackupDestination;
 import '../../domain/repositories/app_settings_repository.dart';
 import '../db/daos/app_settings_dao.dart';
+import '../db/tables/app_settings.dart' show AppSettings;
 import 'mappers.dart';
 
 /// [AppSettingsRepository] backed by [AppSettingsDao].
@@ -24,8 +31,22 @@ class AppSettingsRepositoryImpl implements AppSettingsRepository {
       _dao.setExpiringThresholdDays(days);
 
   @override
-  Future<bool> setBackupFolder({required String? uri, String? name}) =>
-      _dao.setBackupFolder(uri: uri, name: name);
+  Future<bool> setBackupDestination(domain.BackupDestination? destination) =>
+      switch (destination) {
+        null => _dao.setBackupDestination(destination: null),
+        domain.SafBackupDestination(:final folderUri, :final folderName) =>
+          _dao.setBackupDestination(
+            destination: AppSettings.destinationSaf,
+            folderUri: folderUri,
+            folderName: folderName,
+          ),
+        domain.DriveBackupDestination(:final folderId, :final accountEmail) =>
+          _dao.setBackupDestination(
+            destination: AppSettings.destinationDrive,
+            driveFolderId: folderId,
+            googleAccountEmail: accountEmail,
+          ),
+      };
 
   @override
   Future<bool> setRetainedSnapshots(int count) =>

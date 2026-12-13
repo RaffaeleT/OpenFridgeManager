@@ -202,6 +202,70 @@ void main() {
     });
   });
 
+  group('classified storage errors (ADR-11)', () {
+    test(
+      'an unclassified probe failure (SAF, kind null) is still unexpected',
+      () async {
+        client.permissionProbeFailure = const BackupStorageException('opaque');
+
+        final result = await buildService().backupNow();
+
+        expect(result.failureOrNull?.cause, BackupFailureReason.unexpected);
+      },
+    );
+
+    test('a probe that needs authorization is authorizationRequired, and no '
+        'snapshot is made', () async {
+      client.permissionProbeFailure = const BackupStorageException(
+        'no token',
+        kind: BackupStorageErrorKind.authorizationRequired,
+      );
+
+      final result = await buildService().backupNow();
+
+      expect(
+        result.failureOrNull?.cause,
+        BackupFailureReason.authorizationRequired,
+      );
+      expect(client.uploaded, isEmpty);
+    });
+
+    test(
+      'an upload rejected for authorization is authorizationRequired',
+      () async {
+        client.uploadFailure = const BackupStorageException(
+          'rejected',
+          kind: BackupStorageErrorKind.authorizationRequired,
+        );
+
+        final result = await buildService().backupNow();
+
+        expect(
+          result.failureOrNull?.cause,
+          BackupFailureReason.authorizationRequired,
+        );
+      },
+    );
+
+    test('other kinds stay unexpected', () async {
+      for (final kind in [
+        BackupStorageErrorKind.network,
+        BackupStorageErrorKind.quotaExceeded,
+        BackupStorageErrorKind.notFound,
+      ]) {
+        client.uploadFailure = BackupStorageException('x', kind: kind);
+
+        final result = await buildService().backupNow();
+
+        expect(
+          result.failureOrNull?.cause,
+          BackupFailureReason.unexpected,
+          reason: '$kind',
+        );
+      }
+    });
+  });
+
   group('retention', () {
     test('keeps the newest N snapshots and deletes the rest', () async {
       for (var day = 1; day <= 8; day++) {

@@ -14,10 +14,8 @@ compila l'app. Non è qualcosa che l'utente finale debba fare.
 > client id*, che Google lega alla coppia (package name, firma dell'APK). È lo
 > stesso meccanismo che impedisce a un'app malevola di spacciarsi per questa.
 
-> **Stato**: il codice Drive è introdotto dai task C1/C2 di ADR-11 e può non
-> essere ancora presente nel ramo che stai compilando. Questa guida descrive i
-> prerequisiti; i passi di verifica sull'app valgono dal momento in cui la
-> funzione esiste.
+> **Stato**: autenticazione (C1) e backup su Drive (C2) di ADR-11 sono nel
+> codice; la dispensa condivisa (C3–C5) non ancora.
 
 ## Cosa configurare, in sintesi
 
@@ -177,12 +175,15 @@ e alcuni problemi emergono solo lì), installata sul dispositivo: le credenziali
 OAuth sono valutate sulla firma dell'APK installato.
 
 1. Compilare con `--dart-define=GOOGLE_SERVER_CLIENT_ID=...` e installare.
-2. In Impostazioni deve comparire l'opzione Google Drive; sceglierla deve
-   mostrare il selettore di account Google, seguito dalla richiesta di consenso
-   per `drive.file`.
-3. Eseguire un backup manuale: il file compare nella cartella dell'app nel Drive
-   dell'utente (visibile, a differenza di `drive.appdata`).
-4. Ripristinare: deve elencare lo snapshot appena caricato.
+2. In Impostazioni → Backup deve comparire il pulsante **Usa Google Drive**;
+   premerlo deve mostrare il selettore di account Google, seguito dalla
+   richiesta di consenso per `drive.file`. Al termine la destinazione diventa
+   "Google Drive: <email>" e il pulsante diventa **Riconnetti Google Drive**.
+3. Eseguire un backup manuale: il file compare in `Open Fridge Manager/Backup`
+   nel Drive dell'utente (visibile, a differenza di `drive.appdata`).
+4. Ripristinare: deve elencare lo snapshot appena caricato. Dopo il ripristino
+   la destinazione resta Google Drive (ADR-11, D7: il restore non riporta le
+   impostazioni del dispositivo).
 
 ## Se lo spike S0 sceglie lo scope `drive` (possibilità, non un passo da fare ora)
 

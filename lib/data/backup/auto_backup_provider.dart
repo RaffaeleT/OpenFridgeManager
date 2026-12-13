@@ -47,18 +47,23 @@ BackupScheduler autoBackupScheduler(Ref ref) {
       final settings = await ref
           .read(appSettingsRepositoryProvider)
           .ensureSettings();
-      // The "is backup configured" gate moved from the Google Drive account
-      // email to the granted backup folder URI in schema v2: the URI is now
-      // the only durable handle to a destination the app is allowed to
-      // write to.
-      if (!settings.autoBackup || settings.backupFolderUri == null) {
+      // "Is backup configured" is `backup_destination` since schema v4
+      // (ADR-11, D1): SAF folder or Drive folder, one at a time.
+      if (!settings.autoBackup || settings.backupDestination == null) {
         return;
       }
       final service = await ref.read(backupServiceProvider.future);
       if (service == null) {
         return;
       }
+      // Never any UI from here (ADR-11, D1). With Drive and no token
+      // obtainable silently, `backupNow` fails with `authorizationRequired`
+      // before doing any work; the outcome is recorded so Settings can ask the
+      // user to reconnect, and the scheduler simply waits for the next change.
       final result = await service.backupNow();
+      ref
+          .read(backupAuthorizationRequiredProvider.notifier)
+          .recordOutcome(result);
       if (result.isSuccess) {
         await ref
             .read(appSettingsRepositoryProvider)

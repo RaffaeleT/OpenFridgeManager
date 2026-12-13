@@ -1,3 +1,5 @@
+import 'backup_destination.dart';
+
 /// The single, application-wide settings row.
 ///
 /// Free of any Drift dependency, like every other domain entity.
@@ -9,8 +11,7 @@ class AppSettings {
     required this.contributeToOff,
     required this.deviceId,
     required this.retainedSnapshots,
-    this.backupFolderUri,
-    this.backupFolderName,
+    this.backupDestination,
     this.lastBackupAt,
   });
 
@@ -18,17 +19,14 @@ class AppSettings {
   /// as "expiring".
   final int expiringThresholdDays;
 
-  /// Persisted Storage Access Framework URI of the user's backup folder, or
-  /// `null` when no folder has been granted.
+  /// The active backup destination, or `null` when backup is not configured.
   ///
-  /// Non-null is what "backup is configured" means; see the column doc in
-  /// `lib/data/db/tables/app_settings.dart`.
-  final String? backupFolderUri;
-
-  /// Human-readable name of the backup folder, shown in Settings.
-  ///
-  /// Always set and cleared together with [backupFolderUri].
-  final String? backupFolderName;
+  /// Non-null is what "backup is configured" means (ADR-11, D1). Built from the
+  /// `backup_destination` column and the handle of that kind — the SAF folder
+  /// URI or the Drive folder id. A row whose kind names a destination without
+  /// its handle, or an unknown kind, maps to `null`: a destination nothing can
+  /// reach is not configured, and the setter never writes such a row anyway.
+  final BackupDestination? backupDestination;
 
   /// How many backup snapshots to keep.
   ///
@@ -51,8 +49,7 @@ class AppSettings {
   /// Returns a copy of these settings with the given fields replaced.
   AppSettings copyWith({
     int? expiringThresholdDays,
-    Object? backupFolderUri = _unset,
-    Object? backupFolderName = _unset,
+    Object? backupDestination = _unset,
     int? retainedSnapshots,
     bool? autoBackup,
     Object? lastBackupAt = _unset,
@@ -62,12 +59,9 @@ class AppSettings {
     return AppSettings(
       expiringThresholdDays:
           expiringThresholdDays ?? this.expiringThresholdDays,
-      backupFolderUri: identical(backupFolderUri, _unset)
-          ? this.backupFolderUri
-          : backupFolderUri as String?,
-      backupFolderName: identical(backupFolderName, _unset)
-          ? this.backupFolderName
-          : backupFolderName as String?,
+      backupDestination: identical(backupDestination, _unset)
+          ? this.backupDestination
+          : backupDestination as BackupDestination?,
       retainedSnapshots: retainedSnapshots ?? this.retainedSnapshots,
       autoBackup: autoBackup ?? this.autoBackup,
       lastBackupAt: identical(lastBackupAt, _unset)
@@ -83,8 +77,7 @@ class AppSettings {
       identical(this, other) ||
       (other is AppSettings &&
           other.expiringThresholdDays == expiringThresholdDays &&
-          other.backupFolderUri == backupFolderUri &&
-          other.backupFolderName == backupFolderName &&
+          other.backupDestination == backupDestination &&
           other.retainedSnapshots == retainedSnapshots &&
           other.autoBackup == autoBackup &&
           other.lastBackupAt == lastBackupAt &&
@@ -94,8 +87,7 @@ class AppSettings {
   @override
   int get hashCode => Object.hash(
     expiringThresholdDays,
-    backupFolderUri,
-    backupFolderName,
+    backupDestination,
     retainedSnapshots,
     autoBackup,
     lastBackupAt,

@@ -3606,6 +3606,40 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _backupDestinationMeta = const VerificationMeta(
+    'backupDestination',
+  );
+  @override
+  late final GeneratedColumn<String> backupDestination =
+      GeneratedColumn<String>(
+        'backup_destination',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _driveBackupFolderIdMeta =
+      const VerificationMeta('driveBackupFolderId');
+  @override
+  late final GeneratedColumn<String> driveBackupFolderId =
+      GeneratedColumn<String>(
+        'drive_backup_folder_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _googleAccountEmailMeta =
+      const VerificationMeta('googleAccountEmail');
+  @override
+  late final GeneratedColumn<String> googleAccountEmail =
+      GeneratedColumn<String>(
+        'google_account_email',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3617,6 +3651,9 @@ class $AppSettingsTable extends AppSettings
     lastBackupAt,
     contributeToOff,
     deviceId,
+    backupDestination,
+    driveBackupFolderId,
+    googleAccountEmail,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3701,6 +3738,33 @@ class $AppSettingsTable extends AppSettings
     } else if (isInserting) {
       context.missing(_deviceIdMeta);
     }
+    if (data.containsKey('backup_destination')) {
+      context.handle(
+        _backupDestinationMeta,
+        backupDestination.isAcceptableOrUnknown(
+          data['backup_destination']!,
+          _backupDestinationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('drive_backup_folder_id')) {
+      context.handle(
+        _driveBackupFolderIdMeta,
+        driveBackupFolderId.isAcceptableOrUnknown(
+          data['drive_backup_folder_id']!,
+          _driveBackupFolderIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('google_account_email')) {
+      context.handle(
+        _googleAccountEmailMeta,
+        googleAccountEmail.isAcceptableOrUnknown(
+          data['google_account_email']!,
+          _googleAccountEmailMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3746,6 +3810,18 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}device_id'],
       )!,
+      backupDestination: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}backup_destination'],
+      ),
+      driveBackupFolderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}drive_backup_folder_id'],
+      ),
+      googleAccountEmail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}google_account_email'],
+      ),
     );
   }
 
@@ -3778,9 +3854,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   ///
   /// This URI — not a filesystem path — is the only durable handle to the
   /// folder: the app has no ambient permission to it, only the persisted grant
-  /// taken when the user chose it. It is therefore the single source of truth
-  /// for "is backup configured", replacing the Drive account email that used to
-  /// play that role.
+  /// taken when the user chose it. Set only while [backupDestination] is
+  /// [destinationSaf]; since schema v4 [backupDestination], not this column,
+  /// says whether backup is configured.
   final String? backupFolderUri;
 
   /// Human-readable name of the backup folder, shown in Settings.
@@ -3823,7 +3899,48 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   /// it is written into `sourceDeviceId` on every mutation, so regenerating it
   /// would make this device look like a brand new peer to the sync merge and
   /// break last-writer-wins tiebreaking for all previously written rows.
+  ///
+  /// A restore does not change it either: since ADR-11 (D7) the whole settings
+  /// row is device configuration, read before the database file is swapped and
+  /// written back after (see `AppSettingsDao.replaceDeviceSettings`), so a
+  /// snapshot taken on another device no longer hands this one that device's
+  /// id. (ADR-11 plans for C3 to give the restored database a *new* id instead;
+  /// until then, keeping this device's own is the conservative choice.)
   final String deviceId;
+
+  /// Which backup destination is active: [destinationSaf], [destinationDrive],
+  /// or `null` when none is configured (ADR-11, D1).
+  ///
+  /// The single source of truth for "is backup configured", replacing
+  /// [backupFolderUri] in that role since schema v4: one destination at a
+  /// time, and the columns of the inactive one are always `NULL`. Every
+  /// destination column — this one, [backupFolderUri], [backupFolderName],
+  /// [driveBackupFolderId] and [googleAccountEmail] — is written by **one**
+  /// setter (`AppSettingsDao.setBackupDestination`), for the same reason
+  /// `setBackupFolder` wrote URI and name together: the app must never back up
+  /// to one place while showing the user another.
+  ///
+  /// Declared after [deviceId] on purpose, like the other v4 columns: the v3→v4
+  /// migration appends them with `ADD COLUMN`, so declaring them last keeps the
+  /// column order of a fresh install identical to that of an upgraded one.
+  ///
+  /// No `CHECK` constraint: the migration is `addColumn` only (ADR-11), and the
+  /// DAO setter is the only writer and validates the value.
+  final String? backupDestination;
+
+  /// Drive file id of the `Open Fridge Manager/Backup` folder, when
+  /// [backupDestination] is [destinationDrive].
+  ///
+  /// An id, not a path or a name: Drive names are not unique, and the folder is
+  /// found again through private `appProperties`, never by name (ADR-11, D1).
+  final String? driveBackupFolderId;
+
+  /// Email of the Google account the Drive destination belongs to.
+  ///
+  /// Display only (ADR-11, D1): authorization lives in the platform, not here,
+  /// and nothing decides anything on this value except which folder id is
+  /// worth re-validating after a reconnect.
+  final String? googleAccountEmail;
   const AppSetting({
     required this.id,
     required this.expiringThresholdDays,
@@ -3834,6 +3951,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     this.lastBackupAt,
     required this.contributeToOff,
     required this.deviceId,
+    this.backupDestination,
+    this.driveBackupFolderId,
+    this.googleAccountEmail,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3853,6 +3973,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     }
     map['contribute_to_off'] = Variable<bool>(contributeToOff);
     map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || backupDestination != null) {
+      map['backup_destination'] = Variable<String>(backupDestination);
+    }
+    if (!nullToAbsent || driveBackupFolderId != null) {
+      map['drive_backup_folder_id'] = Variable<String>(driveBackupFolderId);
+    }
+    if (!nullToAbsent || googleAccountEmail != null) {
+      map['google_account_email'] = Variable<String>(googleAccountEmail);
+    }
     return map;
   }
 
@@ -3873,6 +4002,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           : Value(lastBackupAt),
       contributeToOff: Value(contributeToOff),
       deviceId: Value(deviceId),
+      backupDestination: backupDestination == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backupDestination),
+      driveBackupFolderId: driveBackupFolderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(driveBackupFolderId),
+      googleAccountEmail: googleAccountEmail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(googleAccountEmail),
     );
   }
 
@@ -3893,6 +4031,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
       contributeToOff: serializer.fromJson<bool>(json['contributeToOff']),
       deviceId: serializer.fromJson<String>(json['deviceId']),
+      backupDestination: serializer.fromJson<String?>(
+        json['backupDestination'],
+      ),
+      driveBackupFolderId: serializer.fromJson<String?>(
+        json['driveBackupFolderId'],
+      ),
+      googleAccountEmail: serializer.fromJson<String?>(
+        json['googleAccountEmail'],
+      ),
     );
   }
   @override
@@ -3908,6 +4055,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
       'contributeToOff': serializer.toJson<bool>(contributeToOff),
       'deviceId': serializer.toJson<String>(deviceId),
+      'backupDestination': serializer.toJson<String?>(backupDestination),
+      'driveBackupFolderId': serializer.toJson<String?>(driveBackupFolderId),
+      'googleAccountEmail': serializer.toJson<String?>(googleAccountEmail),
     };
   }
 
@@ -3921,6 +4071,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     Value<DateTime?> lastBackupAt = const Value.absent(),
     bool? contributeToOff,
     String? deviceId,
+    Value<String?> backupDestination = const Value.absent(),
+    Value<String?> driveBackupFolderId = const Value.absent(),
+    Value<String?> googleAccountEmail = const Value.absent(),
   }) => AppSetting(
     id: id ?? this.id,
     expiringThresholdDays: expiringThresholdDays ?? this.expiringThresholdDays,
@@ -3935,6 +4088,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
     contributeToOff: contributeToOff ?? this.contributeToOff,
     deviceId: deviceId ?? this.deviceId,
+    backupDestination: backupDestination.present
+        ? backupDestination.value
+        : this.backupDestination,
+    driveBackupFolderId: driveBackupFolderId.present
+        ? driveBackupFolderId.value
+        : this.driveBackupFolderId,
+    googleAccountEmail: googleAccountEmail.present
+        ? googleAccountEmail.value
+        : this.googleAccountEmail,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -3961,6 +4123,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ? data.contributeToOff.value
           : this.contributeToOff,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      backupDestination: data.backupDestination.present
+          ? data.backupDestination.value
+          : this.backupDestination,
+      driveBackupFolderId: data.driveBackupFolderId.present
+          ? data.driveBackupFolderId.value
+          : this.driveBackupFolderId,
+      googleAccountEmail: data.googleAccountEmail.present
+          ? data.googleAccountEmail.value
+          : this.googleAccountEmail,
     );
   }
 
@@ -3975,7 +4146,10 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('autoBackup: $autoBackup, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('contributeToOff: $contributeToOff, ')
-          ..write('deviceId: $deviceId')
+          ..write('deviceId: $deviceId, ')
+          ..write('backupDestination: $backupDestination, ')
+          ..write('driveBackupFolderId: $driveBackupFolderId, ')
+          ..write('googleAccountEmail: $googleAccountEmail')
           ..write(')'))
         .toString();
   }
@@ -3991,6 +4165,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     lastBackupAt,
     contributeToOff,
     deviceId,
+    backupDestination,
+    driveBackupFolderId,
+    googleAccountEmail,
   );
   @override
   bool operator ==(Object other) =>
@@ -4004,7 +4181,10 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.autoBackup == this.autoBackup &&
           other.lastBackupAt == this.lastBackupAt &&
           other.contributeToOff == this.contributeToOff &&
-          other.deviceId == this.deviceId);
+          other.deviceId == this.deviceId &&
+          other.backupDestination == this.backupDestination &&
+          other.driveBackupFolderId == this.driveBackupFolderId &&
+          other.googleAccountEmail == this.googleAccountEmail);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
@@ -4017,6 +4197,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<DateTime?> lastBackupAt;
   final Value<bool> contributeToOff;
   final Value<String> deviceId;
+  final Value<String?> backupDestination;
+  final Value<String?> driveBackupFolderId;
+  final Value<String?> googleAccountEmail;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.expiringThresholdDays = const Value.absent(),
@@ -4027,6 +4210,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.lastBackupAt = const Value.absent(),
     this.contributeToOff = const Value.absent(),
     this.deviceId = const Value.absent(),
+    this.backupDestination = const Value.absent(),
+    this.driveBackupFolderId = const Value.absent(),
+    this.googleAccountEmail = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -4038,6 +4224,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.lastBackupAt = const Value.absent(),
     this.contributeToOff = const Value.absent(),
     required String deviceId,
+    this.backupDestination = const Value.absent(),
+    this.driveBackupFolderId = const Value.absent(),
+    this.googleAccountEmail = const Value.absent(),
   }) : deviceId = Value(deviceId);
   static Insertable<AppSetting> custom({
     Expression<int>? id,
@@ -4049,6 +4238,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<DateTime>? lastBackupAt,
     Expression<bool>? contributeToOff,
     Expression<String>? deviceId,
+    Expression<String>? backupDestination,
+    Expression<String>? driveBackupFolderId,
+    Expression<String>? googleAccountEmail,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4061,6 +4253,11 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
       if (contributeToOff != null) 'contribute_to_off': contributeToOff,
       if (deviceId != null) 'device_id': deviceId,
+      if (backupDestination != null) 'backup_destination': backupDestination,
+      if (driveBackupFolderId != null)
+        'drive_backup_folder_id': driveBackupFolderId,
+      if (googleAccountEmail != null)
+        'google_account_email': googleAccountEmail,
     });
   }
 
@@ -4074,6 +4271,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<DateTime?>? lastBackupAt,
     Value<bool>? contributeToOff,
     Value<String>? deviceId,
+    Value<String?>? backupDestination,
+    Value<String?>? driveBackupFolderId,
+    Value<String?>? googleAccountEmail,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -4086,6 +4286,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
       contributeToOff: contributeToOff ?? this.contributeToOff,
       deviceId: deviceId ?? this.deviceId,
+      backupDestination: backupDestination ?? this.backupDestination,
+      driveBackupFolderId: driveBackupFolderId ?? this.driveBackupFolderId,
+      googleAccountEmail: googleAccountEmail ?? this.googleAccountEmail,
     );
   }
 
@@ -4121,6 +4324,17 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (deviceId.present) {
       map['device_id'] = Variable<String>(deviceId.value);
     }
+    if (backupDestination.present) {
+      map['backup_destination'] = Variable<String>(backupDestination.value);
+    }
+    if (driveBackupFolderId.present) {
+      map['drive_backup_folder_id'] = Variable<String>(
+        driveBackupFolderId.value,
+      );
+    }
+    if (googleAccountEmail.present) {
+      map['google_account_email'] = Variable<String>(googleAccountEmail.value);
+    }
     return map;
   }
 
@@ -4135,7 +4349,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('autoBackup: $autoBackup, ')
           ..write('lastBackupAt: $lastBackupAt, ')
           ..write('contributeToOff: $contributeToOff, ')
-          ..write('deviceId: $deviceId')
+          ..write('deviceId: $deviceId, ')
+          ..write('backupDestination: $backupDestination, ')
+          ..write('driveBackupFolderId: $driveBackupFolderId, ')
+          ..write('googleAccountEmail: $googleAccountEmail')
           ..write(')'))
         .toString();
   }
@@ -6417,6 +6634,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<DateTime?> lastBackupAt,
       Value<bool> contributeToOff,
       required String deviceId,
+      Value<String?> backupDestination,
+      Value<String?> driveBackupFolderId,
+      Value<String?> googleAccountEmail,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -6429,6 +6649,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<DateTime?> lastBackupAt,
       Value<bool> contributeToOff,
       Value<String> deviceId,
+      Value<String?> backupDestination,
+      Value<String?> driveBackupFolderId,
+      Value<String?> googleAccountEmail,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -6482,6 +6705,21 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get deviceId => $composableBuilder(
     column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backupDestination => $composableBuilder(
+    column: $table.backupDestination,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get driveBackupFolderId => $composableBuilder(
+    column: $table.driveBackupFolderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get googleAccountEmail => $composableBuilder(
+    column: $table.googleAccountEmail,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6539,6 +6777,21 @@ class $$AppSettingsTableOrderingComposer
     column: $table.deviceId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get backupDestination => $composableBuilder(
+    column: $table.backupDestination,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get driveBackupFolderId => $composableBuilder(
+    column: $table.driveBackupFolderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get googleAccountEmail => $composableBuilder(
+    column: $table.googleAccountEmail,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -6590,6 +6843,21 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get backupDestination => $composableBuilder(
+    column: $table.backupDestination,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get driveBackupFolderId => $composableBuilder(
+    column: $table.driveBackupFolderId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get googleAccountEmail => $composableBuilder(
+    column: $table.googleAccountEmail,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -6632,6 +6900,9 @@ class $$AppSettingsTableTableManager
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<bool> contributeToOff = const Value.absent(),
                 Value<String> deviceId = const Value.absent(),
+                Value<String?> backupDestination = const Value.absent(),
+                Value<String?> driveBackupFolderId = const Value.absent(),
+                Value<String?> googleAccountEmail = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 expiringThresholdDays: expiringThresholdDays,
@@ -6642,6 +6913,9 @@ class $$AppSettingsTableTableManager
                 lastBackupAt: lastBackupAt,
                 contributeToOff: contributeToOff,
                 deviceId: deviceId,
+                backupDestination: backupDestination,
+                driveBackupFolderId: driveBackupFolderId,
+                googleAccountEmail: googleAccountEmail,
               ),
           createCompanionCallback:
               ({
@@ -6654,6 +6928,9 @@ class $$AppSettingsTableTableManager
                 Value<DateTime?> lastBackupAt = const Value.absent(),
                 Value<bool> contributeToOff = const Value.absent(),
                 required String deviceId,
+                Value<String?> backupDestination = const Value.absent(),
+                Value<String?> driveBackupFolderId = const Value.absent(),
+                Value<String?> googleAccountEmail = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 expiringThresholdDays: expiringThresholdDays,
@@ -6664,6 +6941,9 @@ class $$AppSettingsTableTableManager
                 lastBackupAt: lastBackupAt,
                 contributeToOff: contributeToOff,
                 deviceId: deviceId,
+                backupDestination: backupDestination,
+                driveBackupFolderId: driveBackupFolderId,
+                googleAccountEmail: googleAccountEmail,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

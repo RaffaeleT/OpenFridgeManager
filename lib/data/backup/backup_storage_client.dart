@@ -76,13 +76,41 @@ abstract interface class BackupStorageClient {
   Future<void> deleteSnapshot(String uri);
 }
 
+/// What kind of failure a [BackupStorageException] reports, when the backend
+/// can tell (ADR-11, D1).
+///
+/// Only backends with structured errors set it. Google Drive answers with an
+/// HTTP status and a `reason`, so `DriveBackupStorageClient` classifies; the
+/// SAF plugins collapse every failure into one opaque `PluginError` (see
+/// `SafStorageClient`), so that adapter leaves the kind `null` rather than
+/// guess. `BackupService._failureFrom` stays the single place that turns a kind
+/// into a `BackupFailureReason`.
+enum BackupStorageErrorKind {
+  /// No access token can be obtained without user interaction, or the backend
+  /// rejected the one it got (HTTP 401, or a 403 for missing scopes).
+  ///
+  /// Never fixed by retrying in the background: only a user action
+  /// ("Reconnect Google Drive") can re-authorize.
+  authorizationRequired,
+
+  /// The addressed file or folder does not exist (HTTP 404).
+  notFound,
+
+  /// The account's storage is full.
+  quotaExceeded,
+
+  /// The request never got an HTTP answer: no connectivity, DNS, TLS, a reset
+  /// connection.
+  network,
+}
+
 /// A storage-level failure raised by a [BackupStorageClient].
 ///
 /// Deliberately coarse: it carries just enough for the service layer to pick a
 /// `BackupFailureReason`, and keeps the original error for logging.
 class BackupStorageException implements Exception {
   /// Creates an exception describing a failed storage call.
-  const BackupStorageException(this.message, {this.cause});
+  const BackupStorageException(this.message, {this.cause, this.kind});
 
   /// A loggable description of what failed.
   final String message;
@@ -90,6 +118,11 @@ class BackupStorageException implements Exception {
   /// The underlying error.
   final Object? cause;
 
+  /// The classified failure, or `null` when the backend cannot tell (always
+  /// `null` for SAF). See [BackupStorageErrorKind].
+  final BackupStorageErrorKind? kind;
+
   @override
-  String toString() => 'BackupStorageException($message, cause: $cause)';
+  String toString() =>
+      'BackupStorageException($message, kind: $kind, cause: $cause)';
 }

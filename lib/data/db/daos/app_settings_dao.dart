@@ -82,26 +82,89 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
   Future<bool> setExpiringThresholdDays(int days) =>
       updateSettings(AppSettingsCompanion(expiringThresholdDays: Value(days)));
 
-  /// Records the backup folder the user picked, or clears it when [uri] is
+  /// Records the active backup destination, or clears it when [destination] is
   /// `null`.
   ///
-  /// The URI and the display name are written in a **single** update on purpose:
-  /// they are two halves of one fact ("this is where backups go"), and Settings
-  /// renders the name while every backup operation resolves the URI. Two
-  /// separate setters would allow a window — and, with a failure between them, a
-  /// permanent state — in which the app writes to one folder while telling the
-  /// user it is using another.
+  /// The **only** writer of the five destination columns (ADR-11, D1), and it
+  /// always writes all five in a single update. They are parts of one fact
+  /// ("this is where backups go"): Settings renders the name or the email while
+  /// every backup operation resolves the URI or the folder id, so separate
+  /// setters would allow a window — and, with a failure between them, a
+  /// permanent state — in which the app writes to one place while telling the
+  /// user it is using another, or in which two destinations look active at
+  /// once.
   ///
-  /// [name] is ignored when [uri] is `null`: clearing the destination clears
-  /// both, since a name pointing at a folder the app can no longer reach is
-  /// worse than no name at all.
-  Future<bool> setBackupFolder({required String? uri, String? name}) =>
-      updateSettings(
-        AppSettingsCompanion(
-          backupFolderUri: Value(uri),
-          backupFolderName: Value(uri == null ? null : name),
-        ),
+  /// - [AppSettings.destinationSaf] requires [folderUri]; [folderName] is kept.
+  ///   The Drive columns are cleared.
+  /// - [AppSettings.destinationDrive] requires [driveFolderId];
+  ///   [googleAccountEmail] is kept. The SAF columns are cleared.
+  /// - `null` clears everything: a label pointing at a destination the app no
+  ///   longer uses is worse than no label at all.
+  ///
+  /// Arguments that do not belong to [destination] are ignored rather than
+  /// stored, so the inactive destination can never leave a stale value behind.
+  /// Any other [destination] value, or a missing required handle, throws an
+  /// [ArgumentError] instead of storing a destination nothing can use.
+  Future<bool> setBackupDestination({
+    required String? destination,
+    String? folderUri,
+    String? folderName,
+    String? driveFolderId,
+    String? googleAccountEmail,
+  }) {
+    final isSaf = destination == AppSettings.destinationSaf;
+    final isDrive = destination == AppSettings.destinationDrive;
+    if (destination != null && !isSaf && !isDrive) {
+      throw ArgumentError.value(
+        destination,
+        'destination',
+        'must be "${AppSettings.destinationSaf}", '
+            '"${AppSettings.destinationDrive}" or null',
       );
+    }
+    if (isSaf && folderUri == null) {
+      throw ArgumentError.notNull('folderUri');
+    }
+    if (isDrive && driveFolderId == null) {
+      throw ArgumentError.notNull('driveFolderId');
+    }
+    return updateSettings(
+      AppSettingsCompanion(
+        backupDestination: Value(destination),
+        backupFolderUri: Value(isSaf ? folderUri : null),
+        backupFolderName: Value(isSaf ? folderName : null),
+        driveBackupFolderId: Value(isDrive ? driveFolderId : null),
+        googleAccountEmail: Value(isDrive ? googleAccountEmail : null),
+      ),
+    );
+  }
+
+  /// Writes [preserved] back over the settings row, **device id included**.
+  ///
+  /// Restore-only (ADR-11, D7): a restore brings back the inventory, not this
+  /// device's configuration or identity. The controller reads the row before
+  /// the database file is swapped and calls this, inside `afterSwap`, on the
+  /// reopened database. Everything in `app_settings` is device configuration —
+  /// destination, retention, automatic backup, last backup, the OFF opt-in, the
+  /// expiring threshold column and the device id — so the whole row is written,
+  /// not a chosen subset that a later column could silently miss.
+  ///
+  /// This is the one sanctioned way to write `device_id` after creation; it
+  /// writes back this installation's own id, so the "never changes" contract
+  /// on the column holds. An upsert rather than an update, so a restored
+  /// database that somehow lacks the row still ends up with this device's.
+  ///
+  /// Idempotent: `BackupService.restore` also runs `afterSwap` after a
+  /// rollback, where it writes the same values onto the original database.
+  ///
+  /// `toCompanion(false)`: a `null` in [preserved] must be *written* as `NULL`,
+  /// not skipped — skipping it would leave the snapshot's value in place (its
+  /// SAF folder URI next to this device's Drive destination, for instance).
+  Future<void> replaceDeviceSettings(AppSetting preserved) async {
+    await into(appSettings).insertOnConflictUpdate(
+      preserved.copyWith(id: AppSettings.singletonId).toCompanion(false),
+    );
+  }
 
   /// Sets how many snapshots to keep.
   ///

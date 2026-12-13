@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
+import 'package:open_fridge_manager/data/db/tables/app_settings.dart';
 
 import 'test_database.dart';
 
@@ -299,9 +300,10 @@ void main() {
 
     test('updates the individual settings', () async {
       await db.appSettingsDao.setExpiringThresholdDays(10);
-      await db.appSettingsDao.setBackupFolder(
-        uri: 'content://tree/primary%3ABackups',
-        name: 'Backups',
+      await db.appSettingsDao.setBackupDestination(
+        destination: AppSettings.destinationSaf,
+        folderUri: 'content://tree/primary%3ABackups',
+        folderName: 'Backups',
       );
       await db.appSettingsDao.setRetainedSnapshots(3);
       await db.appSettingsDao.setAutoBackup(enabled: true);
@@ -310,6 +312,7 @@ void main() {
 
       final settings = await db.appSettingsDao.findSettings();
       expect(settings!.expiringThresholdDays, 10);
+      expect(settings.backupDestination, AppSettings.destinationSaf);
       expect(settings.backupFolderUri, 'content://tree/primary%3ABackups');
       expect(settings.backupFolderName, 'Backups');
       expect(settings.retainedSnapshots, 3);
@@ -324,15 +327,17 @@ void main() {
       expect(settings.retainedSnapshots, 5);
     });
 
-    test('clearing the backup folder clears the name too', () async {
-      await db.appSettingsDao.setBackupFolder(
-        uri: 'content://tree/primary%3ABackups',
-        name: 'Backups',
+    test('clearing the destination clears every destination column', () async {
+      await db.appSettingsDao.setBackupDestination(
+        destination: AppSettings.destinationSaf,
+        folderUri: 'content://tree/primary%3ABackups',
+        folderName: 'Backups',
       );
-      await db.appSettingsDao.setBackupFolder(uri: null);
+      await db.appSettingsDao.setBackupDestination(destination: null);
 
       final settings = await db.appSettingsDao.findSettings();
-      expect(settings!.backupFolderUri, isNull);
+      expect(settings!.backupDestination, isNull);
+      expect(settings.backupFolderUri, isNull);
       expect(
         settings.backupFolderName,
         isNull,
@@ -340,14 +345,108 @@ void main() {
             'a folder name without a URI would name a folder the app can '
             'no longer write to',
       );
+      expect(settings.driveBackupFolderId, isNull);
+      expect(settings.googleAccountEmail, isNull);
     });
 
-    test('ignores the name when the folder is cleared', () async {
-      await db.appSettingsDao.setBackupFolder(uri: null, name: 'Leftover');
+    test('ignores the handles of the other destination', () async {
+      await db.appSettingsDao.setBackupDestination(
+        destination: null,
+        folderUri: 'content://leftover',
+        folderName: 'Leftover',
+        driveFolderId: 'drive-leftover',
+        googleAccountEmail: 'leftover@example.com',
+      );
 
       final settings = await db.appSettingsDao.findSettings();
-      expect(settings!.backupFolderName, isNull);
+      expect(settings!.backupFolderUri, isNull);
+      expect(settings.backupFolderName, isNull);
+      expect(settings.driveBackupFolderId, isNull);
+      expect(settings.googleAccountEmail, isNull);
     });
+
+    test(
+      'switching from SAF to Drive clears the SAF columns in the same write',
+      () async {
+        await db.appSettingsDao.setBackupDestination(
+          destination: AppSettings.destinationSaf,
+          folderUri: 'content://tree/primary%3ABackups',
+          folderName: 'Backups',
+        );
+        await db.appSettingsDao.setBackupDestination(
+          destination: AppSettings.destinationDrive,
+          driveFolderId: 'folder-1',
+          googleAccountEmail: 'me@example.com',
+          // Passed on purpose: must not survive next to a Drive destination.
+          folderUri: 'content://stale',
+        );
+
+        final settings = await db.appSettingsDao.findSettings();
+        expect(settings!.backupDestination, AppSettings.destinationDrive);
+        expect(settings.driveBackupFolderId, 'folder-1');
+        expect(settings.googleAccountEmail, 'me@example.com');
+        expect(settings.backupFolderUri, isNull);
+        expect(settings.backupFolderName, isNull);
+      },
+    );
+
+    test('switching from Drive to SAF clears the Drive columns', () async {
+      await db.appSettingsDao.setBackupDestination(
+        destination: AppSettings.destinationDrive,
+        driveFolderId: 'folder-1',
+        googleAccountEmail: 'me@example.com',
+      );
+      await db.appSettingsDao.setBackupDestination(
+        destination: AppSettings.destinationSaf,
+        folderUri: 'content://tree/primary%3ABackups',
+      );
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.backupDestination, AppSettings.destinationSaf);
+      expect(settings.driveBackupFolderId, isNull);
+      expect(settings.googleAccountEmail, isNull);
+    });
+
+    test('rejects a destination without its handle or of unknown kind', () {
+      expect(
+        () => db.appSettingsDao.setBackupDestination(
+          destination: AppSettings.destinationSaf,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => db.appSettingsDao.setBackupDestination(
+          destination: AppSettings.destinationDrive,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => db.appSettingsDao.setBackupDestination(destination: 'ftp'),
+        throwsArgumentError,
+      );
+    });
+
+    test(
+      'replaceDeviceSettings writes the whole row, device id included',
+      () async {
+        final original = await db.appSettingsDao.ensureSettings();
+        expect(original.backupFolderUri, isNull);
+        await db.appSettingsDao.setRetainedSnapshots(9);
+        // Values the preserved row has as NULL must be overwritten too.
+        await db.appSettingsDao.setBackupDestination(
+          destination: AppSettings.destinationSaf,
+          folderUri: 'content://snapshot-device',
+        );
+        await db.customStatement(
+          "UPDATE app_settings SET device_id = 'someone-else'",
+        );
+
+        await db.appSettingsDao.replaceDeviceSettings(original);
+
+        final settings = await db.appSettingsDao.findSettings();
+        expect(settings, original);
+      },
+    );
 
     test('accepts zero retention, meaning "keep every snapshot"', () async {
       await db.appSettingsDao.setRetainedSnapshots(0);

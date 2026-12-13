@@ -969,7 +969,7 @@ abstract class AppLocalizations {
   /// Settings/Backup: body of the destructive restore confirmation, stating exactly what is lost
   ///
   /// In en, this message translates to:
-  /// **'The backup from {createdAt} will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.'**
+  /// **'The backup from {createdAt} will replace the inventory currently on this device.\n\nProducts, locations and categories added or changed since that backup will be permanently lost. This cannot be undone.\n\nThis device\'s settings, including where backups are saved, stay as they are.'**
   String backupRestoreConfirmBody(String createdAt);
 
   /// Settings/Backup: confirmation after a successful restore
@@ -1211,6 +1211,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving expiry date'**
   String get scanExpiryDateSaving;
+
+  /// Settings: backup destination status when backups go to Google Drive, with the Google account email
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive: {account}'**
+  String settingsBackupDriveChosen(String account);
+
+  /// Settings: backup destination status when backups go to Google Drive and the account email is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get settingsBackupDriveChosenNoAccount;
+
+  /// Settings: button that connects Google Drive and makes it the backup destination
+  ///
+  /// In en, this message translates to:
+  /// **'Use Google Drive'**
+  String get settingsBackupUseDrive;
+
+  /// Settings: button that re-authorizes Google Drive and recreates the backup folder if it is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect Google Drive'**
+  String get settingsBackupReconnectDrive;
+
+  /// Settings: warning shown when a backup failed because Google Drive must be authorized again
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive needs to be reconnected: backups cannot be saved until you do.'**
+  String get settingsBackupDriveReconnectNeeded;
+
+  /// Settings/Backup: confirmation after Google Drive became the backup destination
+  ///
+  /// In en, this message translates to:
+  /// **'Backups will be saved to Google Drive.'**
+  String get backupDriveConnected;
+
+  /// Settings/Backup: Google Drive could not be used without authorizing the app again
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive needs to be reconnected. Tap “Reconnect Google Drive”.'**
+  String get backupErrorAuthorizationRequired;
+
+  /// Settings/Backup: the Google Drive backup folder was deleted, trashed or is no longer writable
+  ///
+  /// In en, this message translates to:
+  /// **'The backup folder on Google Drive is no longer available. Reconnect Google Drive to create it again.'**
+  String get backupErrorDriveFolderUnavailable;
+
+  /// Settings/Backup: connecting Google Drive or preparing its backup folder failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect Google Drive.'**
+  String get backupErrorDriveConnect;
 }
 
 class _AppLocalizationsDelegate

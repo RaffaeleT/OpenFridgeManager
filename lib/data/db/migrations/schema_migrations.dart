@@ -6,7 +6,7 @@ import '../seed/builtin_ids.dart';
 ///
 /// Bump this by exactly one whenever the schema changes, and add the
 /// corresponding step to [SchemaMigrations.steps].
-const int kSchemaVersion = 3;
+const int kSchemaVersion = 4;
 
 /// A single, self-contained upgrade from [from] to `from + 1`.
 ///
@@ -37,6 +37,7 @@ abstract final class SchemaMigrations {
   static const List<MigrationStep> steps = <MigrationStep>[
     MigrationStep(from: 1, apply: _v1ToV2),
     MigrationStep(from: 2, apply: _v2ToV3),
+    MigrationStep(from: 3, apply: _v3ToV4),
   ];
 
   /// Runs every registered step needed to go from [from] to [to].
@@ -122,6 +123,19 @@ abstract final class SchemaMigrations {
 /// transiently drops the table it is rebuilding. No other table references
 /// `app_settings`, so the rebuild cannot orphan a row, and `onUpgrade` verifies
 /// that with `PRAGMA foreign_key_check` afterwards regardless.
+///
+/// # Columns added by later versions
+///
+/// `alterTable` rebuilds the table in the shape of the **current** drift
+/// definition, not of v2. A v1 database therefore comes out of this step with
+/// every `app_settings` column any later version added, and all of them are
+/// absent from the v1 table, so all of them must be in `newColumns` too —
+/// otherwise the copy selects them from the v1 table and the upgrade dies
+/// with `no such column` (which is how v4 found out). The later steps that
+/// add those columns must in turn skip a column that already exists: see
+/// [_v4AppSettingsColumns] and `_v3ToV4`. Any future step that adds a column
+/// to `app_settings` has to extend this list in the same way; the v1 upgrade
+/// tests fail if it does not.
 Future<void> _v1ToV2(Migrator m) async {
   final table = _appSettingsTable(m);
   await m.alterTable(
@@ -131,6 +145,8 @@ Future<void> _v1ToV2(Migrator m) async {
         _column(table, 'backup_folder_uri'),
         _column(table, 'backup_folder_name'),
         _column(table, 'retained_snapshots'),
+        // Added in v4, present in the current definition: see above.
+        for (final name in _v4AppSettingsColumns) _column(table, name),
       ],
     ),
   );
@@ -174,6 +190,63 @@ Future<void> _v2ToV3(Migrator m) async {
   }
 }
 
+/// Schema 3 → 4: adds the backup destination model of ADR-11 (D1) to
+/// `app_settings`.
+///
+/// Column-level changes, all nullable `ADD COLUMN`s, exactly like `_v2ToV3`:
+/// * `backup_destination` (`'saf'` | `'drive'`, `NULL` = none)
+/// * `drive_backup_folder_id`
+/// * `google_account_email`
+///
+/// # Backfill
+///
+/// Before v4 "a destination is configured" meant `backup_folder_uri IS NOT
+/// NULL`. From v4 it means `backup_destination IS NOT NULL`, so every device
+/// that had a SAF folder gets `'saf'`; one without keeps `NULL`. The
+/// `backup_destination IS NULL` guard makes the statement a no-op on a second
+/// run, although `runUpgrade` never runs a step twice.
+///
+/// Nothing else is rewritten: the folder URI and name stay where they are, and
+/// no Drive column can have a value yet.
+///
+/// No rebuild is needed (nothing is dropped, no constraint changes), so this is
+/// the cheap path `_v2ToV3` documents. The table is still `app_settings`, which
+/// no foreign key references.
+///
+/// # Columns that may already exist
+///
+/// On a database coming from v1, `_v1ToV2` has already rebuilt `app_settings`
+/// in the current shape, columns of v4 included (see its doc). Adding them
+/// again would fail with `duplicate column name`, so each one is added only if
+/// `PRAGMA table_info` does not list it. On a real v2 or v3 database none
+/// exists and all three are added.
+Future<void> _v3ToV4(Migrator m) async {
+  final table = _appSettingsTable(m);
+  final existing = await m.database
+      .customSelect("SELECT name FROM pragma_table_info('app_settings')")
+      .map((row) => row.read<String>('name'))
+      .get();
+  for (final name in _v4AppSettingsColumns) {
+    if (!existing.contains(name)) {
+      await m.addColumn(table, _column(table, name));
+    }
+  }
+  await m.database.customStatement(
+    'UPDATE app_settings SET backup_destination = ? '
+    'WHERE backup_folder_uri IS NOT NULL AND backup_destination IS NULL',
+    <Object?>['saf'],
+  );
+}
+
+/// The `app_settings` columns introduced by schema v4 (ADR-11, D1), shared by
+/// `_v3ToV4`, which adds them, and `_v1ToV2`, whose current-shape rebuild
+/// creates them early on a database coming from v1.
+const List<String> _v4AppSettingsColumns = <String>[
+  'backup_destination',
+  'drive_backup_folder_id',
+  'google_account_email',
+];
+
 /// Built-in category → built-in location defaults applied by [_v2ToV3] to
 /// categories seeded before the column existed. Kept in sync with
 /// `builtInCategories` by hand: the two cannot share a single source without
@@ -207,8 +280,8 @@ TableInfo<Table, dynamic> _appSettingsTable(Migrator m) {
       .firstOrNull;
   if (table == null) {
     throw StateError(
-      'Cannot migrate schema 1 to 2: the app_settings table is not part of '
-      'the database schema.',
+      'Cannot migrate: the app_settings table is not part of the database '
+      'schema.',
     );
   }
   return table;

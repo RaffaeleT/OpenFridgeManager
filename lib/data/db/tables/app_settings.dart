@@ -38,9 +38,9 @@ class AppSettings extends Table {
   ///
   /// This URI — not a filesystem path — is the only durable handle to the
   /// folder: the app has no ambient permission to it, only the persisted grant
-  /// taken when the user chose it. It is therefore the single source of truth
-  /// for "is backup configured", replacing the Drive account email that used to
-  /// play that role.
+  /// taken when the user chose it. Set only while [backupDestination] is
+  /// [destinationSaf]; since schema v4 [backupDestination], not this column,
+  /// says whether backup is configured.
   TextColumn get backupFolderUri => text().nullable()();
 
   /// Human-readable name of the backup folder, shown in Settings.
@@ -84,7 +84,55 @@ class AppSettings extends Table {
   /// it is written into `sourceDeviceId` on every mutation, so regenerating it
   /// would make this device look like a brand new peer to the sync merge and
   /// break last-writer-wins tiebreaking for all previously written rows.
+  ///
+  /// A restore does not change it either: since ADR-11 (D7) the whole settings
+  /// row is device configuration, read before the database file is swapped and
+  /// written back after (see `AppSettingsDao.replaceDeviceSettings`), so a
+  /// snapshot taken on another device no longer hands this one that device's
+  /// id. (ADR-11 plans for C3 to give the restored database a *new* id instead;
+  /// until then, keeping this device's own is the conservative choice.)
   TextColumn get deviceId => text().withLength(min: 1, max: 64)();
+
+  /// Value of [backupDestination] for the Storage Access Framework folder
+  /// described by [backupFolderUri]/[backupFolderName].
+  static const String destinationSaf = 'saf';
+
+  /// Value of [backupDestination] for the Google Drive folder [driveBackupFolderId].
+  static const String destinationDrive = 'drive';
+
+  /// Which backup destination is active: [destinationSaf], [destinationDrive],
+  /// or `null` when none is configured (ADR-11, D1).
+  ///
+  /// The single source of truth for "is backup configured", replacing
+  /// [backupFolderUri] in that role since schema v4: one destination at a
+  /// time, and the columns of the inactive one are always `NULL`. Every
+  /// destination column — this one, [backupFolderUri], [backupFolderName],
+  /// [driveBackupFolderId] and [googleAccountEmail] — is written by **one**
+  /// setter (`AppSettingsDao.setBackupDestination`), for the same reason
+  /// `setBackupFolder` wrote URI and name together: the app must never back up
+  /// to one place while showing the user another.
+  ///
+  /// Declared after [deviceId] on purpose, like the other v4 columns: the v3→v4
+  /// migration appends them with `ADD COLUMN`, so declaring them last keeps the
+  /// column order of a fresh install identical to that of an upgraded one.
+  ///
+  /// No `CHECK` constraint: the migration is `addColumn` only (ADR-11), and the
+  /// DAO setter is the only writer and validates the value.
+  TextColumn get backupDestination => text().nullable()();
+
+  /// Drive file id of the `Open Fridge Manager/Backup` folder, when
+  /// [backupDestination] is [destinationDrive].
+  ///
+  /// An id, not a path or a name: Drive names are not unique, and the folder is
+  /// found again through private `appProperties`, never by name (ADR-11, D1).
+  TextColumn get driveBackupFolderId => text().nullable()();
+
+  /// Email of the Google account the Drive destination belongs to.
+  ///
+  /// Display only (ADR-11, D1): authorization lives in the platform, not here,
+  /// and nothing decides anything on this value except which folder id is
+  /// worth re-validating after a reconnect.
+  TextColumn get googleAccountEmail => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

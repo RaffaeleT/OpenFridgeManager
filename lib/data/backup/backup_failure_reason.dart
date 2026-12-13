@@ -44,6 +44,15 @@ enum BackupFailureReason {
   /// deleted it between listing and restoring.
   snapshotNotFound,
 
+  /// The Google Drive destination needs the user to authorize the app again:
+  /// no access token can be obtained silently, or Drive rejected it.
+  ///
+  /// Distinct from [permissionRevoked] because the remedy is an interactive
+  /// sign-in ("Reconnect Google Drive"), which background code must never
+  /// start (ADR-11, D1): an automatic backup that hits this records it and
+  /// stops, and Settings invites the user to reconnect.
+  authorizationRequired,
+
   /// The storage backend responded, but in a way this app does not
   /// understand.
   unexpected,

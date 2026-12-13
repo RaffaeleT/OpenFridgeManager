@@ -14,7 +14,9 @@ class BackupSnapshot {
     this.deviceId,
   });
 
-  /// The SAF document URI, used to download or delete this snapshot.
+  /// The handle used to download or delete this snapshot: the SAF document
+  /// URI, or the Drive file id (ADR-11, D1). Opaque outside the client that
+  /// produced it.
   final String uri;
 
   /// The document name, as produced by [BackupSnapshotNaming.buildFileName].

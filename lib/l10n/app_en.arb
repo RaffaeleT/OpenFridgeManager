@@ -682,7 +682,7 @@
   "@backupRestoreConfirmTitle": {
     "description": "Settings/Backup: title of the destructive restore confirmation dialog"
   },
-  "backupRestoreConfirmBody": "The backup from {createdAt} will replace everything currently on this device.\n\nProducts, locations, categories and settings added or changed since that backup will be permanently lost. This cannot be undone.",
+  "backupRestoreConfirmBody": "The backup from {createdAt} will replace the inventory currently on this device.\n\nProducts, locations and categories added or changed since that backup will be permanently lost. This cannot be undone.\n\nThis device's settings, including where backups are saved, stay as they are.",
   "@backupRestoreConfirmBody": {
     "description": "Settings/Backup: body of the destructive restore confirmation, stating exactly what is lost",
     "placeholders": {
@@ -909,5 +909,47 @@
   "scanExpiryDateSaving": "Saving expiry date",
   "@scanExpiryDateSaving": {
     "description": "Scan (expiry slot): semantic label of the small progress indicator shown while the expiry date is being written"
+  },
+  "settingsBackupDriveChosen": "Google Drive: {account}",
+  "@settingsBackupDriveChosen": {
+    "description": "Settings: backup destination status when backups go to Google Drive, with the Google account email",
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "someone@gmail.com"
+      }
+    }
+  },
+  "settingsBackupDriveChosenNoAccount": "Google Drive",
+  "@settingsBackupDriveChosenNoAccount": {
+    "description": "Settings: backup destination status when backups go to Google Drive and the account email is unknown"
+  },
+  "settingsBackupUseDrive": "Use Google Drive",
+  "@settingsBackupUseDrive": {
+    "description": "Settings: button that connects Google Drive and makes it the backup destination"
+  },
+  "settingsBackupReconnectDrive": "Reconnect Google Drive",
+  "@settingsBackupReconnectDrive": {
+    "description": "Settings: button that re-authorizes Google Drive and recreates the backup folder if it is missing"
+  },
+  "settingsBackupDriveReconnectNeeded": "Google Drive needs to be reconnected: backups cannot be saved until you do.",
+  "@settingsBackupDriveReconnectNeeded": {
+    "description": "Settings: warning shown when a backup failed because Google Drive must be authorized again"
+  },
+  "backupDriveConnected": "Backups will be saved to Google Drive.",
+  "@backupDriveConnected": {
+    "description": "Settings/Backup: confirmation after Google Drive became the backup destination"
+  },
+  "backupErrorAuthorizationRequired": "Google Drive needs to be reconnected. Tap “Reconnect Google Drive”.",
+  "@backupErrorAuthorizationRequired": {
+    "description": "Settings/Backup: Google Drive could not be used without authorizing the app again"
+  },
+  "backupErrorDriveFolderUnavailable": "The backup folder on Google Drive is no longer available. Reconnect Google Drive to create it again.",
+  "@backupErrorDriveFolderUnavailable": {
+    "description": "Settings/Backup: the Google Drive backup folder was deleted, trashed or is no longer writable"
+  },
+  "backupErrorDriveConnect": "Could not connect Google Drive.",
+  "@backupErrorDriveConnect": {
+    "description": "Settings/Backup: connecting Google Drive or preparing its backup folder failed"
   }
 }

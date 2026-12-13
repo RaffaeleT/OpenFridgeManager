@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../core/result.dart';
 import '../../../data/backup/backup_failure_reason.dart';
 import '../../../data/backup/backup_snapshot.dart';
+import '../../../domain/entities/entities.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../backup_destination_controller.dart';
 
@@ -175,10 +176,23 @@ String formatBytes(int bytes) {
 /// specific remedy (choose a folder, re-grant access) rather than falling back
 /// to the generic "unexpected" message, since both are recoverable by a
 /// concrete action available right here in Settings.
-String backupFailureMessage(AppLocalizations l10n, Failure failure) {
+///
+/// [destination] is the active destination, when the caller knows it: the
+/// remedy for `permissionRevoked` differs — choose the SAF folder again, or
+/// reconnect Google Drive, which recreates a missing folder (ADR-11, D1).
+String backupFailureMessage(
+  AppLocalizations l10n,
+  Failure failure, {
+  BackupDestination? destination,
+}) {
   return switch (failure.cause) {
     BackupFailureReason.folderNotChosen => l10n.backupErrorFolderNotChosen,
+    BackupFailureReason.permissionRevoked
+        when destination is DriveBackupDestination =>
+      l10n.backupErrorDriveFolderUnavailable,
     BackupFailureReason.permissionRevoked => l10n.backupErrorPermissionRevoked,
+    BackupFailureReason.authorizationRequired =>
+      l10n.backupErrorAuthorizationRequired,
     BackupFailureReason.corruptedSnapshot => l10n.backupErrorCorruptedSnapshot,
     BackupFailureReason.incompatibleSchema =>
       l10n.backupErrorIncompatibleSchema,
