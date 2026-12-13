@@ -8,6 +8,14 @@ ADR-04 — snapshot integrale, `VACUUM INTO`, invariante e mitigazioni del
 restore, predisposizione al merge — **resta in vigore**: vedi
 [Cosa di ADR-04 resta in vigore](#cosa-di-adr-04-resta-in-vigore).
 
+> **Nota di stato (2026-12-13).** [ADR-11](0011-google-drive-backup-e-sync-condiviso.md)
+> sostituisce parzialmente questo ADR: SAF non è più l'unica destinazione
+> (Google Drive con scope `drive.file` diventa un'opzione), "nessun account,
+> nessun OAuth" vale per la destinazione SAF e non più per l'app, e il restore
+> smette di ripristinare `app_settings`. Restano in vigore destinazione SAF,
+> retention configurabile con `0`, filtro sui nomi, `hasWritePermission` come
+> precondizione e coreografia di `BackupService.restore`.
+
 > Nota sull'identificatore: vedi la nota in ADR-01 riguardo alla coesistenza
 > della numerazione `ADR-0N` richiesta dal piano e del formato
 > `ADR-YYYYMMDD-slug` del template preesistente.

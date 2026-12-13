@@ -19,6 +19,6 @@ visibilità del file e retention**; l'**invariante del restore** di ADR-04 e le
 sue mitigazioni restano in vigore invariate. ADR-04 non è stato riscritto: il
 suo testo resta leggibile come ragione storica della scelta precedente.
 
-ADR-11 (proposed) sostituirà parzialmente ADR-01, ADR-04 e ADR-05 sui punti
-elencati nella sua intestazione; le note di stato incrociate in quegli ADR
-verranno aggiunte solo all'accettazione.
+ADR-11 sostituisce parzialmente ADR-01, ADR-04 e ADR-05 sui punti elencati
+nella sua intestazione; ciascuno dei tre porta una nota di stato del
+2026-12-13 che rimanda ad ADR-11.

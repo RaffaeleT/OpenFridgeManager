@@ -3,6 +3,14 @@
 **Date**: 2026-08-13
 **Status**: accepted
 
+> **Nota di stato (2026-12-13).** [ADR-11](0011-google-drive-backup-e-sync-condiviso.md)
+> chiude i due TODO di questo ADR (algoritmo di merge e retention dei tombstone):
+> `sync_version` esce dall'ordinamento del merge e diventa informativo; le righe
+> built-in portano una revisione e un `source_device_id` sentinella invece di
+> timestamp e device del seed; `device_id` è immutabile per incarnazione del
+> database, non per sempre. Restano in vigore `SyncColumns`, soft delete, id
+> deterministici delle built-in e `off_product_cache` separata.
+
 > Nota sull'identificatore: il piano esecutivo richiede la numerazione `ADR-01`
 > con file `0001-*.md`, mentre `docs/adr/template.md` (preesistente) usa il
 > formato `ADR-YYYYMMDD-slug`. Il titolo riporta entrambi per non rompere né il

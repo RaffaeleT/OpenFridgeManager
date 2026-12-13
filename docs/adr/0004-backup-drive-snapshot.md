@@ -4,6 +4,12 @@
 **Status**: superseded
 **Superseded by**: ADR-05 (`0005-backup-saf-cartella-utente.md`), 2026-08-14
 
+> **Nota di stato (2026-12-13).** [ADR-11](0011-google-drive-backup-e-sync-condiviso.md)
+> aggiunge un sync multi-dispositivo accanto al backup: "snapshot integrale, non
+> sync" resta il modello del backup, ma non è più l'unico modello
+> multi-dispositivo. Invariante del restore, mitigazioni, `VACUUM INTO` e
+> debounce restano in vigore.
+
 > **Nota di stato (2026-08-14).** ADR-05 sostituisce questo ADR su
 > **destinazione** (una cartella scelta dall'utente via Storage Access
 > Framework, non `appDataFolder` su Google Drive), **modello di

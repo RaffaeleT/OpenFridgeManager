@@ -10,8 +10,8 @@
 | ADR-04 | "Snapshot integrale, non sync" resta il modello del **backup**, ma non è più l'unico modello multi-dispositivo. | Invariante del restore e tutte le sue mitigazioni, `VACUUM INTO`, debounce. |
 | ADR-05 | SAF non è più l'unica destinazione: "nessun account, nessun OAuth" vale per la destinazione SAF, non più per l'app. Il rifiuto di "restare su Drive con `drive.file`" è invertito **come opzione**. Il restore smette di ripristinare `app_settings` (D7). | Destinazione SAF, retention configurabile con `0`, filtro sui nomi, `hasWritePermission` come precondizione, coreografia di `BackupService.restore`. |
 
-> Le note di stato incrociate in ADR-01/04/05 e nel README si scrivono solo
-> dopo l'accettazione (task A0). Fino ad allora questo ADR non modifica nulla.
+> Le note di stato incrociate in ADR-01/04/05 e nell'indice degli ADR sono state
+> aggiunte all'accettazione (task A0, 2026-12-13).
 
 ## Trigger
 
