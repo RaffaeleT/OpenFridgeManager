@@ -57,8 +57,15 @@ A navigation rail ties these pages together.
 
 ### Settings
 - Choose and manage the on-device folder used as the backup destination.
+- Share the inventory with other people or devices (optional, only in builds with Google Drive configured — see [Shared pantry](#shared-pantry)).
 - Edit the status, category, and location lists.
 - Opt in to automatically contribute newly added products back to Open Food Facts.
+
+### Shared pantry
+
+The inventory can be shared through a single file in the owner's Google Drive (no server): from Settings → Sharing, create a pantry and send its code or link, or join one. When a device already has data, you choose between merging it into the pantry or replacing it, with no default. The app syncs while it is open (after changes, on resume, periodically) and never in the background.
+
+**Known limit:** with the default `drive.file` scope, a Google account *different* from the owner's may be unable to open the pantry even after being invited (the app reports it as not accessible). Sharing between devices signed in with the same account is not affected. Whether and how this is solved depends on a spike still to be run; builds made with `--dart-define=SYNC_DRIVE_SCOPE=full` request the broader `drive` scope to try it. See [`docs/drive-setup.md`](docs/drive-setup.md).
 
 ## Tech stack
 
@@ -109,7 +116,7 @@ One feature depends on an external account that must be set up separately — th
 
 - **Contributing new products to Open Food Facts** — an opt-in Settings feature that needs an [Open Food Facts](https://world.openfoodfacts.org/) account for authenticated writes. See [`docs/dev-environment.md` §9](docs/dev-environment.md#9-open-food-facts).
 
-Backup/restore needs no external account or project: it writes to a folder the user picks on-device via Storage Access Framework. See [`docs/release.md`](docs/release.md) for what changes once you build a signed release.
+Google Drive as a backup destination and the shared pantry are optional and need a Google Cloud project: see [`docs/drive-setup.md`](docs/drive-setup.md). Without it they do not appear, and backup/restore needs no external account or project: it writes to a folder the user picks on-device via Storage Access Framework. See [`docs/release.md`](docs/release.md) for what changes once you build a signed release.
 
 ## Roadmap
 

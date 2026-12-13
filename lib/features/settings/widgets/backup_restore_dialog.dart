@@ -105,9 +105,13 @@ class _BackupRestoreDialogState extends State<BackupRestoreDialog> {
 ///
 /// Returns the [Result] of the restore, or `null` when the user backed out at
 /// either step.
+///
+/// With [sharedPantry] the confirmation also says that the restore takes this
+/// device back, not the pantry (ADR-11, D7).
 Future<Result<void>?> showBackupRestoreFlow({
   required BuildContext context,
   required BackupDestinationController controller,
+  bool sharedPantry = false,
 }) async {
   final selected = await showDialog<BackupSnapshot>(
     context: context,
@@ -122,9 +126,14 @@ Future<Result<void>?> showBackupRestoreFlow({
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(l10n.backupRestoreConfirmTitle),
-      content: Text(
-        l10n.backupRestoreConfirmBody(
-          formatSnapshotDate(dialogContext, selected.createdAt),
+      content: SingleChildScrollView(
+        child: Text(
+          [
+            l10n.backupRestoreConfirmBody(
+              formatSnapshotDate(dialogContext, selected.createdAt),
+            ),
+            if (sharedPantry) l10n.backupRestoreConfirmShared,
+          ].join('\n\n'),
         ),
       ),
       actions: [

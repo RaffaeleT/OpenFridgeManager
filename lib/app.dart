@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/backup/auto_backup_provider.dart';
+import 'data/sync/sync_scheduler_provider.dart';
 import 'l10n/generated/app_localizations.dart';
 
 /// The root widget of the application.
@@ -11,8 +12,8 @@ import 'l10n/generated/app_localizations.dart';
 /// Wires up localization, theming, and the [GoRouter]-based app shell (see
 /// `lib/core/router/app_router.dart`).
 ///
-/// Also the single place where the app keeps the automatic-backup
-/// subscription alive and flushes it on backgrounding — see
+/// Also the single place where the app keeps the automatic-backup and
+/// shared-pantry subscriptions alive and tells them about the lifecycle — see
 /// [_OpenFridgeManagerAppState] for why both live here rather than in the
 /// router or in a page.
 class OpenFridgeManagerApp extends ConsumerStatefulWidget {
@@ -36,9 +37,14 @@ class _OpenFridgeManagerAppState extends ConsumerState<OpenFridgeManagerApp> {
       onStateChange: (state) {
         if (state == AppLifecycleState.paused) {
           ref.read(autoBackupSchedulerProvider).flush();
+          ref.read(syncSchedulerProvider).enterBackground();
+        } else if (state == AppLifecycleState.resumed) {
+          ref.read(syncSchedulerProvider).enterForeground();
         }
       },
     );
+    // The app starts in the foreground without a lifecycle event.
+    ref.read(syncSchedulerProvider).start();
   }
 
   @override
@@ -62,6 +68,9 @@ class _OpenFridgeManagerAppState extends ConsumerState<OpenFridgeManagerApp> {
     // the router from rendering. The trigger failing only means automatic
     // backup stays off; every other feature must keep working.
     ref.watch(autoBackupTriggerProvider);
+    // Same reason: the shared pantry's view of local changes. Its errors stay
+    // in the provider, like the backup trigger's.
+    ref.watch(syncChangeListenerProvider);
     return MaterialApp.router(
       title: 'Open Fridge Manager',
       debugShowCheckedModeBanner: false,

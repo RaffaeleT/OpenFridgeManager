@@ -43,6 +43,11 @@ class SyncStateDao extends DatabaseAccessor<AppDatabase>
     syncState,
   )..where((t) => t.id.equals(SyncState.singletonId))).getSingleOrNull();
 
+  /// Watches the sync state, for the UI. Never creates the row.
+  Stream<SyncStateRow?> watch() => (select(
+    syncState,
+  )..where((t) => t.id.equals(SyncState.singletonId))).watchSingleOrNull();
+
   /// Records this device as a member of the pantry [pantryId], stored in the
   /// transport file [fileId], with cursors reset (never synced).
   Future<void> setMembership({

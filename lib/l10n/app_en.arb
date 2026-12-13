@@ -951,5 +951,360 @@
   "backupErrorDriveConnect": "Could not connect Google Drive.",
   "@backupErrorDriveConnect": {
     "description": "Settings/Backup: connecting Google Drive or preparing its backup folder failed"
+  },
+  "sharingTitle": "Sharing",
+  "@sharingTitle": {
+    "description": "Settings/Sharing: section title"
+  },
+  "sharingNotMember": "You are not in a shared pantry.",
+  "@sharingNotMember": {
+    "description": "Settings/Sharing: status when not a member"
+  },
+  "sharingIntro": "Share the inventory through a file on Google Drive: create a pantry, or join one you have been invited to.",
+  "@sharingIntro": {
+    "description": "Settings/Sharing: explanation when not a member"
+  },
+  "sharingCreate": "Create pantry",
+  "@sharingCreate": {
+    "description": "Settings/Sharing: create button"
+  },
+  "sharingJoin": "Join",
+  "@sharingJoin": {
+    "description": "Settings/Sharing: join button"
+  },
+  "sharingOwner": "You own this shared pantry.",
+  "@sharingOwner": {
+    "description": "Settings/Sharing: status of the owner"
+  },
+  "sharingMember": "You are a member of a shared pantry.",
+  "@sharingMember": {
+    "description": "Settings/Sharing: status of a member, owner unknown"
+  },
+  "sharingMemberOf": "You are a member of the pantry shared by {owner}.",
+  "@sharingMemberOf": {
+    "description": "Settings/Sharing: status of a member",
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingInPantry": "You are in a shared pantry.",
+  "@sharingInPantry": {
+    "description": "Settings/Sharing: status while the role is not known"
+  },
+  "sharingLastSync": "Last sync: {dateTime}",
+  "@sharingLastSync": {
+    "description": "Settings/Sharing: last completed sync",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingNeverSynced": "Never synced",
+  "@sharingNeverSynced": {
+    "description": "Settings/Sharing: no completed sync yet"
+  },
+  "sharingSyncNow": "Sync now",
+  "@sharingSyncNow": {
+    "description": "Settings/Sharing: manual sync button"
+  },
+  "sharingSyncDone": "Pantry synced.",
+  "@sharingSyncDone": {
+    "description": "Settings/Sharing: manual sync succeeded"
+  },
+  "sharingReconnect": "Reconnect",
+  "@sharingReconnect": {
+    "description": "Settings/Sharing: authorize Google again"
+  },
+  "sharingRetry": "Retry",
+  "@sharingRetry": {
+    "description": "Settings/Sharing: retry loading from Drive"
+  },
+  "sharingCodeTitle": "Invitation",
+  "@sharingCodeTitle": {
+    "description": "Settings/Sharing: heading above the code and link buttons"
+  },
+  "sharingCodeHint": "Send the code or the link to the person you invite: they paste it under Join.",
+  "@sharingCodeHint": {
+    "description": "Settings/Sharing: how to use the code"
+  },
+  "sharingCopyCode": "Copy code",
+  "@sharingCopyCode": {
+    "description": "Settings/Sharing: copy the invitation code"
+  },
+  "sharingCopyLink": "Copy link",
+  "@sharingCopyLink": {
+    "description": "Settings/Sharing: copy the file link"
+  },
+  "sharingCopied": "Copied to the clipboard.",
+  "@sharingCopied": {
+    "description": "Settings/Sharing: after copying"
+  },
+  "sharingInviteLabel": "Email of the person to invite",
+  "@sharingInviteLabel": {
+    "description": "Settings/Sharing: invite field"
+  },
+  "sharingInvite": "Invite",
+  "@sharingInvite": {
+    "description": "Settings/Sharing: invite button"
+  },
+  "sharingInviteInvalid": "Enter a valid email address.",
+  "@sharingInviteInvalid": {
+    "description": "Settings/Sharing: invalid email"
+  },
+  "sharingInviteSent": "Invitation sent to {email}.",
+  "@sharingInviteSent": {
+    "description": "Settings/Sharing: invitation succeeded",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingInviteLimit": "Known limit: a Google account different from yours may not be able to open the pantry, even when invited.",
+  "@sharingInviteLimit": {
+    "description": "Settings/Sharing: drive.file limitation shown to the owner"
+  },
+  "sharingMembersTitle": "People with access",
+  "@sharingMembersTitle": {
+    "description": "Settings/Sharing: members heading"
+  },
+  "sharingMemberRoleOwner": "Owner",
+  "@sharingMemberRoleOwner": {
+    "description": "Settings/Sharing: role label"
+  },
+  "sharingMemberUnknown": "Unknown account",
+  "@sharingMemberUnknown": {
+    "description": "Settings/Sharing: member without name and email"
+  },
+  "sharingRemoveMember": "Remove access",
+  "@sharingRemoveMember": {
+    "description": "Settings/Sharing: remove member tooltip"
+  },
+  "sharingRemoveMemberTitle": "Remove {name}?",
+  "@sharingRemoveMemberTitle": {
+    "description": "Settings/Sharing: remove member dialog title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingRemoveMemberBody": "This person will stop receiving changes. They keep the copy of the inventory already on their device.",
+  "@sharingRemoveMemberBody": {
+    "description": "Settings/Sharing: remove member dialog body"
+  },
+  "sharingLeave": "Leave",
+  "@sharingLeave": {
+    "description": "Settings/Sharing: leave button"
+  },
+  "sharingLeaveTitle": "Leave the shared pantry?",
+  "@sharingLeaveTitle": {
+    "description": "Settings/Sharing: leave dialog title"
+  },
+  "sharingLeaveBody": "The inventory stays on this device and is no longer synced. If you later join another pantry choosing Merge, these products are added to it.",
+  "@sharingLeaveBody": {
+    "description": "Settings/Sharing: leave dialog body"
+  },
+  "sharingLeft": "You left the shared pantry.",
+  "@sharingLeft": {
+    "description": "Settings/Sharing: after leaving"
+  },
+  "sharingDelete": "Delete pantry",
+  "@sharingDelete": {
+    "description": "Settings/Sharing: delete button (owner)"
+  },
+  "sharingDeleteTitle": "Delete the shared pantry?",
+  "@sharingDeleteTitle": {
+    "description": "Settings/Sharing: delete dialog title"
+  },
+  "sharingDeleteBody": "The shared file is moved to the Drive trash and members stop syncing. The inventory on each device stays.",
+  "@sharingDeleteBody": {
+    "description": "Settings/Sharing: delete dialog body"
+  },
+  "sharingDeleted": "Shared pantry deleted.",
+  "@sharingDeleted": {
+    "description": "Settings/Sharing: after deleting"
+  },
+  "sharingCreated": "Shared pantry created.",
+  "@sharingCreated": {
+    "description": "Settings/Sharing: after creating"
+  },
+  "sharingExistingTitle": "You already have a shared pantry",
+  "@sharingExistingTitle": {
+    "description": "Settings/Sharing: title when the account already owns one"
+  },
+  "sharingExistingBody": "This Google account already created a shared pantry. Join it instead of creating another one.",
+  "@sharingExistingBody": {
+    "description": "Settings/Sharing: body when creating"
+  },
+  "sharingFoundTitle": "Pantry found",
+  "@sharingFoundTitle": {
+    "description": "Settings/Sharing: title when joining and the account owns one"
+  },
+  "sharingFoundBody": "This Google account has a shared pantry. Join it, or paste the code of another one.",
+  "@sharingFoundBody": {
+    "description": "Settings/Sharing: body when joining"
+  },
+  "sharingFoundCreatedAt": "Created on {dateTime}",
+  "@sharingFoundCreatedAt": {
+    "description": "Settings/Sharing: creation date of a found pantry",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingFoundUnknownDate": "Shared pantry",
+  "@sharingFoundUnknownDate": {
+    "description": "Settings/Sharing: found pantry without a date"
+  },
+  "sharingUseCode": "Use a code",
+  "@sharingUseCode": {
+    "description": "Settings/Sharing: paste another code instead"
+  },
+  "sharingCodeDialogTitle": "Join a pantry",
+  "@sharingCodeDialogTitle": {
+    "description": "Settings/Sharing: paste dialog title"
+  },
+  "sharingCodeFieldLabel": "Invitation code or link",
+  "@sharingCodeFieldLabel": {
+    "description": "Settings/Sharing: paste field"
+  },
+  "sharingCodeInvalid": "This is not a pantry code or a Drive file link.",
+  "@sharingCodeInvalid": {
+    "description": "Settings/Sharing: invalid pasted text"
+  },
+  "sharingContinue": "Continue",
+  "@sharingContinue": {
+    "description": "Settings/Sharing: continue button"
+  },
+  "sharingChoiceTitle": "This device already has data",
+  "@sharingChoiceTitle": {
+    "description": "Settings/Sharing: merge or replace dialog title"
+  },
+  "sharingChoiceCounts": "On this device: {localProducts} products, {localCategories} categories, {localLocations} locations.\nIn the shared pantry: {remoteProducts} products, {remoteCategories} categories, {remoteLocations} locations.",
+  "@sharingChoiceCounts": {
+    "description": "Settings/Sharing: counts before joining",
+    "placeholders": {
+      "localProducts": {
+        "type": "int"
+      },
+      "localCategories": {
+        "type": "int"
+      },
+      "localLocations": {
+        "type": "int"
+      },
+      "remoteProducts": {
+        "type": "int"
+      },
+      "remoteCategories": {
+        "type": "int"
+      },
+      "remoteLocations": {
+        "type": "int"
+      }
+    }
+  },
+  "sharingChoiceModifiedBuiltIns": "Built-in items you changed: {count}.",
+  "@sharingChoiceModifiedBuiltIns": {
+    "description": "Settings/Sharing: modified built-ins count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharingMerge": "Merge",
+  "@sharingMerge": {
+    "description": "Settings/Sharing: merge choice"
+  },
+  "sharingMergeHint": "Your products, including any left from a previous pantry, become visible to every member.",
+  "@sharingMergeHint": {
+    "description": "Settings/Sharing: merge explanation"
+  },
+  "sharingReplace": "Replace",
+  "@sharingReplace": {
+    "description": "Settings/Sharing: replace choice"
+  },
+  "sharingReplaceHint": "The inventory on this device is deleted and replaced by the shared one.",
+  "@sharingReplaceHint": {
+    "description": "Settings/Sharing: replace explanation"
+  },
+  "sharingReplaceTitle": "Replace the inventory on this device?",
+  "@sharingReplaceTitle": {
+    "description": "Settings/Sharing: replace confirmation title"
+  },
+  "sharingReplaceBody": "Products, categories and locations on this device are permanently deleted and replaced by those of the shared pantry. This cannot be undone.",
+  "@sharingReplaceBody": {
+    "description": "Settings/Sharing: replace confirmation body"
+  },
+  "sharingReplaceWithBackup": "Back up and replace",
+  "@sharingReplaceWithBackup": {
+    "description": "Settings/Sharing: replace after a backup"
+  },
+  "sharingReplaceWithoutBackup": "Replace without backup",
+  "@sharingReplaceWithoutBackup": {
+    "description": "Settings/Sharing: replace without a backup"
+  },
+  "sharingReplaceBackupFailed": "The backup failed, so nothing was replaced. {reason}",
+  "@sharingReplaceBackupFailed": {
+    "description": "Settings/Sharing: backup before replace failed",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingJoined": "You joined the shared pantry.",
+  "@sharingJoined": {
+    "description": "Settings/Sharing: after joining"
+  },
+  "sharingJoinedUploadPending": "You joined the shared pantry. Your changes will be sent at the next sync.",
+  "@sharingJoinedUploadPending": {
+    "description": "Settings/Sharing: joined but the upload failed"
+  },
+  "sharingErrorNotAccessible": "The pantry is no longer accessible, or you are not allowed to open it. Your data stays on this device.",
+  "@sharingErrorNotAccessible": {
+    "description": "Settings/Sharing: notFound and accessDenied"
+  },
+  "sharingErrorOtherAccountLimit": "If your Google account is not the one that created it, this version may not be able to open it even if you were invited.",
+  "@sharingErrorOtherAccountLimit": {
+    "description": "Settings/Sharing: added to the above with the drive.file scope"
+  },
+  "sharingErrorAuthorizationRequired": "Google Drive needs to be reconnected.",
+  "@sharingErrorAuthorizationRequired": {
+    "description": "Settings/Sharing: authorizationRequired"
+  },
+  "sharingErrorPayloadTooNew": "The pantry was written by a newer version of the app. Update Open Fridge Manager to keep syncing.",
+  "@sharingErrorPayloadTooNew": {
+    "description": "Settings/Sharing: payloadTooNew"
+  },
+  "sharingErrorInvalidFile": "The file is not a valid shared pantry of this app. Nothing was changed.",
+  "@sharingErrorInvalidFile": {
+    "description": "Settings/Sharing: invalidFile and integrity"
+  },
+  "sharingErrorWrongPantry": "The file now holds a different pantry. Leave and join again.",
+  "@sharingErrorWrongPantry": {
+    "description": "Settings/Sharing: wrongPantry"
+  },
+  "sharingErrorNetwork": "Google Drive could not be reached. Try again later.",
+  "@sharingErrorNetwork": {
+    "description": "Settings/Sharing: network"
+  },
+  "sharingErrorBusy": "A restore is in progress. Try again when it has finished.",
+  "@sharingErrorBusy": {
+    "description": "Settings/Sharing: suspended"
+  },
+  "sharingErrorUnexpected": "The operation on the shared pantry failed.",
+  "@sharingErrorUnexpected": {
+    "description": "Settings/Sharing: anything else"
+  },
+  "backupRestoreConfirmShared": "You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.",
+  "@backupRestoreConfirmShared": {
+    "description": "Restore confirmation: extra paragraph for a pantry member"
   }
 }

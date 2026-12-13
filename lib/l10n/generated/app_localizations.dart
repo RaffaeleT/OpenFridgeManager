@@ -1265,6 +1265,463 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not connect Google Drive.'**
   String get backupErrorDriveConnect;
+
+  /// Settings/Sharing: section title
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get sharingTitle;
+
+  /// Settings/Sharing: status when not a member
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a shared pantry.'**
+  String get sharingNotMember;
+
+  /// Settings/Sharing: explanation when not a member
+  ///
+  /// In en, this message translates to:
+  /// **'Share the inventory through a file on Google Drive: create a pantry, or join one you have been invited to.'**
+  String get sharingIntro;
+
+  /// Settings/Sharing: create button
+  ///
+  /// In en, this message translates to:
+  /// **'Create pantry'**
+  String get sharingCreate;
+
+  /// Settings/Sharing: join button
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get sharingJoin;
+
+  /// Settings/Sharing: status of the owner
+  ///
+  /// In en, this message translates to:
+  /// **'You own this shared pantry.'**
+  String get sharingOwner;
+
+  /// Settings/Sharing: status of a member, owner unknown
+  ///
+  /// In en, this message translates to:
+  /// **'You are a member of a shared pantry.'**
+  String get sharingMember;
+
+  /// Settings/Sharing: status of a member
+  ///
+  /// In en, this message translates to:
+  /// **'You are a member of the pantry shared by {owner}.'**
+  String sharingMemberOf(String owner);
+
+  /// Settings/Sharing: status while the role is not known
+  ///
+  /// In en, this message translates to:
+  /// **'You are in a shared pantry.'**
+  String get sharingInPantry;
+
+  /// Settings/Sharing: last completed sync
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {dateTime}'**
+  String sharingLastSync(String dateTime);
+
+  /// Settings/Sharing: no completed sync yet
+  ///
+  /// In en, this message translates to:
+  /// **'Never synced'**
+  String get sharingNeverSynced;
+
+  /// Settings/Sharing: manual sync button
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get sharingSyncNow;
+
+  /// Settings/Sharing: manual sync succeeded
+  ///
+  /// In en, this message translates to:
+  /// **'Pantry synced.'**
+  String get sharingSyncDone;
+
+  /// Settings/Sharing: authorize Google again
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get sharingReconnect;
+
+  /// Settings/Sharing: retry loading from Drive
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get sharingRetry;
+
+  /// Settings/Sharing: heading above the code and link buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation'**
+  String get sharingCodeTitle;
+
+  /// Settings/Sharing: how to use the code
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code or the link to the person you invite: they paste it under Join.'**
+  String get sharingCodeHint;
+
+  /// Settings/Sharing: copy the invitation code
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get sharingCopyCode;
+
+  /// Settings/Sharing: copy the file link
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get sharingCopyLink;
+
+  /// Settings/Sharing: after copying
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to the clipboard.'**
+  String get sharingCopied;
+
+  /// Settings/Sharing: invite field
+  ///
+  /// In en, this message translates to:
+  /// **'Email of the person to invite'**
+  String get sharingInviteLabel;
+
+  /// Settings/Sharing: invite button
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get sharingInvite;
+
+  /// Settings/Sharing: invalid email
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get sharingInviteInvalid;
+
+  /// Settings/Sharing: invitation succeeded
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {email}.'**
+  String sharingInviteSent(String email);
+
+  /// Settings/Sharing: drive.file limitation shown to the owner
+  ///
+  /// In en, this message translates to:
+  /// **'Known limit: a Google account different from yours may not be able to open the pantry, even when invited.'**
+  String get sharingInviteLimit;
+
+  /// Settings/Sharing: members heading
+  ///
+  /// In en, this message translates to:
+  /// **'People with access'**
+  String get sharingMembersTitle;
+
+  /// Settings/Sharing: role label
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get sharingMemberRoleOwner;
+
+  /// Settings/Sharing: member without name and email
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown account'**
+  String get sharingMemberUnknown;
+
+  /// Settings/Sharing: remove member tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove access'**
+  String get sharingRemoveMember;
+
+  /// Settings/Sharing: remove member dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String sharingRemoveMemberTitle(String name);
+
+  /// Settings/Sharing: remove member dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'This person will stop receiving changes. They keep the copy of the inventory already on their device.'**
+  String get sharingRemoveMemberBody;
+
+  /// Settings/Sharing: leave button
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get sharingLeave;
+
+  /// Settings/Sharing: leave dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the shared pantry?'**
+  String get sharingLeaveTitle;
+
+  /// Settings/Sharing: leave dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'The inventory stays on this device and is no longer synced. If you later join another pantry choosing Merge, these products are added to it.'**
+  String get sharingLeaveBody;
+
+  /// Settings/Sharing: after leaving
+  ///
+  /// In en, this message translates to:
+  /// **'You left the shared pantry.'**
+  String get sharingLeft;
+
+  /// Settings/Sharing: delete button (owner)
+  ///
+  /// In en, this message translates to:
+  /// **'Delete pantry'**
+  String get sharingDelete;
+
+  /// Settings/Sharing: delete dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the shared pantry?'**
+  String get sharingDeleteTitle;
+
+  /// Settings/Sharing: delete dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'The shared file is moved to the Drive trash and members stop syncing. The inventory on each device stays.'**
+  String get sharingDeleteBody;
+
+  /// Settings/Sharing: after deleting
+  ///
+  /// In en, this message translates to:
+  /// **'Shared pantry deleted.'**
+  String get sharingDeleted;
+
+  /// Settings/Sharing: after creating
+  ///
+  /// In en, this message translates to:
+  /// **'Shared pantry created.'**
+  String get sharingCreated;
+
+  /// Settings/Sharing: title when the account already owns one
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a shared pantry'**
+  String get sharingExistingTitle;
+
+  /// Settings/Sharing: body when creating
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account already created a shared pantry. Join it instead of creating another one.'**
+  String get sharingExistingBody;
+
+  /// Settings/Sharing: title when joining and the account owns one
+  ///
+  /// In en, this message translates to:
+  /// **'Pantry found'**
+  String get sharingFoundTitle;
+
+  /// Settings/Sharing: body when joining
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account has a shared pantry. Join it, or paste the code of another one.'**
+  String get sharingFoundBody;
+
+  /// Settings/Sharing: creation date of a found pantry
+  ///
+  /// In en, this message translates to:
+  /// **'Created on {dateTime}'**
+  String sharingFoundCreatedAt(String dateTime);
+
+  /// Settings/Sharing: found pantry without a date
+  ///
+  /// In en, this message translates to:
+  /// **'Shared pantry'**
+  String get sharingFoundUnknownDate;
+
+  /// Settings/Sharing: paste another code instead
+  ///
+  /// In en, this message translates to:
+  /// **'Use a code'**
+  String get sharingUseCode;
+
+  /// Settings/Sharing: paste dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Join a pantry'**
+  String get sharingCodeDialogTitle;
+
+  /// Settings/Sharing: paste field
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code or link'**
+  String get sharingCodeFieldLabel;
+
+  /// Settings/Sharing: invalid pasted text
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a pantry code or a Drive file link.'**
+  String get sharingCodeInvalid;
+
+  /// Settings/Sharing: continue button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get sharingContinue;
+
+  /// Settings/Sharing: merge or replace dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'This device already has data'**
+  String get sharingChoiceTitle;
+
+  /// Settings/Sharing: counts before joining
+  ///
+  /// In en, this message translates to:
+  /// **'On this device: {localProducts} products, {localCategories} categories, {localLocations} locations.\nIn the shared pantry: {remoteProducts} products, {remoteCategories} categories, {remoteLocations} locations.'**
+  String sharingChoiceCounts(
+    int localProducts,
+    int localCategories,
+    int localLocations,
+    int remoteProducts,
+    int remoteCategories,
+    int remoteLocations,
+  );
+
+  /// Settings/Sharing: modified built-ins count
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in items you changed: {count}.'**
+  String sharingChoiceModifiedBuiltIns(int count);
+
+  /// Settings/Sharing: merge choice
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get sharingMerge;
+
+  /// Settings/Sharing: merge explanation
+  ///
+  /// In en, this message translates to:
+  /// **'Your products, including any left from a previous pantry, become visible to every member.'**
+  String get sharingMergeHint;
+
+  /// Settings/Sharing: replace choice
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get sharingReplace;
+
+  /// Settings/Sharing: replace explanation
+  ///
+  /// In en, this message translates to:
+  /// **'The inventory on this device is deleted and replaced by the shared one.'**
+  String get sharingReplaceHint;
+
+  /// Settings/Sharing: replace confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the inventory on this device?'**
+  String get sharingReplaceTitle;
+
+  /// Settings/Sharing: replace confirmation body
+  ///
+  /// In en, this message translates to:
+  /// **'Products, categories and locations on this device are permanently deleted and replaced by those of the shared pantry. This cannot be undone.'**
+  String get sharingReplaceBody;
+
+  /// Settings/Sharing: replace after a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Back up and replace'**
+  String get sharingReplaceWithBackup;
+
+  /// Settings/Sharing: replace without a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Replace without backup'**
+  String get sharingReplaceWithoutBackup;
+
+  /// Settings/Sharing: backup before replace failed
+  ///
+  /// In en, this message translates to:
+  /// **'The backup failed, so nothing was replaced. {reason}'**
+  String sharingReplaceBackupFailed(String reason);
+
+  /// Settings/Sharing: after joining
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the shared pantry.'**
+  String get sharingJoined;
+
+  /// Settings/Sharing: joined but the upload failed
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the shared pantry. Your changes will be sent at the next sync.'**
+  String get sharingJoinedUploadPending;
+
+  /// Settings/Sharing: notFound and accessDenied
+  ///
+  /// In en, this message translates to:
+  /// **'The pantry is no longer accessible, or you are not allowed to open it. Your data stays on this device.'**
+  String get sharingErrorNotAccessible;
+
+  /// Settings/Sharing: added to the above with the drive.file scope
+  ///
+  /// In en, this message translates to:
+  /// **'If your Google account is not the one that created it, this version may not be able to open it even if you were invited.'**
+  String get sharingErrorOtherAccountLimit;
+
+  /// Settings/Sharing: authorizationRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive needs to be reconnected.'**
+  String get sharingErrorAuthorizationRequired;
+
+  /// Settings/Sharing: payloadTooNew
+  ///
+  /// In en, this message translates to:
+  /// **'The pantry was written by a newer version of the app. Update Open Fridge Manager to keep syncing.'**
+  String get sharingErrorPayloadTooNew;
+
+  /// Settings/Sharing: invalidFile and integrity
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not a valid shared pantry of this app. Nothing was changed.'**
+  String get sharingErrorInvalidFile;
+
+  /// Settings/Sharing: wrongPantry
+  ///
+  /// In en, this message translates to:
+  /// **'The file now holds a different pantry. Leave and join again.'**
+  String get sharingErrorWrongPantry;
+
+  /// Settings/Sharing: network
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive could not be reached. Try again later.'**
+  String get sharingErrorNetwork;
+
+  /// Settings/Sharing: suspended
+  ///
+  /// In en, this message translates to:
+  /// **'A restore is in progress. Try again when it has finished.'**
+  String get sharingErrorBusy;
+
+  /// Settings/Sharing: anything else
+  ///
+  /// In en, this message translates to:
+  /// **'The operation on the shared pantry failed.'**
+  String get sharingErrorUnexpected;
+
+  /// Restore confirmation: extra paragraph for a pantry member
+  ///
+  /// In en, this message translates to:
+  /// **'You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.'**
+  String get backupRestoreConfirmShared;
 }
 
 class _AppLocalizationsDelegate

@@ -696,4 +696,275 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupErrorDriveConnect => 'Could not connect Google Drive.';
+
+  @override
+  String get sharingTitle => 'Sharing';
+
+  @override
+  String get sharingNotMember => 'You are not in a shared pantry.';
+
+  @override
+  String get sharingIntro =>
+      'Share the inventory through a file on Google Drive: create a pantry, or join one you have been invited to.';
+
+  @override
+  String get sharingCreate => 'Create pantry';
+
+  @override
+  String get sharingJoin => 'Join';
+
+  @override
+  String get sharingOwner => 'You own this shared pantry.';
+
+  @override
+  String get sharingMember => 'You are a member of a shared pantry.';
+
+  @override
+  String sharingMemberOf(String owner) {
+    return 'You are a member of the pantry shared by $owner.';
+  }
+
+  @override
+  String get sharingInPantry => 'You are in a shared pantry.';
+
+  @override
+  String sharingLastSync(String dateTime) {
+    return 'Last sync: $dateTime';
+  }
+
+  @override
+  String get sharingNeverSynced => 'Never synced';
+
+  @override
+  String get sharingSyncNow => 'Sync now';
+
+  @override
+  String get sharingSyncDone => 'Pantry synced.';
+
+  @override
+  String get sharingReconnect => 'Reconnect';
+
+  @override
+  String get sharingRetry => 'Retry';
+
+  @override
+  String get sharingCodeTitle => 'Invitation';
+
+  @override
+  String get sharingCodeHint =>
+      'Send the code or the link to the person you invite: they paste it under Join.';
+
+  @override
+  String get sharingCopyCode => 'Copy code';
+
+  @override
+  String get sharingCopyLink => 'Copy link';
+
+  @override
+  String get sharingCopied => 'Copied to the clipboard.';
+
+  @override
+  String get sharingInviteLabel => 'Email of the person to invite';
+
+  @override
+  String get sharingInvite => 'Invite';
+
+  @override
+  String get sharingInviteInvalid => 'Enter a valid email address.';
+
+  @override
+  String sharingInviteSent(String email) {
+    return 'Invitation sent to $email.';
+  }
+
+  @override
+  String get sharingInviteLimit =>
+      'Known limit: a Google account different from yours may not be able to open the pantry, even when invited.';
+
+  @override
+  String get sharingMembersTitle => 'People with access';
+
+  @override
+  String get sharingMemberRoleOwner => 'Owner';
+
+  @override
+  String get sharingMemberUnknown => 'Unknown account';
+
+  @override
+  String get sharingRemoveMember => 'Remove access';
+
+  @override
+  String sharingRemoveMemberTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get sharingRemoveMemberBody =>
+      'This person will stop receiving changes. They keep the copy of the inventory already on their device.';
+
+  @override
+  String get sharingLeave => 'Leave';
+
+  @override
+  String get sharingLeaveTitle => 'Leave the shared pantry?';
+
+  @override
+  String get sharingLeaveBody =>
+      'The inventory stays on this device and is no longer synced. If you later join another pantry choosing Merge, these products are added to it.';
+
+  @override
+  String get sharingLeft => 'You left the shared pantry.';
+
+  @override
+  String get sharingDelete => 'Delete pantry';
+
+  @override
+  String get sharingDeleteTitle => 'Delete the shared pantry?';
+
+  @override
+  String get sharingDeleteBody =>
+      'The shared file is moved to the Drive trash and members stop syncing. The inventory on each device stays.';
+
+  @override
+  String get sharingDeleted => 'Shared pantry deleted.';
+
+  @override
+  String get sharingCreated => 'Shared pantry created.';
+
+  @override
+  String get sharingExistingTitle => 'You already have a shared pantry';
+
+  @override
+  String get sharingExistingBody =>
+      'This Google account already created a shared pantry. Join it instead of creating another one.';
+
+  @override
+  String get sharingFoundTitle => 'Pantry found';
+
+  @override
+  String get sharingFoundBody =>
+      'This Google account has a shared pantry. Join it, or paste the code of another one.';
+
+  @override
+  String sharingFoundCreatedAt(String dateTime) {
+    return 'Created on $dateTime';
+  }
+
+  @override
+  String get sharingFoundUnknownDate => 'Shared pantry';
+
+  @override
+  String get sharingUseCode => 'Use a code';
+
+  @override
+  String get sharingCodeDialogTitle => 'Join a pantry';
+
+  @override
+  String get sharingCodeFieldLabel => 'Invitation code or link';
+
+  @override
+  String get sharingCodeInvalid =>
+      'This is not a pantry code or a Drive file link.';
+
+  @override
+  String get sharingContinue => 'Continue';
+
+  @override
+  String get sharingChoiceTitle => 'This device already has data';
+
+  @override
+  String sharingChoiceCounts(
+    int localProducts,
+    int localCategories,
+    int localLocations,
+    int remoteProducts,
+    int remoteCategories,
+    int remoteLocations,
+  ) {
+    return 'On this device: $localProducts products, $localCategories categories, $localLocations locations.\nIn the shared pantry: $remoteProducts products, $remoteCategories categories, $remoteLocations locations.';
+  }
+
+  @override
+  String sharingChoiceModifiedBuiltIns(int count) {
+    return 'Built-in items you changed: $count.';
+  }
+
+  @override
+  String get sharingMerge => 'Merge';
+
+  @override
+  String get sharingMergeHint =>
+      'Your products, including any left from a previous pantry, become visible to every member.';
+
+  @override
+  String get sharingReplace => 'Replace';
+
+  @override
+  String get sharingReplaceHint =>
+      'The inventory on this device is deleted and replaced by the shared one.';
+
+  @override
+  String get sharingReplaceTitle => 'Replace the inventory on this device?';
+
+  @override
+  String get sharingReplaceBody =>
+      'Products, categories and locations on this device are permanently deleted and replaced by those of the shared pantry. This cannot be undone.';
+
+  @override
+  String get sharingReplaceWithBackup => 'Back up and replace';
+
+  @override
+  String get sharingReplaceWithoutBackup => 'Replace without backup';
+
+  @override
+  String sharingReplaceBackupFailed(String reason) {
+    return 'The backup failed, so nothing was replaced. $reason';
+  }
+
+  @override
+  String get sharingJoined => 'You joined the shared pantry.';
+
+  @override
+  String get sharingJoinedUploadPending =>
+      'You joined the shared pantry. Your changes will be sent at the next sync.';
+
+  @override
+  String get sharingErrorNotAccessible =>
+      'The pantry is no longer accessible, or you are not allowed to open it. Your data stays on this device.';
+
+  @override
+  String get sharingErrorOtherAccountLimit =>
+      'If your Google account is not the one that created it, this version may not be able to open it even if you were invited.';
+
+  @override
+  String get sharingErrorAuthorizationRequired =>
+      'Google Drive needs to be reconnected.';
+
+  @override
+  String get sharingErrorPayloadTooNew =>
+      'The pantry was written by a newer version of the app. Update Open Fridge Manager to keep syncing.';
+
+  @override
+  String get sharingErrorInvalidFile =>
+      'The file is not a valid shared pantry of this app. Nothing was changed.';
+
+  @override
+  String get sharingErrorWrongPantry =>
+      'The file now holds a different pantry. Leave and join again.';
+
+  @override
+  String get sharingErrorNetwork =>
+      'Google Drive could not be reached. Try again later.';
+
+  @override
+  String get sharingErrorBusy =>
+      'A restore is in progress. Try again when it has finished.';
+
+  @override
+  String get sharingErrorUnexpected =>
+      'The operation on the shared pantry failed.';
+
+  @override
+  String get backupRestoreConfirmShared =>
+      'You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.';
 }

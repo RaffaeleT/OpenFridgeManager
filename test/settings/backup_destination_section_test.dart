@@ -23,6 +23,7 @@ class _FakeController implements BackupDestinationController {
   int forgetCalls = 0;
   Result<bool> connectResult = const Result.success(true);
   Result<void> backupResult = const Result.success(null);
+  List<BackupSnapshot> snapshots = <BackupSnapshot>[];
 
   @override
   Future<bool> chooseFolder() async => false;
@@ -41,7 +42,7 @@ class _FakeController implements BackupDestinationController {
 
   @override
   Future<Result<List<BackupSnapshot>>> listSnapshots() async =>
-      const Result.success(<BackupSnapshot>[]);
+      Result.success(snapshots);
 
   @override
   Future<Result<void>> restore(BackupSnapshot snapshot) async =>
@@ -257,6 +258,41 @@ void main() {
         findsOneWidget,
       );
     });
+
+    for (final member in const [true, false]) {
+      testWidgets(
+        'the restore confirmation ${member ? 'warns' : 'does not '
+                  'warn'} about the shared pantry',
+        (tester) async {
+          await useDrive();
+          if (member) {
+            await database.syncStateDao.setMembership(
+              fileId: 'file',
+              pantryId: 'pantry',
+            );
+          }
+          controller.snapshots = [
+            BackupSnapshot(
+              uri: 'snapshot',
+              name: 'snapshot',
+              createdAt: DateTime.utc(2026, 12, 1),
+              sizeBytes: 10,
+            ),
+          ];
+          await pump(tester, driveAvailable: true);
+
+          await tester.tap(find.byKey(const Key('settings_backup_restore')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('backup_snapshot_snapshot')));
+          await tester.pumpAndSettle();
+
+          expect(
+            find.textContaining('takes this device back, not the pantry'),
+            member ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
 
     testWidgets('forget goes through the controller', (tester) async {
       await useDrive();

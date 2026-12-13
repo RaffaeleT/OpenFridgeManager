@@ -5,6 +5,7 @@ import 'widgets/backup_destination_section.dart';
 import 'widgets/categories_section.dart';
 import 'widgets/locations_section.dart';
 import 'widgets/off_contribution_section.dart';
+import 'widgets/sharing_section.dart';
 import 'widgets/status_rules_section.dart';
 
 /// Settings page: backup destination, taxonomies management, and Open Food
@@ -14,6 +15,7 @@ import 'widgets/status_rules_section.dart';
 /// stays a simple layout shell:
 /// - [BackupDestinationSection]: choose/change/forget folder, retention,
 ///   autoBackup, lastBackupAt.
+/// - [SharingSection]: the shared pantry (ADR-11, D6).
 /// - [StatusRulesSection]: the "expiring" threshold (days).
 /// - [CategoriesSection] / [LocationsSection]: taxonomy CRUD, with built-in
 ///   and in-use rows protected from deletion.
@@ -33,6 +35,8 @@ class SettingsPage extends StatelessWidget {
           children: [
             BackupDestinationSection(),
             Divider(),
+            // Draws its own divider: absent without Google (ADR-11, D8).
+            SharingSection(),
             StatusRulesSection(),
             Divider(),
             CategoriesSection(),

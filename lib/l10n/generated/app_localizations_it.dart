@@ -704,4 +704,276 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupErrorDriveConnect => 'Impossibile collegare Google Drive.';
+
+  @override
+  String get sharingTitle => 'Condivisione';
+
+  @override
+  String get sharingNotMember => 'Non sei in una dispensa condivisa.';
+
+  @override
+  String get sharingIntro =>
+      'Condividi l\'inventario tramite un file su Google Drive: crea una dispensa, oppure unisciti a una a cui ti hanno invitato.';
+
+  @override
+  String get sharingCreate => 'Crea dispensa';
+
+  @override
+  String get sharingJoin => 'Unisciti';
+
+  @override
+  String get sharingOwner =>
+      'Sei il proprietario di questa dispensa condivisa.';
+
+  @override
+  String get sharingMember => 'Sei membro di una dispensa condivisa.';
+
+  @override
+  String sharingMemberOf(String owner) {
+    return 'Sei membro della dispensa condivisa da $owner.';
+  }
+
+  @override
+  String get sharingInPantry => 'Sei in una dispensa condivisa.';
+
+  @override
+  String sharingLastSync(String dateTime) {
+    return 'Ultima sincronizzazione: $dateTime';
+  }
+
+  @override
+  String get sharingNeverSynced => 'Mai sincronizzata';
+
+  @override
+  String get sharingSyncNow => 'Sincronizza ora';
+
+  @override
+  String get sharingSyncDone => 'Dispensa sincronizzata.';
+
+  @override
+  String get sharingReconnect => 'Riconnetti';
+
+  @override
+  String get sharingRetry => 'Riprova';
+
+  @override
+  String get sharingCodeTitle => 'Invito';
+
+  @override
+  String get sharingCodeHint =>
+      'Invia il codice o il link alla persona che inviti: lo incollerà in «Unisciti».';
+
+  @override
+  String get sharingCopyCode => 'Copia codice';
+
+  @override
+  String get sharingCopyLink => 'Copia link';
+
+  @override
+  String get sharingCopied => 'Copiato negli appunti.';
+
+  @override
+  String get sharingInviteLabel => 'Email della persona da invitare';
+
+  @override
+  String get sharingInvite => 'Invita';
+
+  @override
+  String get sharingInviteInvalid => 'Inserisci un indirizzo email valido.';
+
+  @override
+  String sharingInviteSent(String email) {
+    return 'Invito inviato a $email.';
+  }
+
+  @override
+  String get sharingInviteLimit =>
+      'Limite noto: un account Google diverso dal tuo potrebbe non riuscire ad aprire la dispensa, anche se invitato.';
+
+  @override
+  String get sharingMembersTitle => 'Persone con accesso';
+
+  @override
+  String get sharingMemberRoleOwner => 'Proprietario';
+
+  @override
+  String get sharingMemberUnknown => 'Account sconosciuto';
+
+  @override
+  String get sharingRemoveMember => 'Rimuovi accesso';
+
+  @override
+  String sharingRemoveMemberTitle(String name) {
+    return 'Rimuovere $name?';
+  }
+
+  @override
+  String get sharingRemoveMemberBody =>
+      'Questa persona non riceverà più le modifiche. Conserva la copia dell\'inventario già presente sul suo dispositivo.';
+
+  @override
+  String get sharingLeave => 'Esci';
+
+  @override
+  String get sharingLeaveTitle => 'Uscire dalla dispensa condivisa?';
+
+  @override
+  String get sharingLeaveBody =>
+      'L\'inventario resta su questo dispositivo e non viene più sincronizzato. Se poi ti unisci a un\'altra dispensa scegliendo Unisci, questi prodotti vi verranno aggiunti.';
+
+  @override
+  String get sharingLeft => 'Sei uscito dalla dispensa condivisa.';
+
+  @override
+  String get sharingDelete => 'Elimina dispensa';
+
+  @override
+  String get sharingDeleteTitle => 'Eliminare la dispensa condivisa?';
+
+  @override
+  String get sharingDeleteBody =>
+      'Il file condiviso viene spostato nel cestino di Drive e i membri smettono di sincronizzarsi. L\'inventario su ogni dispositivo resta.';
+
+  @override
+  String get sharingDeleted => 'Dispensa condivisa eliminata.';
+
+  @override
+  String get sharingCreated => 'Dispensa condivisa creata.';
+
+  @override
+  String get sharingExistingTitle => 'Hai già una dispensa condivisa';
+
+  @override
+  String get sharingExistingBody =>
+      'Questo account Google ha già creato una dispensa condivisa. Unisciti a quella invece di crearne un’altra.';
+
+  @override
+  String get sharingFoundTitle => 'Dispensa trovata';
+
+  @override
+  String get sharingFoundBody =>
+      'Questo account Google ha una dispensa condivisa. Unisciti a questa, oppure incolla il codice di un’altra.';
+
+  @override
+  String sharingFoundCreatedAt(String dateTime) {
+    return 'Creata il $dateTime';
+  }
+
+  @override
+  String get sharingFoundUnknownDate => 'Dispensa condivisa';
+
+  @override
+  String get sharingUseCode => 'Usa un codice';
+
+  @override
+  String get sharingCodeDialogTitle => 'Unisciti a una dispensa';
+
+  @override
+  String get sharingCodeFieldLabel => 'Codice di invito o link';
+
+  @override
+  String get sharingCodeInvalid =>
+      'Non è un codice di dispensa né un link a un file di Drive.';
+
+  @override
+  String get sharingContinue => 'Continua';
+
+  @override
+  String get sharingChoiceTitle => 'Questo dispositivo ha già dei dati';
+
+  @override
+  String sharingChoiceCounts(
+    int localProducts,
+    int localCategories,
+    int localLocations,
+    int remoteProducts,
+    int remoteCategories,
+    int remoteLocations,
+  ) {
+    return 'Su questo dispositivo: $localProducts prodotti, $localCategories categorie, $localLocations posizioni.\nNella dispensa condivisa: $remoteProducts prodotti, $remoteCategories categorie, $remoteLocations posizioni.';
+  }
+
+  @override
+  String sharingChoiceModifiedBuiltIns(int count) {
+    return 'Elementi predefiniti che hai modificato: $count.';
+  }
+
+  @override
+  String get sharingMerge => 'Unisci';
+
+  @override
+  String get sharingMergeHint =>
+      'I tuoi prodotti, compresi quelli rimasti da una dispensa precedente, diventano visibili a tutti i membri.';
+
+  @override
+  String get sharingReplace => 'Sostituisci';
+
+  @override
+  String get sharingReplaceHint =>
+      'L\'inventario di questo dispositivo viene eliminato e sostituito da quello condiviso.';
+
+  @override
+  String get sharingReplaceTitle =>
+      'Sostituire l\'inventario di questo dispositivo?';
+
+  @override
+  String get sharingReplaceBody =>
+      'Prodotti, categorie e posizioni di questo dispositivo vengono eliminati definitivamente e sostituiti da quelli della dispensa condivisa. L’operazione non può essere annullata.';
+
+  @override
+  String get sharingReplaceWithBackup => 'Fai il backup e sostituisci';
+
+  @override
+  String get sharingReplaceWithoutBackup => 'Sostituisci senza backup';
+
+  @override
+  String sharingReplaceBackupFailed(String reason) {
+    return 'Il backup non è riuscito, quindi non è stato sostituito nulla. $reason';
+  }
+
+  @override
+  String get sharingJoined => 'Ti sei unito alla dispensa condivisa.';
+
+  @override
+  String get sharingJoinedUploadPending =>
+      'Ti sei unito alla dispensa condivisa. Le tue modifiche verranno inviate alla prossima sincronizzazione.';
+
+  @override
+  String get sharingErrorNotAccessible =>
+      'La dispensa non è più accessibile, o non ti è consentito aprirla. I tuoi dati restano su questo dispositivo.';
+
+  @override
+  String get sharingErrorOtherAccountLimit =>
+      'Se il tuo account Google non è quello che l’ha creata, questa versione potrebbe non riuscire ad aprirla anche se sei stato invitato.';
+
+  @override
+  String get sharingErrorAuthorizationRequired => 'Google Drive va riconnesso.';
+
+  @override
+  String get sharingErrorPayloadTooNew =>
+      'La dispensa è stata scritta da una versione più recente dell’app. Aggiorna Open Fridge Manager per continuare a sincronizzare.';
+
+  @override
+  String get sharingErrorInvalidFile =>
+      'Il file non è una dispensa condivisa valida di questa app. Non è stato modificato nulla.';
+
+  @override
+  String get sharingErrorWrongPantry =>
+      'Il file ora contiene un’altra dispensa. Esci e unisciti di nuovo.';
+
+  @override
+  String get sharingErrorNetwork =>
+      'Google Drive non è raggiungibile. Riprova più tardi.';
+
+  @override
+  String get sharingErrorBusy =>
+      'È in corso un ripristino. Riprova quando è terminato.';
+
+  @override
+  String get sharingErrorUnexpected =>
+      'L’operazione sulla dispensa condivisa non è riuscita.';
+
+  @override
+  String get backupRestoreConfirmShared =>
+      'Sei in una dispensa condivisa: il ripristino riporta indietro il dispositivo, non la dispensa. La sincronizzazione successiva riporta le versioni più recenti della dispensa, e gli elementi ripristinati che la dispensa non ha mai visto vengono condivisi.';
 }

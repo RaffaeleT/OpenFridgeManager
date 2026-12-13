@@ -14,9 +14,10 @@ compila l'app. Non è qualcosa che l'utente finale debba fare.
 > client id*, che Google lega alla coppia (package name, firma dell'APK). È lo
 > stesso meccanismo che impedisce a un'app malevola di spacciarsi per questa.
 
-> **Stato**: autenticazione (C1), backup su Drive (C2), motore di sync (C3) e
-> trasporto su Drive (C4) di ADR-11 sono nel codice; l'interfaccia della
-> dispensa condivisa (C5) non ancora.
+> **Stato**: autenticazione (C1), backup su Drive (C2), motore di sync (C3),
+> trasporto su Drive (C4) e interfaccia della dispensa condivisa (C5) di
+> ADR-11 sono nel codice. La condivisione fra account Google **diversi** non è
+> garantita: dipende dallo spike S0, non ancora eseguito (vedi §8).
 
 ## Cosa configurare, in sintesi
 
@@ -213,6 +214,42 @@ OAuth sono valutate sulla firma dell'APK installato.
 4. Ripristinare: deve elencare lo snapshot appena caricato. Dopo il ripristino
    la destinazione resta Google Drive (ADR-11, D7: il restore non riporta le
    impostazioni del dispositivo).
+
+## 8. Usare la dispensa condivisa
+
+Con la configurazione sopra, in Impostazioni compare la sezione
+**Condivisione**.
+
+- **Crea dispensa** (chi la possiede): autorizza Google Drive e scrive il file
+  `Open Fridge Manager/Dispensa condivisa`. Se l'account ne ha già una, l'app
+  propone di unirsi a quella.
+- **Invito**: *Copia codice* o *Copia link*, e *Invita* con l'email della
+  persona (Drive le manda una mail e le dà accesso in scrittura). Il
+  proprietario vede chi ha accesso e può rimuoverlo.
+- **Unisciti**: con lo **stesso account** la dispensa viene trovata da sola;
+  altrimenti si incolla il codice o il link. Se il dispositivo ha già dei dati
+  si sceglie fra **Unisci** e **Sostituisci**.
+- **Esci** lascia i dati sul dispositivo; **Elimina dispensa** (solo il
+  proprietario) sposta il file nel cestino di Drive.
+
+La sincronizzazione avviene solo con l'app aperta (dopo una modifica, al
+ritorno in primo piano, ogni 5 minuti) e quando va in background con modifiche
+in attesa; non c'è alcun job in background.
+
+**Limite noto: secondo account.** Con lo scope di default (`drive.file`) un
+account diverso da quello del proprietario può non riuscire ad aprire il file
+**anche se è stato invitato**: l'app risponde che la dispensa non è accessibile.
+Finché lo spike S0 di ADR-11 non è stato eseguito, la condivisione sicura è fra
+dispositivi con lo stesso account. Per provare con due account si può
+compilare **entrambi** i telefoni con l'opzione seguente:
+
+```powershell
+flutter build apk --release `
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=<client-id-web>.apps.googleusercontent.com `
+  --dart-define=SYNC_DRIVE_SCOPE=full
+```
+
+(e aggiungere lo scope `drive` in *Data Access*, vedi sotto).
 
 ## Se lo spike S0 sceglie lo scope `drive` (possibilità, non un passo da fare ora)
 

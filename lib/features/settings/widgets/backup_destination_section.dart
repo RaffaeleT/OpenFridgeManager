@@ -11,6 +11,7 @@ import '../../../domain/entities/entities.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../backup_destination_controller.dart';
 import '../settings_providers.dart';
+import '../sharing_providers.dart';
 import 'backup_restore_dialog.dart';
 
 /// Options offered by the retention selector, mapped onto
@@ -49,6 +50,9 @@ class BackupDestinationSection extends ConsumerWidget {
         ? null
         : stored;
     final configured = destination != null;
+    // Only a build with Google can be in a shared pantry.
+    final sharedPantry =
+        driveAvailable && ref.watch(syncMembershipProvider).value != null;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -176,7 +180,12 @@ class BackupDestinationSection extends ConsumerWidget {
                 TextButton(
                   key: const Key('settings_backup_restore'),
                   onPressed: configured
-                      ? () => _restore(context, controller, destination)
+                      ? () => _restore(
+                          context,
+                          controller,
+                          destination,
+                          sharedPantry: sharedPantry,
+                        )
                       : null,
                   child: Text(l10n.backupRestoreAction),
                 ),
@@ -244,13 +253,15 @@ class BackupDestinationSection extends ConsumerWidget {
   Future<void> _restore(
     BuildContext context,
     BackupDestinationController controller,
-    BackupDestination? destination,
-  ) async {
+    BackupDestination? destination, {
+    required bool sharedPantry,
+  }) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final result = await showBackupRestoreFlow(
       context: context,
       controller: controller,
+      sharedPantry: sharedPantry,
     );
     // `null` means the user backed out of the picker or the confirmation;
     // saying nothing is the right feedback for a deliberate cancellation.
