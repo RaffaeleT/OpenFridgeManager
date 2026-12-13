@@ -12,8 +12,13 @@
 | [ADR-08](0008-inserimento-manuale-data-a-cifre.md) | Inserimento manuale della data come sequenza di 8 cifre, con parser dedicato e dialog proprio | accepted | 2026-08-16 |
 | [ADR-09](0009-consumo-parziale-lotto-singolo-e-undo-a-due-rami.md) | Consumo parziale su lotto singolo, risolto in transazione, con undo a due rami | accepted | 2026-08-16 |
 | [ADR-10](0010-scansione-senza-modalita.md) | Scansione senza modalità, guidata dal riconoscimento | accepted | 2026-08-16 |
+| [ADR-11](0011-google-drive-backup-e-sync-condiviso.md) | Google Drive come seconda destinazione di backup e trasporto della dispensa condivisa | proposed | 2026-12-13 |
 
 ADR-05 sostituisce ADR-04 su **destinazione, modello di autorizzazione,
 visibilità del file e retention**; l'**invariante del restore** di ADR-04 e le
 sue mitigazioni restano in vigore invariate. ADR-04 non è stato riscritto: il
 suo testo resta leggibile come ragione storica della scelta precedente.
+
+ADR-11 (proposed) sostituirà parzialmente ADR-01, ADR-04 e ADR-05 sui punti
+elencati nella sua intestazione; le note di stato incrociate in quegli ADR
+verranno aggiunte solo all'accettazione.
