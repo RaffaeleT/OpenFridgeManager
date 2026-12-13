@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
+import 'package:open_fridge_manager/data/db/seed/builtin_taxonomies.dart';
 import 'package:open_fridge_manager/data/repositories/categories_repository_impl.dart';
 import 'package:open_fridge_manager/data/repositories/locations_repository_impl.dart';
 import 'package:open_fridge_manager/data/repositories/product_items_repository_impl.dart';
@@ -228,8 +229,11 @@ void main() {
         deviceId: 'device-a',
         now: testNow,
       );
-      await db.statusRulesDao.updateExpiringThreshold(
-        5,
+      // Through the generic, synced update path: the threshold alone is per
+      // device and deliberately unstamped (see the test below).
+      await db.statusRulesDao.updateRule(
+        BuiltInStatusRuleIds.expiring,
+        const StatusRulesCompanion(name: Value('Soon')),
         deviceId: 'device-a',
         now: testNow,
       );
@@ -246,6 +250,22 @@ void main() {
         expect(meta.device, 'device-a', reason: '$table/$id');
       }
     });
+  });
+
+  test('the per-device threshold does not stamp the shared row', () async {
+    await receiveFromFuture(
+      'status_rules',
+      BuiltInStatusRuleIds.expiring,
+      future,
+    );
+    final before = await rawMeta('status_rules', BuiltInStatusRuleIds.expiring);
+
+    await db.statusRulesDao.updateExpiringThreshold(5);
+
+    expect(
+      await rawMeta('status_rules', BuiltInStatusRuleIds.expiring),
+      before,
+    );
   });
 
   group('monotonic stamp with a normal clock', () {
@@ -481,10 +501,10 @@ void main() {
       }
     });
 
-    test('the seed stamps every built-in row', () async {
-      final settings = await db.appSettingsDao.findSettings();
-      final seedDevice = settings!.deviceId;
-
+    test('the seed stamps every built-in row with the revision', () async {
+      // ADR-11, D5: not the seed's wall clock and device, but the built-in
+      // revision `R` (unix seconds) and the `builtin` sentinel, so two
+      // untouched seeds are identical whatever the install date.
       for (final table in ['locations', 'categories', 'status_rules']) {
         final rows = await db
             .customSelect(
@@ -496,8 +516,8 @@ void main() {
         for (final row in rows) {
           expect(row.read<int>('sync_version'), 1, reason: table);
           expect(row.read<int?>('deleted_at'), isNull, reason: table);
-          expect(row.read<String>('source_device_id'), seedDevice);
-          expect(row.read<int>('updated_at'), greaterThan(0), reason: table);
+          expect(row.read<String>('source_device_id'), kBuiltInSourceDeviceId);
+          expect(row.read<int>('updated_at'), kBuiltInRevision, reason: table);
         }
       }
     });

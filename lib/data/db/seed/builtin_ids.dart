@@ -21,6 +21,14 @@
 /// product already stored on every installed device. Adding new ones is safe.
 library;
 
+/// `source_device_id` of a built-in row that nobody has modified (ADR-11, D5).
+///
+/// Part of the persisted and shared data format, like the ids below: never
+/// change it. Not a uuid, so it cannot collide with a real device id; and the
+/// sync capture triggers compare `source_device_id` with this device's id, so
+/// a seed write is never counted as a local change.
+const String kBuiltInSourceDeviceId = 'builtin';
+
 /// Deterministic ids of the built-in storage locations.
 abstract final class BuiltInLocationIds {
   /// The fridge.

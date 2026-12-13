@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saf_util/saf_util.dart';
 
 import '../../core/result.dart';
-import '../../data/db/app_database.dart' show AppSetting;
 import '../../data/db/database_providers.dart';
+import '../../data/db/device_state.dart';
 import '../../data/backup/backup_failure_reason.dart';
 import '../../data/backup/backup_providers.dart';
 import '../../data/backup/backup_service.dart';
@@ -12,7 +12,9 @@ import '../../data/backup/backup_storage_client.dart';
 import '../../data/backup/drive_backup_storage_client.dart';
 import '../../data/google/google_auth_providers.dart';
 import '../../data/google/google_auth_service.dart';
+import '../../data/repositories/device_id_provider.dart';
 import '../../data/repositories/repository_providers.dart';
+import '../../data/sync/sync_providers.dart';
 import '../../domain/entities/entities.dart';
 import 'backup_destination_controller.dart';
 
@@ -203,16 +205,32 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
       return const Result.failure(_notConnected);
     }
 
-    // ADR-11, D7: the restore brings back the inventory, not this device's
-    // configuration or identity. The settings row is read now, while the live
-    // database is open and before anything has been downloaded or touched, so
-    // a failure here costs nothing; it is written back inside `afterSwap`.
-    final AppSetting deviceSettings;
+    // ADR-11, D7.1: no sync operation may run from here until this device's
+    // state is back on the restored database — not on the old connection,
+    // which is about to be closed, nor on the new one before its identity is
+    // reinstated. The gate outlives the database instance (see
+    // `syncGateProvider`); suspending it waits for a cycle in progress.
+    final gate = _ref.read(syncGateProvider);
+    await gate.suspend();
     try {
-      deviceSettings = await _ref
-          .read(databaseProvider)
-          .appSettingsDao
-          .ensureSettings();
+      return await _restoreSuspended(service, snapshot);
+    } finally {
+      gate.resume();
+    }
+  }
+
+  Future<Result<void>> _restoreSuspended(
+    BackupService service,
+    BackupSnapshot snapshot,
+  ) async {
+    // ADR-11, D7: the restore brings back the inventory, not this device's
+    // configuration or identity. The settings row and the pantry membership
+    // are read now, while the live database is open and before anything has
+    // been downloaded or touched, so a failure here costs nothing; they are
+    // written back inside `afterSwap`.
+    final PreservedDeviceState deviceState;
+    try {
+      deviceState = await captureDeviceState(_ref.read(databaseProvider));
     } on Object catch (e) {
       return Result.failure(
         Failure(
@@ -242,12 +260,19 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
       // touches a real table, so an unopenable or foreign database throws
       // here, which is what tells `restore` to roll back.
       //
-      // Then this device's settings are written back over the snapshot's
-      // (ADR-11, D7). Inside `afterSwap` on purpose: if the write fails,
-      // `restore` rolls back exactly as for an unopenable database, so the
-      // app never runs on restored data with another device's destination or
-      // id. On the rollback paths this runs against the original database and
-      // writes the values it already holds — harmless by construction.
+      // Then this device's settings and pantry membership are written back
+      // over the snapshot's, under a **new** device id and with the sync
+      // cursors reset (ADR-11, D7; see `reinstateDeviceState`). Inside
+      // `afterSwap` on purpose: if the write fails, `restore` rolls back
+      // exactly as for an unopenable database, so the app never runs on
+      // restored data with another device's destination or id. On the
+      // rollback paths this runs against the original database, which then
+      // gets a fresh id and reset cursors too — harmless by construction.
+      //
+      // `deviceIdProvider` is invalidated afterwards: it depends on the
+      // database and may have been read (and cached the snapshot's id) by a
+      // rebuild between the reopen and the write. Every repository stamps
+      // its writes with it.
       //
       // On failure the connection just opened is closed before rethrowing:
       // `restore` is about to move the restored file away and put the
@@ -259,8 +284,11 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
         _ref.invalidate(databaseFilePathProvider);
         final database = _ref.read(databaseProvider);
         try {
-          await database.appSettingsDao.ensureSettings();
-          await database.appSettingsDao.replaceDeviceSettings(deviceSettings);
+          await reinstateDeviceState(
+            database,
+            deviceState,
+            deviceId: newDeviceId(),
+          );
         } on Object {
           _ref.invalidate(databaseProvider);
           try {
@@ -270,6 +298,7 @@ class BackupDestinationControllerImpl implements BackupDestinationController {
           }
           rethrow;
         }
+        _ref.invalidate(deviceIdProvider);
         _ref.invalidate(backupServiceProvider);
       },
     );

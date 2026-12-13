@@ -280,43 +280,6 @@ void main() {
       );
       expect(restored, isFalse);
     });
-
-    test('purges only tombstones older than the cutoff', () async {
-      await db.productItemsDao.insertItem(
-        productFixture(id: 'old'),
-        deviceId: 'device-a',
-        now: testNow,
-      );
-      await db.productItemsDao.insertItem(
-        productFixture(id: 'recent'),
-        deviceId: 'device-a',
-        now: testNow,
-      );
-      await db.productItemsDao.insertItem(
-        productFixture(id: 'live'),
-        deviceId: 'device-a',
-        now: testNow,
-      );
-
-      await db.productItemsDao.softDelete(
-        'old',
-        deviceId: 'device-a',
-        now: DateTime.utc(2026),
-      );
-      await db.productItemsDao.softDelete(
-        'recent',
-        deviceId: 'device-a',
-        now: testNow,
-      );
-
-      final purged = await db.productItemsDao.purgeDeletedBefore(
-        DateTime.utc(2026, 6),
-      );
-
-      expect(purged, 1);
-      final remaining = await db.productItemsDao.getAllIncludingDeleted();
-      expect(remaining.map((r) => r.id), unorderedEquals(['recent', 'live']));
-    });
   });
 
   group('streams', () {

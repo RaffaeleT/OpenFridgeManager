@@ -13,8 +13,10 @@ import 'package:open_fridge_manager/data/backup/saf_storage_client.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/database_providers.dart';
 import 'package:open_fridge_manager/data/db/tables/app_settings.dart';
+import 'package:open_fridge_manager/data/db/tables/sync_state.dart';
 import 'package:open_fridge_manager/data/google/google_auth_providers.dart';
 import 'package:open_fridge_manager/data/google/google_auth_service.dart';
+import 'package:open_fridge_manager/data/sync/sync_providers.dart';
 import 'package:open_fridge_manager/features/settings/backup_destination_controller.dart';
 import 'package:open_fridge_manager/features/settings/backup_destination_controller_impl.dart';
 import 'package:path/path.dart' as p;
@@ -343,13 +345,55 @@ void main() {
       return (await dao.findSettings())!;
     }
 
+    final lastSync = DateTime(2026, 12, 2, 8);
+
+    /// Makes this device a member of a pantry that has synced.
+    Future<void> joinPantry() async {
+      final sync = db().syncStateDao;
+      await sync.setMembership(fileId: 'pantry-file', pantryId: 'pantry-1');
+      await sync.recordSynced(
+        version: '42',
+        seq: 3,
+        at: lastSync,
+        complete: true,
+      );
+    }
+
+    /// Asserts the D7 outcome on the live database: every settings value of
+    /// [before] except the device id, which is new — neither this device's
+    /// old one nor the snapshot's — and, when [member], the membership kept
+    /// with the cursors reset so the next cycle compares everything.
+    Future<void> expectReinstated(
+      AppSetting before, {
+      required bool member,
+    }) async {
+      final after = (await db().appSettingsDao.findSettings())!;
+      expect(after, before.copyWith(deviceId: after.deviceId));
+      expect(after.deviceId, isNot(before.deviceId));
+      expect(after.deviceId, isNot('other-device'));
+      final state = await db().syncStateDao.read();
+      expect(state.pantryFileId, member ? 'pantry-file' : isNull);
+      expect(state.pantryId, member ? 'pantry-1' : isNull);
+      expect(state.lastSyncAt, member ? lastSync : isNull);
+      expect(state.lastSeenVersion, isNull);
+      expect(state.lastSyncedSeq, SyncState.neverSynced);
+      expect(state.lastFullSyncAt, isNull);
+      expect(container.read(syncGateProvider).isSuspended, isFalse);
+    }
+
     test('brings back the inventory and keeps every settings value', () async {
       final folderId = await connect();
       final before = await configureThisDevice();
-      // Another device's database, with its own configuration and identity.
+      await joinPantry();
+      // Another device's database, with its own configuration, identity and
+      // pantry.
       final path = p.join(dir.path, 'other.sqlite');
       final other = openFileDatabase(path);
       await other.appSettingsDao.ensureSettings();
+      await other.syncStateDao.setMembership(
+        fileId: 'other-file',
+        pantryId: 'other-pantry',
+      );
       await other.appSettingsDao.setBackupDestination(
         destination: AppSettings.destinationSaf,
         folderUri: 'content://other-device',
@@ -366,7 +410,7 @@ void main() {
 
       expect(result.isSuccess, isTrue, reason: '${result.failureOrNull}');
       expect(await productNames(db()), ['FromSnapshot']);
-      expect(await db().appSettingsDao.findSettings(), before);
+      await expectReinstated(before, member: true);
       expect(
         await container.read(backupStorageClientProvider.future),
         isA<DriveBackupStorageClient>(),
@@ -385,7 +429,7 @@ void main() {
 
       expect(result.isSuccess, isTrue, reason: '${result.failureOrNull}');
       expect(await productNames(db()), ['FromV1']);
-      expect(await db().appSettingsDao.findSettings(), before);
+      await expectReinstated(before, member: false);
     });
 
     test(
@@ -413,7 +457,10 @@ void main() {
           BackupFailureReason.corruptedSnapshot,
         );
         expect(await productNames(db()), ['LocalOnly']);
-        expect(await db().appSettingsDao.findSettings(), before);
+        // `afterSwap` cannot tell the rolled-back original from the restored
+        // database, so the original gets a new id and reset cursors too:
+        // harmless, the next cycle simply compares everything.
+        await expectReinstated(before, member: false);
         await insertMarkerProduct(db(), 'StillWritable');
         expect(await productNames(db()), ['LocalOnly', 'StillWritable']);
       },

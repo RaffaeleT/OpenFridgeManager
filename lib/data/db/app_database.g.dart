@@ -3842,11 +3842,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   /// emitted SQL.
   final int id;
 
-  /// Number of days before the expiry date at which an item starts being shown
-  /// as "expiring".
+  /// Legacy copy of the "expiring" threshold, **not read by the app**.
   ///
-  /// Mirrors the `expiring` status rule threshold and is the value Settings
-  /// actually edits; the status rule row keeps it for taxonomy completeness.
+  /// The threshold that classifies the inventory, and that Settings edits, is
+  /// `status_rules.threshold_days` of the `expiring` rule (read by
+  /// `ExpiryStatusService` through `StatusRulesRepository.watchAll`). It stays
+  /// per device although `status_rules` is synced: that column is excluded
+  /// from the shared file and from the merge (ADR-11, task C3, see
+  /// `StatusRulesDao.updateExpiringThreshold`). Kept only because dropping a
+  /// column needs a table rebuild that buys nothing.
   final int expiringThresholdDays;
 
   /// Persisted Storage Access Framework URI of the folder the user picked as
@@ -3893,19 +3897,20 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   /// opt-in, never opt-out.
   final bool contributeToOff;
 
-  /// Stable identifier of this installation.
+  /// Identifier of this **incarnation** of the database.
   ///
-  /// Generated once, on first database creation, and never changed afterwards:
-  /// it is written into `sourceDeviceId` on every mutation, so regenerating it
-  /// would make this device look like a brand new peer to the sync merge and
-  /// break last-writer-wins tiebreaking for all previously written rows.
+  /// Written into `sourceDeviceId` on every local mutation, and compared with
+  /// it by the sync capture triggers (`sync_capture.dart`) to tell local
+  /// changes from rows applied by the sync.
   ///
-  /// A restore does not change it either: since ADR-11 (D7) the whole settings
-  /// row is device configuration, read before the database file is swapped and
-  /// written back after (see `AppSettingsDao.replaceDeviceSettings`), so a
-  /// snapshot taken on another device no longer hands this one that device's
-  /// id. (ADR-11 plans for C3 to give the restored database a *new* id instead;
-  /// until then, keeping this device's own is the conservative choice.)
+  /// Generated on first database creation and never changed while the
+  /// database lives — except by a restore, which starts a new incarnation and
+  /// gets a **new** id (ADR-11, D7; see `reinstateDeviceState`): the snapshot
+  /// may come from another device still in use, and two devices sharing an id
+  /// would produce identical last-writer-wins keys for different contents and
+  /// count each other's changes as their own. A new id is always safe (rows
+  /// keep the id that wrote them); only reusing one is not. The rest of the
+  /// settings row survives the restore unchanged (D7).
   final String deviceId;
 
   /// Which backup destination is active: [destinationSaf], [destinationDrive],
@@ -4358,6 +4363,569 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $SyncStateTable extends SyncState
+    with TableInfo<$SyncStateTable, SyncStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncStateTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1 CHECK (id = 1)',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _localChangeSeqMeta = const VerificationMeta(
+    'localChangeSeq',
+  );
+  @override
+  late final GeneratedColumn<int> localChangeSeq = GeneratedColumn<int>(
+    'local_change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastSyncedSeqMeta = const VerificationMeta(
+    'lastSyncedSeq',
+  );
+  @override
+  late final GeneratedColumn<int> lastSyncedSeq = GeneratedColumn<int>(
+    'last_synced_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _lastSeenVersionMeta = const VerificationMeta(
+    'lastSeenVersion',
+  );
+  @override
+  late final GeneratedColumn<String> lastSeenVersion = GeneratedColumn<String>(
+    'last_seen_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pantryFileIdMeta = const VerificationMeta(
+    'pantryFileId',
+  );
+  @override
+  late final GeneratedColumn<String> pantryFileId = GeneratedColumn<String>(
+    'pantry_file_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pantryIdMeta = const VerificationMeta(
+    'pantryId',
+  );
+  @override
+  late final GeneratedColumn<String> pantryId = GeneratedColumn<String>(
+    'pantry_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncAt = GeneratedColumn<DateTime>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastFullSyncAtMeta = const VerificationMeta(
+    'lastFullSyncAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastFullSyncAt =
+      GeneratedColumn<DateTime>(
+        'last_full_sync_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    localChangeSeq,
+    lastSyncedSeq,
+    lastSeenVersion,
+    pantryFileId,
+    pantryId,
+    lastSyncAt,
+    lastFullSyncAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('local_change_seq')) {
+      context.handle(
+        _localChangeSeqMeta,
+        localChangeSeq.isAcceptableOrUnknown(
+          data['local_change_seq']!,
+          _localChangeSeqMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_synced_seq')) {
+      context.handle(
+        _lastSyncedSeqMeta,
+        lastSyncedSeq.isAcceptableOrUnknown(
+          data['last_synced_seq']!,
+          _lastSyncedSeqMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_seen_version')) {
+      context.handle(
+        _lastSeenVersionMeta,
+        lastSeenVersion.isAcceptableOrUnknown(
+          data['last_seen_version']!,
+          _lastSeenVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pantry_file_id')) {
+      context.handle(
+        _pantryFileIdMeta,
+        pantryFileId.isAcceptableOrUnknown(
+          data['pantry_file_id']!,
+          _pantryFileIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pantry_id')) {
+      context.handle(
+        _pantryIdMeta,
+        pantryId.isAcceptableOrUnknown(data['pantry_id']!, _pantryIdMeta),
+      );
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_full_sync_at')) {
+      context.handle(
+        _lastFullSyncAtMeta,
+        lastFullSyncAt.isAcceptableOrUnknown(
+          data['last_full_sync_at']!,
+          _lastFullSyncAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncStateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      localChangeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}local_change_seq'],
+      )!,
+      lastSyncedSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_synced_seq'],
+      )!,
+      lastSeenVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_seen_version'],
+      ),
+      pantryFileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pantry_file_id'],
+      ),
+      pantryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pantry_id'],
+      ),
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+      lastFullSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_full_sync_at'],
+      ),
+    );
+  }
+
+  @override
+  $SyncStateTable createAlias(String alias) {
+    return $SyncStateTable(attachedDatabase, alias);
+  }
+}
+
+class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
+  /// Primary key, pinned to [singletonId] by a check constraint (same pattern
+  /// and same reason as `AppSettings.id`).
+  final int id;
+
+  /// Number of local writes captured by the sync triggers. Only grows.
+  final int localChangeSeq;
+
+  /// [localChangeSeq] as read by the last cycle that completed, or
+  /// [neverSynced].
+  ///
+  /// The default is spelled as a literal because drift copies the expression
+  /// into generated code, where [neverSynced] is not in scope.
+  final int lastSyncedSeq;
+
+  /// Transport version of the shared file as last read or written by a
+  /// completed cycle, or `null` when unknown. Opaque: only compared for
+  /// equality (Drive's `File.version` is an int64 serialized as a string).
+  final String? lastSeenVersion;
+
+  /// Transport id of the shared pantry file, or `null` when this device is
+  /// not a member of a pantry. Written together with [pantryId], always.
+  final String? pantryFileId;
+
+  /// The `pantryId` the shared file must declare, or `null` when not a
+  /// member. A file with another id is refused (ADR-11, D3 step 4).
+  final String? pantryId;
+
+  /// When the last cycle completed successfully, for the UI.
+  final DateTime? lastSyncAt;
+
+  /// When the last *complete* cycle (download and compare) completed. A
+  /// complete cycle is forced at least once a day (ADR-11, D4.3), so a change
+  /// the counters missed is delayed, never lost.
+  final DateTime? lastFullSyncAt;
+  const SyncStateRow({
+    required this.id,
+    required this.localChangeSeq,
+    required this.lastSyncedSeq,
+    this.lastSeenVersion,
+    this.pantryFileId,
+    this.pantryId,
+    this.lastSyncAt,
+    this.lastFullSyncAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['local_change_seq'] = Variable<int>(localChangeSeq);
+    map['last_synced_seq'] = Variable<int>(lastSyncedSeq);
+    if (!nullToAbsent || lastSeenVersion != null) {
+      map['last_seen_version'] = Variable<String>(lastSeenVersion);
+    }
+    if (!nullToAbsent || pantryFileId != null) {
+      map['pantry_file_id'] = Variable<String>(pantryFileId);
+    }
+    if (!nullToAbsent || pantryId != null) {
+      map['pantry_id'] = Variable<String>(pantryId);
+    }
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt);
+    }
+    if (!nullToAbsent || lastFullSyncAt != null) {
+      map['last_full_sync_at'] = Variable<DateTime>(lastFullSyncAt);
+    }
+    return map;
+  }
+
+  SyncStateCompanion toCompanion(bool nullToAbsent) {
+    return SyncStateCompanion(
+      id: Value(id),
+      localChangeSeq: Value(localChangeSeq),
+      lastSyncedSeq: Value(lastSyncedSeq),
+      lastSeenVersion: lastSeenVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSeenVersion),
+      pantryFileId: pantryFileId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pantryFileId),
+      pantryId: pantryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pantryId),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+      lastFullSyncAt: lastFullSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastFullSyncAt),
+    );
+  }
+
+  factory SyncStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncStateRow(
+      id: serializer.fromJson<int>(json['id']),
+      localChangeSeq: serializer.fromJson<int>(json['localChangeSeq']),
+      lastSyncedSeq: serializer.fromJson<int>(json['lastSyncedSeq']),
+      lastSeenVersion: serializer.fromJson<String?>(json['lastSeenVersion']),
+      pantryFileId: serializer.fromJson<String?>(json['pantryFileId']),
+      pantryId: serializer.fromJson<String?>(json['pantryId']),
+      lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
+      lastFullSyncAt: serializer.fromJson<DateTime?>(json['lastFullSyncAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'localChangeSeq': serializer.toJson<int>(localChangeSeq),
+      'lastSyncedSeq': serializer.toJson<int>(lastSyncedSeq),
+      'lastSeenVersion': serializer.toJson<String?>(lastSeenVersion),
+      'pantryFileId': serializer.toJson<String?>(pantryFileId),
+      'pantryId': serializer.toJson<String?>(pantryId),
+      'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
+      'lastFullSyncAt': serializer.toJson<DateTime?>(lastFullSyncAt),
+    };
+  }
+
+  SyncStateRow copyWith({
+    int? id,
+    int? localChangeSeq,
+    int? lastSyncedSeq,
+    Value<String?> lastSeenVersion = const Value.absent(),
+    Value<String?> pantryFileId = const Value.absent(),
+    Value<String?> pantryId = const Value.absent(),
+    Value<DateTime?> lastSyncAt = const Value.absent(),
+    Value<DateTime?> lastFullSyncAt = const Value.absent(),
+  }) => SyncStateRow(
+    id: id ?? this.id,
+    localChangeSeq: localChangeSeq ?? this.localChangeSeq,
+    lastSyncedSeq: lastSyncedSeq ?? this.lastSyncedSeq,
+    lastSeenVersion: lastSeenVersion.present
+        ? lastSeenVersion.value
+        : this.lastSeenVersion,
+    pantryFileId: pantryFileId.present ? pantryFileId.value : this.pantryFileId,
+    pantryId: pantryId.present ? pantryId.value : this.pantryId,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+    lastFullSyncAt: lastFullSyncAt.present
+        ? lastFullSyncAt.value
+        : this.lastFullSyncAt,
+  );
+  SyncStateRow copyWithCompanion(SyncStateCompanion data) {
+    return SyncStateRow(
+      id: data.id.present ? data.id.value : this.id,
+      localChangeSeq: data.localChangeSeq.present
+          ? data.localChangeSeq.value
+          : this.localChangeSeq,
+      lastSyncedSeq: data.lastSyncedSeq.present
+          ? data.lastSyncedSeq.value
+          : this.lastSyncedSeq,
+      lastSeenVersion: data.lastSeenVersion.present
+          ? data.lastSeenVersion.value
+          : this.lastSeenVersion,
+      pantryFileId: data.pantryFileId.present
+          ? data.pantryFileId.value
+          : this.pantryFileId,
+      pantryId: data.pantryId.present ? data.pantryId.value : this.pantryId,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+      lastFullSyncAt: data.lastFullSyncAt.present
+          ? data.lastFullSyncAt.value
+          : this.lastFullSyncAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStateRow(')
+          ..write('id: $id, ')
+          ..write('localChangeSeq: $localChangeSeq, ')
+          ..write('lastSyncedSeq: $lastSyncedSeq, ')
+          ..write('lastSeenVersion: $lastSeenVersion, ')
+          ..write('pantryFileId: $pantryFileId, ')
+          ..write('pantryId: $pantryId, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastFullSyncAt: $lastFullSyncAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    localChangeSeq,
+    lastSyncedSeq,
+    lastSeenVersion,
+    pantryFileId,
+    pantryId,
+    lastSyncAt,
+    lastFullSyncAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncStateRow &&
+          other.id == this.id &&
+          other.localChangeSeq == this.localChangeSeq &&
+          other.lastSyncedSeq == this.lastSyncedSeq &&
+          other.lastSeenVersion == this.lastSeenVersion &&
+          other.pantryFileId == this.pantryFileId &&
+          other.pantryId == this.pantryId &&
+          other.lastSyncAt == this.lastSyncAt &&
+          other.lastFullSyncAt == this.lastFullSyncAt);
+}
+
+class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
+  final Value<int> id;
+  final Value<int> localChangeSeq;
+  final Value<int> lastSyncedSeq;
+  final Value<String?> lastSeenVersion;
+  final Value<String?> pantryFileId;
+  final Value<String?> pantryId;
+  final Value<DateTime?> lastSyncAt;
+  final Value<DateTime?> lastFullSyncAt;
+  const SyncStateCompanion({
+    this.id = const Value.absent(),
+    this.localChangeSeq = const Value.absent(),
+    this.lastSyncedSeq = const Value.absent(),
+    this.lastSeenVersion = const Value.absent(),
+    this.pantryFileId = const Value.absent(),
+    this.pantryId = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.lastFullSyncAt = const Value.absent(),
+  });
+  SyncStateCompanion.insert({
+    this.id = const Value.absent(),
+    this.localChangeSeq = const Value.absent(),
+    this.lastSyncedSeq = const Value.absent(),
+    this.lastSeenVersion = const Value.absent(),
+    this.pantryFileId = const Value.absent(),
+    this.pantryId = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.lastFullSyncAt = const Value.absent(),
+  });
+  static Insertable<SyncStateRow> custom({
+    Expression<int>? id,
+    Expression<int>? localChangeSeq,
+    Expression<int>? lastSyncedSeq,
+    Expression<String>? lastSeenVersion,
+    Expression<String>? pantryFileId,
+    Expression<String>? pantryId,
+    Expression<DateTime>? lastSyncAt,
+    Expression<DateTime>? lastFullSyncAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (localChangeSeq != null) 'local_change_seq': localChangeSeq,
+      if (lastSyncedSeq != null) 'last_synced_seq': lastSyncedSeq,
+      if (lastSeenVersion != null) 'last_seen_version': lastSeenVersion,
+      if (pantryFileId != null) 'pantry_file_id': pantryFileId,
+      if (pantryId != null) 'pantry_id': pantryId,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (lastFullSyncAt != null) 'last_full_sync_at': lastFullSyncAt,
+    });
+  }
+
+  SyncStateCompanion copyWith({
+    Value<int>? id,
+    Value<int>? localChangeSeq,
+    Value<int>? lastSyncedSeq,
+    Value<String?>? lastSeenVersion,
+    Value<String?>? pantryFileId,
+    Value<String?>? pantryId,
+    Value<DateTime?>? lastSyncAt,
+    Value<DateTime?>? lastFullSyncAt,
+  }) {
+    return SyncStateCompanion(
+      id: id ?? this.id,
+      localChangeSeq: localChangeSeq ?? this.localChangeSeq,
+      lastSyncedSeq: lastSyncedSeq ?? this.lastSyncedSeq,
+      lastSeenVersion: lastSeenVersion ?? this.lastSeenVersion,
+      pantryFileId: pantryFileId ?? this.pantryFileId,
+      pantryId: pantryId ?? this.pantryId,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      lastFullSyncAt: lastFullSyncAt ?? this.lastFullSyncAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (localChangeSeq.present) {
+      map['local_change_seq'] = Variable<int>(localChangeSeq.value);
+    }
+    if (lastSyncedSeq.present) {
+      map['last_synced_seq'] = Variable<int>(lastSyncedSeq.value);
+    }
+    if (lastSeenVersion.present) {
+      map['last_seen_version'] = Variable<String>(lastSeenVersion.value);
+    }
+    if (pantryFileId.present) {
+      map['pantry_file_id'] = Variable<String>(pantryFileId.value);
+    }
+    if (pantryId.present) {
+      map['pantry_id'] = Variable<String>(pantryId.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt.value);
+    }
+    if (lastFullSyncAt.present) {
+      map['last_full_sync_at'] = Variable<DateTime>(lastFullSyncAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStateCompanion(')
+          ..write('id: $id, ')
+          ..write('localChangeSeq: $localChangeSeq, ')
+          ..write('lastSyncedSeq: $lastSyncedSeq, ')
+          ..write('lastSeenVersion: $lastSeenVersion, ')
+          ..write('pantryFileId: $pantryFileId, ')
+          ..write('pantryId: $pantryId, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastFullSyncAt: $lastFullSyncAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4369,6 +4937,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $SyncStateTable syncState = $SyncStateTable(this);
   late final Index idxProductItemsExpiry = Index(
     'idx_product_items_expiry',
     'CREATE INDEX idx_product_items_expiry ON product_items (expiry_date) WHERE deleted_at IS NULL',
@@ -4423,6 +4992,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final AppSettingsDao appSettingsDao = AppSettingsDao(
     this as AppDatabase,
   );
+  late final SyncStateDao syncStateDao = SyncStateDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4434,6 +5004,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     statusRules,
     offProductCache,
     appSettings,
+    syncState,
     idxProductItemsExpiry,
     idxProductItemsLocation,
     idxProductItemsCategory,
@@ -6970,6 +7541,267 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$SyncStateTableCreateCompanionBuilder = SyncStateCompanion Function({
+  Value<int> id,
+  Value<int> localChangeSeq,
+  Value<int> lastSyncedSeq,
+  Value<String?> lastSeenVersion,
+  Value<String?> pantryFileId,
+  Value<String?> pantryId,
+  Value<DateTime?> lastSyncAt,
+  Value<DateTime?> lastFullSyncAt,
+});
+typedef $$SyncStateTableUpdateCompanionBuilder = SyncStateCompanion Function({
+  Value<int> id,
+  Value<int> localChangeSeq,
+  Value<int> lastSyncedSeq,
+  Value<String?> lastSeenVersion,
+  Value<String?> pantryFileId,
+  Value<String?> pantryId,
+  Value<DateTime?> lastSyncAt,
+  Value<DateTime?> lastFullSyncAt,
+});
+
+class $$SyncStateTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncStateTable> {
+  $$SyncStateTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get localChangeSeq => $composableBuilder(
+    column: $table.localChangeSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastSyncedSeq => $composableBuilder(
+    column: $table.lastSyncedSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastSeenVersion => $composableBuilder(
+    column: $table.lastSeenVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pantryFileId => $composableBuilder(
+    column: $table.pantryFileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pantryId => $composableBuilder(
+    column: $table.pantryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastFullSyncAt => $composableBuilder(
+    column: $table.lastFullSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncStateTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncStateTable> {
+  $$SyncStateTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get localChangeSeq => $composableBuilder(
+    column: $table.localChangeSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastSyncedSeq => $composableBuilder(
+    column: $table.lastSyncedSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastSeenVersion => $composableBuilder(
+    column: $table.lastSeenVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pantryFileId => $composableBuilder(
+    column: $table.pantryFileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pantryId => $composableBuilder(
+    column: $table.pantryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastFullSyncAt => $composableBuilder(
+    column: $table.lastFullSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncStateTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncStateTable> {
+  $$SyncStateTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get localChangeSeq => $composableBuilder(
+    column: $table.localChangeSeq,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastSyncedSeq => $composableBuilder(
+    column: $table.lastSyncedSeq,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastSeenVersion => $composableBuilder(
+    column: $table.lastSeenVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pantryFileId => $composableBuilder(
+    column: $table.pantryFileId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pantryId =>
+      $composableBuilder(column: $table.pantryId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastFullSyncAt => $composableBuilder(
+    column: $table.lastFullSyncAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncStateTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncStateTable,
+          SyncStateRow,
+          $$SyncStateTableFilterComposer,
+          $$SyncStateTableOrderingComposer,
+          $$SyncStateTableAnnotationComposer,
+          $$SyncStateTableCreateCompanionBuilder,
+          $$SyncStateTableUpdateCompanionBuilder,
+          (
+            SyncStateRow,
+            BaseReferences<_$AppDatabase, $SyncStateTable, SyncStateRow>,
+          ),
+          SyncStateRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncStateTableTableManager(_$AppDatabase db, $SyncStateTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncStateTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncStateTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncStateTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> localChangeSeq = const Value.absent(),
+                Value<int> lastSyncedSeq = const Value.absent(),
+                Value<String?> lastSeenVersion = const Value.absent(),
+                Value<String?> pantryFileId = const Value.absent(),
+                Value<String?> pantryId = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<DateTime?> lastFullSyncAt = const Value.absent(),
+              }) => SyncStateCompanion(
+                id: id,
+                localChangeSeq: localChangeSeq,
+                lastSyncedSeq: lastSyncedSeq,
+                lastSeenVersion: lastSeenVersion,
+                pantryFileId: pantryFileId,
+                pantryId: pantryId,
+                lastSyncAt: lastSyncAt,
+                lastFullSyncAt: lastFullSyncAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> localChangeSeq = const Value.absent(),
+                Value<int> lastSyncedSeq = const Value.absent(),
+                Value<String?> lastSeenVersion = const Value.absent(),
+                Value<String?> pantryFileId = const Value.absent(),
+                Value<String?> pantryId = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<DateTime?> lastFullSyncAt = const Value.absent(),
+              }) => SyncStateCompanion.insert(
+                id: id,
+                localChangeSeq: localChangeSeq,
+                lastSyncedSeq: lastSyncedSeq,
+                lastSeenVersion: lastSeenVersion,
+                pantryFileId: pantryFileId,
+                pantryId: pantryId,
+                lastSyncAt: lastSyncAt,
+                lastFullSyncAt: lastFullSyncAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncStateTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncStateTable,
+      SyncStateRow,
+      $$SyncStateTableFilterComposer,
+      $$SyncStateTableOrderingComposer,
+      $$SyncStateTableAnnotationComposer,
+      $$SyncStateTableCreateCompanionBuilder,
+      $$SyncStateTableUpdateCompanionBuilder,
+      (
+        SyncStateRow,
+        BaseReferences<_$AppDatabase, $SyncStateTable, SyncStateRow>,
+      ),
+      SyncStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6986,4 +7818,6 @@ class $AppDatabaseManager {
       $$OffProductCacheTableTableManager(_db, _db.offProductCache);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$SyncStateTableTableManager get syncState =>
+      $$SyncStateTableTableManager(_db, _db.syncState);
 }

@@ -1,12 +1,13 @@
 import 'package:drift/drift.dart';
 
 import '../seed/builtin_ids.dart';
+import '../sync_capture.dart';
 
 /// The current schema version of the application database.
 ///
 /// Bump this by exactly one whenever the schema changes, and add the
 /// corresponding step to [SchemaMigrations.steps].
-const int kSchemaVersion = 4;
+const int kSchemaVersion = 5;
 
 /// A single, self-contained upgrade from [from] to `from + 1`.
 ///
@@ -38,6 +39,7 @@ abstract final class SchemaMigrations {
     MigrationStep(from: 1, apply: _v1ToV2),
     MigrationStep(from: 2, apply: _v2ToV3),
     MigrationStep(from: 3, apply: _v3ToV4),
+    MigrationStep(from: 4, apply: _v4ToV5),
   ];
 
   /// Runs every registered step needed to go from [from] to [to].
@@ -238,6 +240,105 @@ Future<void> _v3ToV4(Migrator m) async {
   );
 }
 
+/// Schema 4 → 5: the local half of the shared-pantry sync (ADR-11, task C3).
+///
+/// Three changes, in this order:
+///
+/// 1. **`sync_state`**, a new single-row table (membership and cursors,
+///    see `tables/sync_state.dart`), created from the current definition and
+///    given its row. A new table, so none of the `app_settings` column
+///    caveats of `_v1ToV2` apply.
+/// 2. **Normalization of the built-in rows (D5).** Rows the seed wrote before
+///    v5 carry the seed's wall clock and this device's id, so a newer install
+///    would beat a rename made long before on an older one. Rows never
+///    modified get the built-in revision and the sentinel instead, exactly
+///    what the v5 seed writes:
+///    * `locations`, `categories`: `is_built_in = 1 AND sync_version = 1`,
+///      the ADR's criterion. Every DAO modification increments
+///      `sync_version`; the `_v2ToV3` backfill did not, but it wrote the
+///      definition's own value, so those rows are still untouched. Modified
+///      built-ins keep their metadata and keep winning, as they must.
+///    * `status_rules`: by **content** instead. Before v5 the only writer
+///      (`updateExpiringThreshold`) stamped the row, so the expiring rule of
+///      anyone who changed the threshold has `sync_version > 1`; but the
+///      threshold is per device and outside the shared row since v5, so a
+///      rule whose *shared* columns equal the definition is untouched for the
+///      sync. Its `sync_version` is reset to 1 so that untouched rows are
+///      identical byte for byte on every device. `threshold_days` itself is
+///      not touched: it is this device's setting.
+/// 3. **Capture triggers (D4.2)**, last, from the same statements a fresh
+///    install uses ([createSyncCaptureTriggers]). Last so the normalization
+///    above is not counted (it would not be anyway: it writes the sentinel).
+///
+/// # Frozen values
+///
+/// The revision (`1`) and the status rule definitions are the ones of **v5**,
+/// spelled out here rather than read from `builtin_taxonomies.dart`: a device
+/// that skips releases replays this step after a later release may have
+/// bumped the revision or changed a definition, and must reach the same state
+/// as a device that ran it when v5 shipped. The later release's own step then
+/// moves both forward.
+Future<void> _v4ToV5(Migrator m) async {
+  final database = m.database;
+  await m.createTable(_tableNamed(m, 'sync_state'));
+  await database.customStatement(
+    'INSERT OR IGNORE INTO sync_state (id) VALUES (1)',
+  );
+
+  for (final table in const ['locations', 'categories']) {
+    await database.customStatement(
+      'UPDATE $table SET updated_at = ?, source_device_id = ? '
+      'WHERE is_built_in = 1 AND sync_version = 1',
+      <Object?>[_v5BuiltInRevision, kBuiltInSourceDeviceId],
+    );
+  }
+  for (final rule in _v5BuiltInStatusRules) {
+    await database.customStatement(
+      'UPDATE status_rules SET updated_at = ?, source_device_id = ?, '
+      'sync_version = 1 '
+      'WHERE id = ? AND is_built_in = 1 AND deleted_at IS NULL '
+      'AND status_key = ? AND name = ? AND sort_order = ?',
+      <Object?>[
+        _v5BuiltInRevision,
+        kBuiltInSourceDeviceId,
+        rule.id,
+        rule.statusKey,
+        rule.name,
+        rule.sortOrder,
+      ],
+    );
+  }
+
+  await createSyncCaptureTriggers(database);
+}
+
+/// Built-in revision `R` as of schema v5 (ADR-11, D5), frozen: see `_v4ToV5`.
+const int _v5BuiltInRevision = 1;
+
+/// The shared columns of the built-in status rules as of schema v5, frozen:
+/// see `_v4ToV5`.
+const List<({String id, String statusKey, String name, int sortOrder})>
+_v5BuiltInStatusRules = [
+  (
+    id: BuiltInStatusRuleIds.fresh,
+    statusKey: 'fresh',
+    name: 'Fresh',
+    sortOrder: 0,
+  ),
+  (
+    id: BuiltInStatusRuleIds.expiring,
+    statusKey: 'expiring',
+    name: 'Expiring',
+    sortOrder: 1,
+  ),
+  (
+    id: BuiltInStatusRuleIds.expired,
+    statusKey: 'expired',
+    name: 'Expired',
+    sortOrder: 2,
+  ),
+];
+
 /// The `app_settings` columns introduced by schema v4 (ADR-11, D1), shared by
 /// `_v3ToV4`, which adds them, and `_v1ToV2`, whose current-shape rebuild
 /// creates them early on a database coming from v1.
@@ -299,6 +400,23 @@ TableInfo<Table, dynamic> _categoriesTable(Migrator m) {
     throw StateError(
       'Cannot migrate schema 2 to 3: the categories table is not part of '
       'the database schema.',
+    );
+  }
+  return table;
+}
+
+/// Resolves the live table named [sqlName] from the migrator's database.
+///
+/// See [_appSettingsTable]'s doc comment for why tables are looked up by SQL
+/// name instead of importing `AppDatabase`.
+TableInfo<Table, dynamic> _tableNamed(Migrator m, String sqlName) {
+  final table = m.database.allTables
+      .where((t) => t.actualTableName == sqlName)
+      .firstOrNull;
+  if (table == null) {
+    throw StateError(
+      'Cannot migrate: the $sqlName table is not part of the database '
+      'schema.',
     );
   }
   return table;

@@ -25,11 +25,15 @@ class AppSettings extends Table {
   IntColumn get id =>
       integer().customConstraint('NOT NULL DEFAULT 1 CHECK (id = 1)')();
 
-  /// Number of days before the expiry date at which an item starts being shown
-  /// as "expiring".
+  /// Legacy copy of the "expiring" threshold, **not read by the app**.
   ///
-  /// Mirrors the `expiring` status rule threshold and is the value Settings
-  /// actually edits; the status rule row keeps it for taxonomy completeness.
+  /// The threshold that classifies the inventory, and that Settings edits, is
+  /// `status_rules.threshold_days` of the `expiring` rule (read by
+  /// `ExpiryStatusService` through `StatusRulesRepository.watchAll`). It stays
+  /// per device although `status_rules` is synced: that column is excluded
+  /// from the shared file and from the merge (ADR-11, task C3, see
+  /// `StatusRulesDao.updateExpiringThreshold`). Kept only because dropping a
+  /// column needs a table rebuild that buys nothing.
   IntColumn get expiringThresholdDays =>
       integer().withDefault(const Constant(3))();
 
@@ -78,19 +82,20 @@ class AppSettings extends Table {
   BoolColumn get contributeToOff =>
       boolean().withDefault(const Constant(false))();
 
-  /// Stable identifier of this installation.
+  /// Identifier of this **incarnation** of the database.
   ///
-  /// Generated once, on first database creation, and never changed afterwards:
-  /// it is written into `sourceDeviceId` on every mutation, so regenerating it
-  /// would make this device look like a brand new peer to the sync merge and
-  /// break last-writer-wins tiebreaking for all previously written rows.
+  /// Written into `sourceDeviceId` on every local mutation, and compared with
+  /// it by the sync capture triggers (`sync_capture.dart`) to tell local
+  /// changes from rows applied by the sync.
   ///
-  /// A restore does not change it either: since ADR-11 (D7) the whole settings
-  /// row is device configuration, read before the database file is swapped and
-  /// written back after (see `AppSettingsDao.replaceDeviceSettings`), so a
-  /// snapshot taken on another device no longer hands this one that device's
-  /// id. (ADR-11 plans for C3 to give the restored database a *new* id instead;
-  /// until then, keeping this device's own is the conservative choice.)
+  /// Generated on first database creation and never changed while the
+  /// database lives — except by a restore, which starts a new incarnation and
+  /// gets a **new** id (ADR-11, D7; see `reinstateDeviceState`): the snapshot
+  /// may come from another device still in use, and two devices sharing an id
+  /// would produce identical last-writer-wins keys for different contents and
+  /// count each other's changes as their own. A new id is always safe (rows
+  /// keep the id that wrote them); only reusing one is not. The rest of the
+  /// settings row survives the restore unchanged (D7).
   TextColumn get deviceId => text().withLength(min: 1, max: 64)();
 
   /// Value of [backupDestination] for the Storage Access Framework folder

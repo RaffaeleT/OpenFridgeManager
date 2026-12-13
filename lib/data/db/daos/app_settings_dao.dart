@@ -139,23 +139,21 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Writes [preserved] back over the settings row, **device id included**.
+  /// Writes [preserved] over the settings row, **device id included**.
   ///
   /// Restore-only (ADR-11, D7): a restore brings back the inventory, not this
   /// device's configuration or identity. The controller reads the row before
-  /// the database file is swapped and calls this, inside `afterSwap`, on the
-  /// reopened database. Everything in `app_settings` is device configuration —
-  /// destination, retention, automatic backup, last backup, the OFF opt-in, the
-  /// expiring threshold column and the device id — so the whole row is written,
-  /// not a chosen subset that a later column could silently miss.
+  /// the database file is swapped and, inside `afterSwap`, writes it back on
+  /// the reopened database through `reinstateDeviceState`, which passes a
+  /// **new** device id in [preserved] (a restore starts a new incarnation, see
+  /// the column doc). Everything in `app_settings` is device configuration —
+  /// destination, retention, automatic backup, last backup, the OFF opt-in,
+  /// the legacy threshold column and the device id — so the whole row is
+  /// written, not a chosen subset that a later column could silently miss.
   ///
-  /// This is the one sanctioned way to write `device_id` after creation; it
-  /// writes back this installation's own id, so the "never changes" contract
-  /// on the column holds. An upsert rather than an update, so a restored
-  /// database that somehow lacks the row still ends up with this device's.
-  ///
-  /// Idempotent: `BackupService.restore` also runs `afterSwap` after a
-  /// rollback, where it writes the same values onto the original database.
+  /// This is the one sanctioned way to write `device_id` after creation. An
+  /// upsert rather than an update, so a restored database that somehow lacks
+  /// the row still ends up with this device's settings.
   ///
   /// `toCompanion(false)`: a `null` in [preserved] must be *written* as `NULL`,
   /// not skipped — skipping it would leave the snapshot's value in place (its

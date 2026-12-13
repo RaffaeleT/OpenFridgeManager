@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
 import 'package:open_fridge_manager/data/db/tables/app_settings.dart';
+import 'package:open_fridge_manager/data/sync/sync_applier.dart';
 
 import 'test_database.dart';
 
@@ -149,16 +150,18 @@ void main() {
 
   group('status rules', () {
     test('updates the expiring threshold', () async {
-      final updated = await db.statusRulesDao.updateExpiringThreshold(
-        7,
-        deviceId: 'device-a',
-        now: testNow,
-      );
+      final before = await db.statusRulesDao.findByStatusKey('expiring');
+
+      final updated = await db.statusRulesDao.updateExpiringThreshold(7);
 
       expect(updated, isTrue);
       final rule = await db.statusRulesDao.findByStatusKey('expiring');
       expect(rule!.thresholdDays, 7);
-      expect(rule.syncVersion, 2);
+      // Per device since ADR-11 (C3): not a change of the shared row, so the
+      // sync metadata are left exactly as they were.
+      expect(rule.syncVersion, before!.syncVersion);
+      expect(rule.updatedAt, before.updatedAt);
+      expect(rule.sourceDeviceId, before.sourceDeviceId);
     });
 
     test('status keys are unique', () async {
@@ -272,9 +275,10 @@ void main() {
         deviceId: 'device-a',
         now: testNow,
       );
-      await db.productItemsDao.purgeDeletedBefore(
-        testNow.add(const Duration(days: 1)),
-      );
+      // And neither must purging its tombstone (ADR-11, D3).
+      await SyncApplier(db)
+          .purgeTombstones(cutoff: testNow.add(const Duration(days: 1)));
+      expect(await db.productItemsDao.getAllIncludingDeleted(), isEmpty);
 
       expect(await db.offProductCacheDao.findByBarcode('123'), isNotNull);
     });

@@ -1,5 +1,26 @@
 import 'builtin_ids.dart';
 
+/// Revision `R` of the built-in definitions below (ADR-11, D5).
+///
+/// The seed writes every built-in row with `updated_at` = 1970-01-01T00:00:00Z
+/// plus `R` seconds and `source_device_id` = [kBuiltInSourceDeviceId]: two
+/// untouched seeds are then identical byte for byte, whatever the install
+/// date, and any real modification (with a real timestamp) dominates them in
+/// the last-writer-wins order.
+///
+/// **Bump it** when a release changes a built-in definition, together with a
+/// migration step that rewrites the rows still carrying the previous revision
+/// and the sentinel (the untouched ones) to the new definition: the new
+/// definition then wins over the old one on devices not yet updated.
+const int kBuiltInRevision = 1;
+
+/// [kBuiltInRevision] as the `DateTime` the seed stores in `updated_at`.
+///
+/// drift stores `DateTime` as unix seconds, so this is the integer `R` on
+/// disk.
+DateTime get builtInRevisionTimestamp =>
+    DateTime.fromMillisecondsSinceEpoch(kBuiltInRevision * 1000, isUtc: true);
+
 /// Plain description of a built-in storage location.
 class BuiltInLocation {
   /// Creates a built-in location descriptor.

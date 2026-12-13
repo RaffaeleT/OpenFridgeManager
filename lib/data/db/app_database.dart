@@ -8,14 +8,17 @@ import 'daos/locations_dao.dart';
 import 'daos/off_product_cache_dao.dart';
 import 'daos/product_items_dao.dart';
 import 'daos/status_rules_dao.dart';
+import 'daos/sync_state_dao.dart';
 import 'migrations/schema_migrations.dart';
 import 'seed/seed_data.dart';
+import 'sync_capture.dart';
 import 'tables/app_settings.dart';
 import 'tables/categories.dart';
 import 'tables/locations.dart';
 import 'tables/off_product_cache.dart';
 import 'tables/product_items.dart';
 import 'tables/status_rules.dart';
+import 'tables/sync_state.dart';
 
 part 'app_database.g.dart';
 
@@ -35,6 +38,7 @@ part 'app_database.g.dart';
     StatusRules,
     OffProductCache,
     AppSettings,
+    SyncState,
   ],
   daos: [
     ProductItemsDao,
@@ -43,6 +47,7 @@ part 'app_database.g.dart';
     StatusRulesDao,
     OffProductCacheDao,
     AppSettingsDao,
+    SyncStateDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -61,6 +66,10 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+      // The sync capture triggers (ADR-11, D4.2) are raw SQL, not drift
+      // entities: created right after the tables and before any row exists,
+      // from the same statements `_v4ToV5` uses on upgraded databases.
+      await createSyncCaptureTriggers(this);
       // Seeding happens here rather than in `beforeOpen` so it runs exactly
       // once, in the same transaction that creates the schema. A fresh install
       // therefore either gets a fully created *and* seeded database, or none

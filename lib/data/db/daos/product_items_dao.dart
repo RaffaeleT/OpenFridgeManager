@@ -231,16 +231,4 @@ class ProductItemsDao extends DatabaseAccessor<AppDatabase>
     );
     return affected > 0;
   }
-
-  /// Permanently removes tombstones older than [cutoff].
-  ///
-  /// Only safe once the deletions have been propagated to every peer, which is
-  /// why it is kept separate from [softDelete] and never called implicitly.
-  Future<int> purgeDeletedBefore(DateTime cutoff) =>
-      (delete(productItems)..where(
-            (t) =>
-                t.deletedAt.isNotNull() &
-                t.deletedAt.isSmallerThanValue(cutoff),
-          ))
-          .go();
 }

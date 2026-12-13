@@ -244,11 +244,10 @@ void main() {
         deviceId: 'test-device',
         now: testNow,
       ),
-      'status_rules': (db) => db.statusRulesDao.updateExpiringThreshold(
-        5,
-        deviceId: 'test-device',
-        now: testNow,
-      ),
+      // The per-device threshold is written without a sync stamp (ADR-11,
+      // C3), but it is still a change to the user's data: drift notifies
+      // `status_rules` and a backup is scheduled, as before.
+      'status_rules': (db) => db.statusRulesDao.updateExpiringThreshold(5),
     };
 
     writes.forEach((table, write) {

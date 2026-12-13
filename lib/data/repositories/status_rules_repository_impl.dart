@@ -31,5 +31,5 @@ class StatusRulesRepositoryImpl implements StatusRulesRepository {
 
   @override
   Future<bool> updateExpiringThreshold(int days) =>
-      _dao.updateExpiringThreshold(days, deviceId: deviceId);
+      _dao.updateExpiringThreshold(days);
 }

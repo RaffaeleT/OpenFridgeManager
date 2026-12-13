@@ -1,9 +1,13 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
 import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
 import 'package:open_fridge_manager/data/db/seed/builtin_ids.dart';
+import 'package:open_fridge_manager/data/db/seed/builtin_taxonomies.dart';
+import 'package:open_fridge_manager/data/db/sync_capture.dart';
+import 'package:open_fridge_manager/data/db/tables/sync_state.dart';
 import 'package:open_fridge_manager/data/repositories/mappers.dart';
 import 'package:open_fridge_manager/domain/entities/entities.dart';
 import 'package:path/path.dart' as p;
@@ -49,6 +53,31 @@ CREATE INDEX idx_status_rules_deleted_at ON status_rules (deleted_at);
 /// hand-written — so it is what a fresh v3 install really has on disk.
 const String _kV3Schema = '''
 CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 1 CHECK (id = 1), "expiring_threshold_days" INTEGER NOT NULL DEFAULT 3, "backup_folder_uri" TEXT NULL, "backup_folder_name" TEXT NULL, "retained_snapshots" INTEGER NOT NULL DEFAULT 5, "auto_backup" INTEGER NOT NULL DEFAULT 0 CHECK ("auto_backup" IN (0, 1)), "last_backup_at" INTEGER NULL, "contribute_to_off" INTEGER NOT NULL DEFAULT 0 CHECK ("contribute_to_off" IN (0, 1)), "device_id" TEXT NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "categories" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "off_tag" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "default_location_id" TEXT NULL REFERENCES locations (id) ON DELETE SET NULL, PRIMARY KEY ("id"));
+CREATE TABLE "locations" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_key" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
+CREATE TABLE "off_product_cache" ("barcode" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "off_category_tag" TEXT NULL, "quantity" TEXT NULL, "image_url" TEXT NULL, "raw_json" TEXT NULL, "fetched_at" INTEGER NOT NULL, PRIMARY KEY ("barcode"));
+CREATE TABLE "product_items" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "barcode" TEXT NULL, "category_id" TEXT NOT NULL REFERENCES categories (id) ON DELETE RESTRICT, "location_id" TEXT NOT NULL REFERENCES locations (id) ON DELETE RESTRICT, "quantity" REAL NOT NULL DEFAULT 1.0, "unit" TEXT NOT NULL DEFAULT 'pcs', "expiry_date" INTEGER NULL, "added_at" INTEGER NOT NULL, "image_path" TEXT NULL, "notes" TEXT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "status_rules" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "status_key" TEXT NOT NULL, "name" TEXT NOT NULL, "threshold_days" INTEGER NOT NULL DEFAULT 0, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"), UNIQUE ("status_key"));
+CREATE INDEX idx_categories_deleted_at ON categories (deleted_at);
+CREATE INDEX idx_categories_off_tag ON categories (off_tag);
+CREATE INDEX idx_locations_deleted_at ON locations (deleted_at);
+CREATE INDEX idx_off_cache_fetched_at ON off_product_cache (fetched_at);
+CREATE INDEX idx_product_items_barcode ON product_items (barcode);
+CREATE INDEX idx_product_items_category ON product_items (category_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_product_items_deleted_at ON product_items (deleted_at);
+CREATE INDEX idx_product_items_expiry ON product_items (expiry_date) WHERE deleted_at IS NULL;
+CREATE INDEX idx_product_items_location ON product_items (location_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_status_rules_deleted_at ON status_rules (deleted_at);
+''';
+
+/// The **verbatim** schema drift generates at `kSchemaVersion` 4: after
+/// `_v3ToV4`, before `sync_state` and the capture triggers existed (ADR-11).
+///
+/// Frozen, like [_kV3Schema]: captured from `sqlite_master` of a database
+/// freshly created by the v4 code, not hand-written. Only the `app_settings`
+/// line differs from v3 (the three destination columns, appended).
+const String _kV4Schema = '''
+CREATE TABLE "app_settings" ("id" INTEGER NOT NULL DEFAULT 1 CHECK (id = 1), "expiring_threshold_days" INTEGER NOT NULL DEFAULT 3, "backup_folder_uri" TEXT NULL, "backup_folder_name" TEXT NULL, "retained_snapshots" INTEGER NOT NULL DEFAULT 5, "auto_backup" INTEGER NOT NULL DEFAULT 0 CHECK ("auto_backup" IN (0, 1)), "last_backup_at" INTEGER NULL, "contribute_to_off" INTEGER NOT NULL DEFAULT 0 CHECK ("contribute_to_off" IN (0, 1)), "device_id" TEXT NOT NULL, "backup_destination" TEXT NULL, "drive_backup_folder_id" TEXT NULL, "google_account_email" TEXT NULL, PRIMARY KEY ("id"));
 CREATE TABLE "categories" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "off_tag" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, "default_location_id" TEXT NULL REFERENCES locations (id) ON DELETE SET NULL, PRIMARY KEY ("id"));
 CREATE TABLE "locations" ("updated_at" INTEGER NOT NULL, "deleted_at" INTEGER NULL, "sync_version" INTEGER NOT NULL DEFAULT 1, "source_device_id" TEXT NOT NULL, "id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_key" TEXT NULL, "is_built_in" INTEGER NOT NULL DEFAULT 0 CHECK ("is_built_in" IN (0, 1)), "sort_order" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("id"));
 CREATE TABLE "off_product_cache" ("barcode" TEXT NOT NULL, "name" TEXT NOT NULL, "brand" TEXT NULL, "off_category_tag" TEXT NULL, "quantity" TEXT NULL, "image_url" TEXT NULL, "raw_json" TEXT NULL, "fetched_at" INTEGER NOT NULL, PRIMARY KEY ("barcode"));
@@ -706,5 +735,334 @@ void main() {
       expect(settings!.backupDestination, isNull);
       expect(settings.driveBackupFolderId, isNull);
     });
+  });
+
+  group('upgrade 4 -> 5', () {
+    String v4Path() => p.join(dir.path, 'v4.sqlite');
+
+    const v4DeviceId = 'device-from-v4';
+    // A real wall clock of the v4 seed: what normalization must replace.
+    const seededAt = 1754000000;
+
+    /// Creates a schema-v4 database seeded the way v4 did it (wall clock and
+    /// device id on the built-ins), with some built-ins modified by the user
+    /// and some user rows, and closes it.
+    void createV4Database() {
+      final raw = sqlite3.open(v4Path());
+      try {
+        raw.execute('PRAGMA user_version = 4;');
+        raw.execute(_kV4Schema);
+        void insert(String table, Map<String, Object?> row) {
+          final columns = row.keys.join(', ');
+          final marks = List.filled(row.length, '?').join(', ');
+          raw.execute(
+            'INSERT INTO $table ($columns) VALUES ($marks)',
+            row.values.toList(),
+          );
+        }
+
+        Map<String, Object?> meta(int updatedAt, int version, [String? by]) => {
+          'updated_at': updatedAt,
+          'sync_version': version,
+          'source_device_id': by ?? v4DeviceId,
+        };
+
+        // Untouched built-in location and category.
+        insert('locations', {
+          'id': 'loc_fridge',
+          'name': 'Fridge',
+          'is_built_in': 1,
+          'sort_order': 0,
+          ...meta(seededAt, 1),
+        });
+        insert('categories', {
+          'id': 'cat_dairy',
+          'name': 'Dairy',
+          'is_built_in': 1,
+          'sort_order': 0,
+          'default_location_id': 'loc_fridge',
+          ...meta(seededAt, 1),
+        });
+        // A built-in renamed by the user: a real revision, kept.
+        insert('locations', {
+          'id': 'loc_cellar',
+          'name': 'Garage',
+          'is_built_in': 1,
+          'sort_order': 3,
+          ...meta(seededAt + 100, 2),
+        });
+        // A user location with sync_version 1: not a built-in, untouched.
+        insert('locations', {
+          'id': 'loc_user',
+          'name': 'Shelf',
+          'is_built_in': 0,
+          'sort_order': 9,
+          ...meta(seededAt + 5, 1),
+        });
+        // Status rules: one untouched, one whose threshold only was changed
+        // (stamped by v4), one renamed.
+        insert('status_rules', {
+          'id': BuiltInStatusRuleIds.fresh,
+          'status_key': 'fresh',
+          'name': 'Fresh',
+          'threshold_days': 0,
+          'is_built_in': 1,
+          'sort_order': 0,
+          ...meta(seededAt, 1),
+        });
+        insert('status_rules', {
+          'id': BuiltInStatusRuleIds.expiring,
+          'status_key': 'expiring',
+          'name': 'Expiring',
+          'threshold_days': 7,
+          'is_built_in': 1,
+          'sort_order': 1,
+          ...meta(seededAt + 200, 3),
+        });
+        insert('status_rules', {
+          'id': BuiltInStatusRuleIds.expired,
+          'status_key': 'expired',
+          'name': 'Scaduto',
+          'threshold_days': 0,
+          'is_built_in': 1,
+          'sort_order': 2,
+          ...meta(seededAt + 300, 2),
+        });
+        insert('product_items', {
+          'id': 'p1',
+          'name': 'Yogurt',
+          'category_id': 'cat_dairy',
+          'location_id': 'loc_fridge',
+          'quantity': 2.0,
+          'unit': 'pcs',
+          'added_at': seededAt,
+          ...meta(seededAt + 10, 1),
+        });
+        insert('app_settings', {
+          'id': 1,
+          'expiring_threshold_days': 11,
+          'device_id': v4DeviceId,
+          'backup_destination': 'drive',
+          'drive_backup_folder_id': 'folder-1',
+          'google_account_email': 'me@example.com',
+        });
+      } finally {
+        raw.close();
+      }
+    }
+
+    Future<AppDatabase> openUpgradedV4() async {
+      final db = openFileDatabase(v4Path());
+      await db.appSettingsDao.findSettings();
+      return db;
+    }
+
+    Future<Map<String, Object?>> metaOf(
+      AppDatabase db,
+      String table,
+      String id,
+    ) async {
+      final row = await db
+          .customSelect(
+            'SELECT updated_at, sync_version, source_device_id '
+            'FROM $table WHERE id = ?',
+            variables: [Variable<String>(id)],
+          )
+          .getSingle();
+      return row.data;
+    }
+
+    Map<String, Object?> builtInMeta() => {
+      'updated_at': kBuiltInRevision,
+      'sync_version': 1,
+      'source_device_id': kBuiltInSourceDeviceId,
+    };
+
+    Future<List<Map<String, Object?>>> schemaOf(AppDatabase db) async {
+      final rows = await db
+          .customSelect(
+            'SELECT type, name, tbl_name, sql FROM sqlite_master '
+            "WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+          )
+          .get();
+      return [for (final row in rows) row.data];
+    }
+
+    test('the fixture really is at schema version 4', () {
+      createV4Database();
+
+      final raw = sqlite3.open(v4Path());
+      addTearDown(raw.close);
+
+      expect(raw.select('PRAGMA user_version').single['user_version'], 4);
+      expect(
+        raw
+            .select(
+              "SELECT name FROM sqlite_master WHERE name = 'sync_state' "
+              "OR type = 'trigger'",
+            )
+            .length,
+        0,
+      );
+    });
+
+    test('creates sync_state as never synced and not a member', () async {
+      createV4Database();
+      final db = await openUpgradedV4();
+      addTearDown(db.close);
+
+      final state = await db.syncStateDao.read();
+      expect(state.localChangeSeq, 0);
+      expect(state.lastSyncedSeq, SyncState.neverSynced);
+      expect(state.lastSeenVersion, isNull);
+      expect(state.pantryFileId, isNull);
+      expect(state.pantryId, isNull);
+      expect(state.lastSyncAt, isNull);
+      expect(state.lastFullSyncAt, isNull);
+    });
+
+    test(
+      'normalizes the untouched built-ins and keeps modified ones',
+      () async {
+        createV4Database();
+        final db = await openUpgradedV4();
+        addTearDown(db.close);
+
+        expect(await metaOf(db, 'locations', 'loc_fridge'), builtInMeta());
+        expect(await metaOf(db, 'categories', 'cat_dairy'), builtInMeta());
+        expect(await metaOf(db, 'locations', 'loc_cellar'), {
+          'updated_at': seededAt + 100,
+          'sync_version': 2,
+          'source_device_id': v4DeviceId,
+        });
+        expect((await db.locationsDao.findById('loc_cellar'))!.name, 'Garage');
+        expect(
+          (await db.categoriesDao.findById('cat_dairy'))!.defaultLocationId,
+          'loc_fridge',
+        );
+        // User rows are never normalized, whatever their sync_version.
+        expect(await metaOf(db, 'locations', 'loc_user'), {
+          'updated_at': seededAt + 5,
+          'sync_version': 1,
+          'source_device_id': v4DeviceId,
+        });
+        expect(await metaOf(db, 'product_items', 'p1'), {
+          'updated_at': seededAt + 10,
+          'sync_version': 1,
+          'source_device_id': v4DeviceId,
+        });
+        // Built-ins v4 never had are seeded on open, already normalized.
+        expect(await metaOf(db, 'locations', 'loc_freezer'), builtInMeta());
+      },
+    );
+
+    test('normalizes status rules by content, keeping the threshold', () async {
+      createV4Database();
+      final db = await openUpgradedV4();
+      addTearDown(db.close);
+
+      expect(
+        await metaOf(db, 'status_rules', BuiltInStatusRuleIds.fresh),
+        builtInMeta(),
+      );
+      expect(
+        await metaOf(db, 'status_rules', BuiltInStatusRuleIds.expiring),
+        builtInMeta(),
+        reason: 'only the per-device threshold had changed',
+      );
+      expect(
+        (await db.statusRulesDao.findByStatusKey('expiring'))!.thresholdDays,
+        7,
+      );
+      expect(await metaOf(db, 'status_rules', BuiltInStatusRuleIds.expired), {
+        'updated_at': seededAt + 300,
+        'sync_version': 2,
+        'source_device_id': v4DeviceId,
+      }, reason: 'a renamed rule is a real revision');
+    });
+
+    test(
+      'creates the capture triggers, and the upgrade counts nothing',
+      () async {
+        createV4Database();
+        final db = await openUpgradedV4();
+        addTearDown(db.close);
+
+        expect((await db.syncStateDao.read()).localChangeSeq, 0);
+        await db.productItemsDao.insertItem(
+          ProductItemsCompanion.insert(
+            id: 'p2',
+            name: 'Milk',
+            categoryId: 'cat_dairy',
+            locationId: 'loc_fridge',
+            addedAt: DateTime(2026, 12, 13),
+            updatedAt: DateTime(2026, 12, 13),
+            sourceDeviceId: 'ignored',
+          ),
+          deviceId: v4DeviceId,
+        );
+        expect((await db.syncStateDao.read()).localChangeSeq, 1);
+      },
+    );
+
+    test('leaves the schema identical to a fresh install', () async {
+      createV4Database();
+      final upgraded = await openUpgradedV4();
+      addTearDown(upgraded.close);
+      final fresh = openFileDatabase(p.join(dir.path, 'fresh.sqlite'));
+      addTearDown(fresh.close);
+      await fresh.appSettingsDao.ensureSettings();
+
+      expect(await schemaOf(upgraded), await schemaOf(fresh));
+    });
+
+    test('keeps the settings and reports no FK violation', () async {
+      createV4Database();
+      final db = await openUpgradedV4();
+      addTearDown(db.close);
+
+      final settings = await db.appSettingsDao.findSettings();
+      expect(settings!.deviceId, v4DeviceId);
+      expect(settings.backupDestination, 'drive');
+      expect(settings.driveBackupFolderId, 'folder-1');
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), kSchemaVersion);
+      expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    });
+
+    test('is idempotent across a close and reopen', () async {
+      createV4Database();
+      final first = await openUpgradedV4();
+      final schema = await schemaOf(first);
+      await first.close();
+
+      final second = await openUpgradedV4();
+      addTearDown(second.close);
+
+      expect(await schemaOf(second), schema);
+      expect((await second.syncStateDao.read()).localChangeSeq, 0);
+      expect(await metaOf(second, 'locations', 'loc_fridge'), builtInMeta());
+    });
+
+    test(
+      'a v1 database reaches v5 with triggers and normalized built-ins',
+      () async {
+        createV1Database();
+        final db = await openUpgraded();
+        addTearDown(db.close);
+
+        final triggers = await db
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE type = 'trigger'",
+            )
+            .get();
+        expect(triggers, hasLength(syncCapturedTables.length * 2));
+        expect(await metaOf(db, 'locations', 'loc_fridge'), builtInMeta());
+        expect(
+          (await db.syncStateDao.read()).lastSyncedSeq,
+          SyncState.neverSynced,
+        );
+      },
+    );
   });
 }

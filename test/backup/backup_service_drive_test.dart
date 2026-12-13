@@ -5,6 +5,7 @@ import 'package:open_fridge_manager/data/backup/backup_failure_reason.dart';
 import 'package:open_fridge_manager/data/backup/backup_service.dart';
 import 'package:open_fridge_manager/data/backup/drive_backup_storage_client.dart';
 import 'package:open_fridge_manager/data/db/app_database.dart';
+import 'package:open_fridge_manager/data/db/migrations/schema_migrations.dart';
 import 'package:path/path.dart' as p;
 
 import 'backup_test_support.dart';
@@ -70,7 +71,10 @@ void main() {
 
       expect(result.isSuccess, isTrue, reason: '${result.failureOrNull}');
       final uploaded = server.childrenOf(folder.id).single;
-      expect(uploaded.name, 'ofm-20260813T091500Z-v4-deviceab.sqlite');
+      expect(
+        uploaded.name,
+        'ofm-20260813T091500Z-v$kSchemaVersion-deviceab.sqlite',
+      );
       final copyPath = p.join(dir.path, 'copy.sqlite');
       File(copyPath).writeAsBytesSync(uploaded.bytes);
       final copy = openFileDatabase(copyPath);
@@ -103,8 +107,8 @@ void main() {
 
       final names = server.childrenOf(folder.id).map((f) => f.name).toSet();
       expect(names, {
-        'ofm-20260813T090200Z-v4-deviceab.sqlite',
-        'ofm-20260813T090300Z-v4-deviceab.sqlite',
+        'ofm-20260813T090200Z-v$kSchemaVersion-deviceab.sqlite',
+        'ofm-20260813T090300Z-v$kSchemaVersion-deviceab.sqlite',
         copy.name,
         notes.name,
       });

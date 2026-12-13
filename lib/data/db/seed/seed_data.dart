@@ -2,9 +2,12 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../sync_write.dart';
+import '../tables/sync_state.dart';
+import 'builtin_ids.dart';
 import 'builtin_taxonomies.dart';
 
-/// Populates the built-in taxonomies and the settings singleton.
+/// Populates the built-in taxonomies and the two singletons (`app_settings`
+/// and `sync_state`).
 ///
 /// # Idempotency
 ///
@@ -21,24 +24,24 @@ import 'builtin_taxonomies.dart';
 /// job for an explicit migration step that can be reasoned about, not for a
 /// blanket overwrite on open.
 ///
-/// # Sync metadata
+/// # Sync metadata (ADR-11, D5)
 ///
-/// The taxonomy rows get their metadata from `syncInsertable`, the same single
-/// definition local inserts use, with the seed's own timestamp and device.
-/// Those values are what ADR-11 (D5) replaces with the built-in revision and
-/// the `builtin` sentinel device in task C3, together with the migration that
-/// normalizes already seeded rows; until then the seed keeps its historical
-/// values so fresh and upgraded installs stay identical.
+/// The taxonomy rows get their metadata from `syncInsertable`, the single
+/// definition local inserts use, but with the **built-in revision** as
+/// `updated_at` ([builtInRevisionTimestamp], i.e. `R` unix seconds) and the
+/// [kBuiltInSourceDeviceId] sentinel as `source_device_id` — not the seed's
+/// wall clock and device. Two installations seeded months apart therefore hold
+/// identical built-in rows, and a rename made on an older installation is not
+/// beaten by the untouched "Fridge" of a newer one. Rows seeded before this
+/// rule are normalized by the v4→v5 migration.
+///
+/// [deviceId] is only used to create the settings row when it is missing.
 ///
 /// The whole seed runs inside a single transaction so a crash midway cannot
 /// leave a partially seeded database (e.g. locations present but no fallback
 /// category, which would make every product insert fail its foreign key).
-Future<void> seedBuiltInData(
-  AppDatabase db, {
-  required String deviceId,
-  DateTime? now,
-}) async {
-  final timestamp = now ?? DateTime.now();
+Future<void> seedBuiltInData(AppDatabase db, {required String deviceId}) async {
+  final updatedAt = builtInRevisionTimestamp;
 
   await db.transaction(() async {
     await db.batch((batch) {
@@ -52,8 +55,8 @@ Future<void> seedBuiltInData(
               isBuiltIn: const Value(true),
               sortOrder: Value(location.sortOrder),
             ),
-            updatedAt: timestamp,
-            deviceId: deviceId,
+            updatedAt: updatedAt,
+            deviceId: kBuiltInSourceDeviceId,
           ),
       ], mode: InsertMode.insertOrIgnore);
 
@@ -68,8 +71,8 @@ Future<void> seedBuiltInData(
               sortOrder: Value(category.sortOrder),
               defaultLocationId: Value(category.defaultLocationId),
             ),
-            updatedAt: timestamp,
-            deviceId: deviceId,
+            updatedAt: updatedAt,
+            deviceId: kBuiltInSourceDeviceId,
           ),
       ], mode: InsertMode.insertOrIgnore);
 
@@ -84,14 +87,20 @@ Future<void> seedBuiltInData(
               isBuiltIn: const Value(true),
               sortOrder: Value(rule.sortOrder),
             ),
-            updatedAt: timestamp,
-            deviceId: deviceId,
+            updatedAt: updatedAt,
+            deviceId: kBuiltInSourceDeviceId,
           ),
       ], mode: InsertMode.insertOrIgnore);
 
       batch.insert(
         db.appSettings,
         AppSettingsCompanion.insert(deviceId: deviceId),
+        mode: InsertMode.insertOrIgnore,
+      );
+
+      batch.insert(
+        db.syncState,
+        const SyncStateCompanion(id: Value(SyncState.singletonId)),
         mode: InsertMode.insertOrIgnore,
       );
     });

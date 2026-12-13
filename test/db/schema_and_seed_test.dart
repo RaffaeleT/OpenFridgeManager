@@ -232,8 +232,8 @@ void main() {
     test('is idempotent: re-running it does not duplicate rows', () async {
       final before = await db.locationsDao.getAll();
 
-      await seedBuiltInData(db, deviceId: 'another-device', now: testNow);
-      await seedBuiltInData(db, deviceId: 'another-device', now: testNow);
+      await seedBuiltInData(db, deviceId: 'another-device');
+      await seedBuiltInData(db, deviceId: 'another-device');
 
       final after = await db.locationsDao.getAll();
       expect(after.length, before.length);
@@ -254,7 +254,7 @@ void main() {
       );
 
       // The seed runs again (e.g. on the next app launch).
-      await seedBuiltInData(db, deviceId: 'test-device', now: testNow);
+      await seedBuiltInData(db, deviceId: 'test-device');
 
       final cellar = await db.locationsDao.findById(BuiltInLocationIds.cellar);
       expect(
@@ -265,7 +265,7 @@ void main() {
     });
 
     test('does not create a second settings row', () async {
-      await seedBuiltInData(db, deviceId: 'another-device', now: testNow);
+      await seedBuiltInData(db, deviceId: 'another-device');
 
       final rows = await db
           .customSelect('SELECT COUNT(*) AS c FROM app_settings')
