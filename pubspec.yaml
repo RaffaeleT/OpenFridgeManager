@@ -89,6 +89,15 @@ dependencies:
   # contrast/threshold) is expected to reuse it for the same crop-and-encode
   # need in production code, not just in this test harness.
   image: ^4.9.1
+  # Google authentication and Drive authorization (ADR-11, C1). 7.x split
+  # authentication from authorization: `authorizationClient` hands out the
+  # Bearer headers directly, so `extension_google_sign_in_as_googleapis_auth`
+  # (built on the removed `authHeaders`) is deliberately not used.
+  google_sign_in: ^7.2.0
+  # Direct dependency of `lib/data/google/`: the authorized `http.BaseClient`
+  # that asks for fresh headers on every request. Present transitively
+  # (openfoodfacts), declared because it is imported directly.
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:
