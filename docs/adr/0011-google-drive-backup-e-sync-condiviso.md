@@ -1,8 +1,8 @@
 # ADR-11: Google Drive come seconda destinazione di backup e trasporto della dispensa condivisa
 
 **Date**: 2026-12-13
-**Status**: proposed
-**Supersedes (parzialmente, solo all'accettazione)**:
+**Status**: accepted (2026-12-13)
+**Supersedes (parzialmente)**:
 
 | ADR | Cosa cambia | Cosa resta in vigore |
 |---|---|---|
@@ -489,19 +489,24 @@ membro; join con Unisci e con Sostituisci; built-in rinominata su un dispositivo
 e intatta su uno installato dopo. In ciascuno si verifica che lo stato finale sia
 identico su tutti i dispositivi e che dopo la convergenza nessuno carichi più.
 
-## Domande aperte per l'accettazione
+## Decisioni all'accettazione (2026-12-13)
 
-1. Il modello a file unico al posto dei log per dispositivo (D3), e l'ordine
-   P1, P2, P3 con lo spike S0 (chi lo esegue: servono due account e due
-   telefoni).
-2. Pubblicare la schermata di consenso *In production* (D2, D8).
-3. Unisci/Sostituisci sempre chiesto quando ci sono dati locali, senza default
-   (D6).
-4. "Il restore riporta indietro il dispositivo, non la dispensa" (D7); serve
-   in futuro un "ripristina e propaga"?
-5. La soglia "in scadenza" resta per dispositivo, o va condivisa?
-6. Un solo account Google per installazione; una sola destinazione di backup
-   alla volta; retention locale dei tombstone a 90 giorni.
+L'utente ha approvato l'ADR nel suo insieme, con queste risposte alle domande
+aperte:
+
+1. Modello a file unico (D3), ordine P1, P2, P3 e protocollo dello spike S0:
+   approvati. Lo spike S0 richiede due account e due telefoni fisici e va
+   eseguito dall'utente; resta da fissare quando.
+2. Schermata di consenso pubblicata *In production* (D2, D8): approvata.
+3. Unisci/Sostituisci sempre chiesto quando ci sono dati locali, senza
+   default (D6): approvato.
+4. "Il restore riporta indietro il dispositivo, non la dispensa" (D7):
+   approvato con l'ADR; "ripristina e propaga" resta un TODO.
+5. La soglia "in scadenza" resta **per dispositivo**: non entra nel payload
+   condiviso.
+6. Un solo account Google per installazione: confermato. Una sola
+   destinazione di backup alla volta e retention locale dei tombstone a 90
+   giorni: approvate con l'ADR.
 
 ## Consequences
 
