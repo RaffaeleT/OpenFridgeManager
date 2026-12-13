@@ -50,35 +50,63 @@ fallisce con un errore 403 di API disabilitata.
 
 ## 3. Configurare la schermata di consenso OAuth
 
-1. *APIs & Services* → *OAuth consent screen*.
-2. Tipo **External** (a meno che non si stia pubblicando dentro una
-   organizzazione Google Workspace).
-3. Compilare nome dell'app, email di supporto ed email di contatto.
-4. Alla voce *Scopes*, aggiungere **solo**:
+Nella console attuale la schermata di consenso e i client OAuth stanno sotto
+**Google Auth Platform** (menu di navigazione → *Google Auth Platform*, oppure
+*APIs & Services* → *OAuth consent screen*, che porta lì). Il menu a sinistra ha
+le voci *Overview*, *Branding*, *Audience*, *Clients*, *Data Access*,
+*Verification Center*. I nomi esatti possono cambiare leggermente fra una
+versione e l'altra della console.
+
+1. **Prima configurazione.** Se il progetto non ha ancora una configurazione,
+   *Overview* mostra *Get started*. La procedura guidata chiede, in ordine:
+   - *App Information*: nome dell'app (quello che l'utente vede nel consenso,
+     es. "Open Fridge Manager") ed email di supporto;
+   - *Audience*: **External** (Internal è disponibile solo dentro
+     un'organizzazione Google Workspace e limita l'app ai suoi utenti);
+   - *Contact Information*: un'email per le comunicazioni di Google;
+   - *Finish*: accettare la policy sui dati utente, poi *Create*.
+2. **Scope** → *Data Access* → *Add or remove scopes*. Filtrare per `drive.file`
+   e selezionare **solo**:
 
    ```
    https://www.googleapis.com/auth/drive.file
    ```
 
-   Dà accesso ai soli file creati o aperti dall'app, e a nient'altro del Drive
-   dell'utente. È uno scope **non sensibile**: non richiede la verifica di
-   Google. I backup restano visibili all'utente nel proprio Drive (a
-   differenza di `drive.appdata`, che li nasconderebbe).
-5. **Pubblicare l'app: *Publishing status* → *In production*.** È la scelta
-   approvata in ADR-11 (D2). Con l'app in stato *Testing* i token di refresh
+   poi *Update* e *Save*. Se lo scope non compare nella lista, la Drive API non
+   è abilitata (§2). Dà accesso ai soli file creati o aperti dall'app, e a
+   nient'altro del Drive dell'utente. È uno scope **non sensibile**: finisce
+   fra i *non-sensitive scopes* e non richiede la verifica di Google. I backup
+   restano visibili all'utente nel proprio Drive (a differenza di
+   `drive.appdata`, che li nasconderebbe).
+
+   L'app in realtà chiede lo scope a runtime; registrarlo qui serve a
+   dichiararlo nella schermata di consenso.
+3. **Pubblicazione** → *Audience* → *Publishing status* mostra *Testing*:
+   premere **Publish app** e confermare. Lo stato diventa *In production*. È la
+   scelta approvata in ADR-11 (D2). Con l'app in *Testing* i token di refresh
    scadono dopo 7 giorni, anche per `drive.file`, e l'utente dovrebbe
    riconnettersi ogni settimana: inaccettabile per un backup automatico. Con
    soli scope non sensibili la pubblicazione non richiede la verifica di
-   Google. Che il token resti ottenibile in silenzio dopo 8 giorni va
-   confermato nello spike S0.1 di ADR-11.
+   Google; la console può comunque mostrare un avviso sulla verifica, che per
+   questo caso si può ignorare. Che il token resti ottenibile in silenzio dopo
+   8 giorni va confermato nello spike S0.1 di ADR-11.
+
+   Finché resta in *Testing*, solo gli account elencati in *Audience* → *Test
+   users* possono accedere: se si vuole provare prima di pubblicare, aggiungere
+   lì gli account dei telefoni di prova.
 
 ## 4. Creare gli OAuth client Android
 
-1. *APIs & Services* → *Credentials* → *Create Credentials* → *OAuth client ID*.
+1. *Google Auth Platform* → *Clients* → *Create client* (equivalente:
+   *APIs & Services* → *Credentials* → *Create credentials* → *OAuth client ID*).
 2. *Application type*: **Android**.
-3. *Package name*: `com.raffaeleturra.openfridgemanager`.
-4. *SHA-1 certificate fingerprint*: l'impronta della chiave con cui l'APK viene
+3. *Name*: libero, ma conviene che dica quale chiave rappresenta (es. "Android
+   debug", "Android release").
+4. *Package name*: `com.raffaeleturra.openfridgemanager`.
+5. *SHA-1 certificate fingerprint*: l'impronta della chiave con cui l'APK viene
    firmato (vedi §5).
+6. *Create*. Lasciare vuote le opzioni facoltative (custom URI scheme, App
+   Check/verifica della proprietà dell'app).
 
 Serve **un OAuth client per ogni SHA-1**: uno per la chiave di debug, uno per
 quella di release (quella di `android/key.properties`, vedi
@@ -149,10 +177,11 @@ keytool -list -v -alias <alias-della-chiave> -keystore <percorso-del-keystore.jk
 `serverClientId must be provided on Android`. Va quindi creato un client di tipo
 **Web**, anche se l'app non ha alcun backend:
 
-1. *APIs & Services* → *Credentials* → *Create Credentials* → *OAuth client ID*.
-2. *Application type*: **Web application**. Il nome è libero; non servono
-   origini né redirect URI autorizzati.
-3. Copiare il *Client ID* (`...apps.googleusercontent.com`).
+1. *Google Auth Platform* → *Clients* → *Create client*.
+2. *Application type*: **Web application**. Il nome è libero; lasciare vuoti
+   *Authorized JavaScript origins* e *Authorized redirect URIs*.
+3. *Create*, poi copiare il *Client ID* (`...apps.googleusercontent.com`). Il
+   *client secret* che la console mostra non serve e non va messo nell'app.
 
 L'id si passa **a build time**:
 
