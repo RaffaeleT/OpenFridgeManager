@@ -11,6 +11,12 @@ abstract interface class CategoriesRepository {
   /// Watches the active categories, ordered for display.
   Stream<List<ProductCategory>> watchAll();
 
+  /// Watches every category, deleted ones included, ordered for display.
+  ///
+  /// For resolving the category of a product, which may be a deleted one
+  /// after a sync (ADR-11, D3); never to offer a choice.
+  Stream<List<ProductCategory>> watchAllIncludingDeleted();
+
   /// Returns the active category with [id], if any.
   Future<ProductCategory?> findById(String id);
 

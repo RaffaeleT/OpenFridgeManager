@@ -976,4 +976,17 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get backupRestoreConfirmShared =>
       'Sei in una dispensa condivisa: il ripristino riporta indietro il dispositivo, non la dispensa. La sincronizzazione successiva riporta le versioni più recenti della dispensa, e gli elementi ripristinati che la dispensa non ha mai visto vengono condivisi.';
+
+  @override
+  String taxonomyDeletedName(String name) {
+    return '$name (eliminata)';
+  }
+
+  @override
+  String get detailCategoryDeleted =>
+      'Questa categoria è stata eliminata: scegline un’altra.';
+
+  @override
+  String get detailLocationDeleted =>
+      'Questa posizione è stata eliminata: scegline un’altra.';
 }

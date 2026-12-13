@@ -8,6 +8,7 @@
 /// database.
 library;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:uuid/uuid.dart';
 
 import 'app_database.dart';
@@ -20,6 +21,7 @@ class PreservedDeviceState {
     required this.pantryFileId,
     required this.pantryId,
     required this.lastSyncAt,
+    this.statusThresholds = const <String, int>{},
   });
 
   /// The whole `app_settings` row: destination, retention, automatic backup,
@@ -35,17 +37,29 @@ class PreservedDeviceState {
 
   /// When the device last synced, for the UI.
   final DateTime? lastSyncAt;
+
+  /// `status_rules.threshold_days` per rule id: the "expiring" threshold.
+  ///
+  /// Device configuration, not inventory (decision 5 at the acceptance of
+  /// ADR-11): it lives in a shared table but in a device-local column, which
+  /// neither the sync nor the capture triggers touch. ADR-11 had placed it in
+  /// `app_settings`, which the restore preserves; since it ended up in
+  /// `status_rules`, it is preserved explicitly (C6), or restoring a snapshot
+  /// of another device would silently change this device's threshold.
+  final Map<String, int> statusThresholds;
 }
 
 /// Reads the state of the device from the live database [db].
 Future<PreservedDeviceState> captureDeviceState(AppDatabase db) async {
   final settings = await db.appSettingsDao.ensureSettings();
   final sync = await db.syncStateDao.read();
+  final rules = await db.select(db.statusRules).get();
   return PreservedDeviceState(
     settings: settings,
     pantryFileId: sync.pantryFileId,
     pantryId: sync.pantryId,
     lastSyncAt: sync.lastSyncAt,
+    statusThresholds: {for (final rule in rules) rule.id: rule.thresholdDays},
   );
 }
 
@@ -95,5 +109,15 @@ Future<void> reinstateDeviceState(
       pantryId: state.pantryId,
       lastSyncAt: state.lastSyncAt,
     );
+    // Only the device-local column, without a stamp: like
+    // `StatusRulesDao.updateExpiringThreshold`, this is not a change of the
+    // shared row, and `updated_at` staying put keeps the capture trigger
+    // quiet. A rule the snapshot lacks is left to the seed's default.
+    for (final MapEntry(key: id, value: days)
+        in state.statusThresholds.entries) {
+      await (db.update(db.statusRules)..where((t) => t.id.equals(id))).write(
+        StatusRulesCompanion(thresholdDays: Value(days)),
+      );
+    }
   });
 }

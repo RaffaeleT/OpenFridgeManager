@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/inventory_query_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/taxonomy_labels.dart';
 import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/product_list_tile.dart';
 import '../settings/settings_providers.dart';
@@ -25,8 +26,12 @@ class InventoryPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final filter = ref.watch(inventoryFilterProvider);
     final inventoryAsync = ref.watch(watchInventoryProvider);
-    final locationsAsync = ref.watch(watchLocationsProvider);
-    final categoriesAsync = ref.watch(watchCategoriesProvider);
+    // Deleted rows included, for lookups and for the filters: after a sync a
+    // live product may sit in a category or location another member deleted
+    // (ADR-11, D3). It stays listed, and its deleted category or location
+    // stays filterable, marked as deleted.
+    final locationsAsync = ref.watch(watchLocationsIncludingDeletedProvider);
+    final categoriesAsync = ref.watch(watchCategoriesIncludingDeletedProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navInventory)),
@@ -35,9 +40,31 @@ class InventoryPage extends ConsumerWidget {
         error: (error, stackTrace) =>
             Center(child: Text(l10n.inventoryErrorLoading)),
         data: (entries) {
-          final locations = locationsAsync.value ?? const <StorageLocation>[];
-          final categories = categoriesAsync.value ?? const <ProductCategory>[];
-          final locationsById = {for (final loc in locations) loc.id: loc};
+          final allLocations =
+              locationsAsync.value ?? const <StorageLocation>[];
+          final allCategories =
+              categoriesAsync.value ?? const <ProductCategory>[];
+          final locationsById = {for (final loc in allLocations) loc.id: loc};
+          // A deleted row is offered as a filter only while a product still
+          // uses it, or while it is the active filter (set from Overview).
+          final usedLocations = {
+            for (final entry in entries) entry.item.locationId,
+            ?filter.locationId,
+          };
+          final usedCategories = {
+            for (final entry in entries) entry.item.categoryId,
+            ?filter.categoryId,
+          };
+          final locations = [
+            for (final location in allLocations)
+              if (!location.isDeleted || usedLocations.contains(location.id))
+                location,
+          ];
+          final categories = [
+            for (final category in allCategories)
+              if (!category.isDeleted || usedCategories.contains(category.id))
+                category,
+          ];
 
           final filtered =
               entries.where((entry) {
@@ -150,7 +177,7 @@ class _FilterBar extends ConsumerWidget {
               for (final location in locations)
                 DropdownMenuEntry<String?>(
                   value: location.id,
-                  label: location.name,
+                  label: locationLabel(l10n, location),
                 ),
             ],
             onSelected: notifier.setLocation,
@@ -184,7 +211,7 @@ class _FilterBar extends ConsumerWidget {
               for (final category in categories)
                 DropdownMenuEntry<String?>(
                   value: category.id,
-                  label: category.name,
+                  label: categoryLabel(l10n, category),
                 ),
             ],
             onSelected: notifier.setCategory,

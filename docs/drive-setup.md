@@ -215,6 +215,10 @@ OAuth sono valutate sulla firma dell'APK installato.
    la destinazione resta Google Drive (ADR-11, D7: il restore non riporta le
    impostazioni del dispositivo).
 
+La prova completa a due telefoni (stesso account, account diversi, assenza di
+UI di Google non richiesta, backup e ripristino con la dispensa) è in
+[`drive-checklist.md`](drive-checklist.md).
+
 ## 8. Usare la dispensa condivisa
 
 Con la configurazione sopra, in Impostazioni compare la sezione
@@ -291,6 +295,7 @@ si applica. L'esito sarà registrato come emendamento di ADR-11.
 | Funzionava, ha smesso dopo circa una settimana | App rimasta in *Testing*: i token di refresh scadono dopo 7 giorni. Pubblicarla *In production*. |
 | Funziona in debug ma non in release | Manca il client Android con lo SHA-1 della chiave di release, oppure un problema R8 visibile solo in release. |
 | Smette di funzionare dopo la pubblicazione su Play | Play App Signing rifirma l'APK: registrare anche lo SHA-1 mostrato da Play Console. |
+| Su un telefono con più account Google compare *Riconnetti* dopo ogni riavvio dell'app | Backup e sync automatici chiedono il token senza indicare l'account, per non mostrare mai UI di Google in background (ADR-11, E9); se il sistema non sa quale account usare risponde "non autorizzato". Annotarlo: è il passo 14 di [`drive-checklist.md`](drive-checklist.md). |
 
 ## Riferimenti
 

@@ -1,7 +1,8 @@
 # ADR-11: Google Drive come seconda destinazione di backup e trasporto della dispensa condivisa
 
 **Date**: 2026-12-13
-**Status**: accepted (2026-12-13)
+**Status**: accepted (2026-12-13); emendato dall'implementazione (C1–C6,
+2026-12-13): vedi [Emendamenti dall'implementazione](#emendamenti-dallimplementazione-c1c6-2026-12-13)
 **Supersedes (parzialmente)**:
 
 | ADR | Cosa cambia | Cosa resta in vigore |
@@ -59,6 +60,9 @@ con OAuth.
 | `File.version` di Drive è monotono e riflette ogni modifica lato server | verificato (doc API) | `googleapis` 16.0.0, `drive/v3.dart` |
 | Drive v3 non offre update condizionale (compare-and-swap) | parziale: il client `googleapis` 16 non espone `If-Match` né etag | idem |
 | `google_sign_in_android` 7.2.16 senza `google-services.json` richiede `serverClientId` (client **Web**) | verificato | sorgente e README del plugin |
+| `attemptLightweightAuthentication` può mostrare il foglio di scelta account (Android) | **verificato** (C6) | sorgente di `google_sign_in_android` 7.2.20 (versione nel lockfile): se l'auto-selezione non trova credenziali ripete la richiesta senza filtro e senza auto-selezione |
+| `authorizationForScopes` non mostra mai UI | **verificato** (C6) | idem, `GoogleSignInPlugin.kt`: con `promptIfUnauthorized: false` una risoluzione necessaria diventa `null` |
+| `authorizationForScopes` *senza account* restituisce il token su un telefono con più account Google | **non confermato** | prova manuale, `docs/drive-checklist.md` passo 14 |
 | `drive.file`/`drive.appdata` non sensibili, `drive` restricted, *Testing* = scadenza a 7 giorni | documentato | ricerca sulla documentazione Google |
 | Picker per app native: solo flusso browser (`trigger_onepick=true`), solo `drive.file` | documentato | idem |
 | Un grant `drive.file` vale per tutti i dispositivi dello stesso account e progetto | **inferenza** | da verificare in S0.1 |
@@ -110,6 +114,7 @@ il motore di sync è progettato per funzionare identico in tutti e tre i casi.
   fallimento, e la UI invita a riconnettersi.
 - **Trasferimento**: upload resumable e download in streaming, riusando quasi
   alla lettera `7ff1369:lib/data/drive/googleapis_drive_client.dart`.
+  *Emendato (E3): REST diretto con `http`, non `googleapis`.*
 - **Scope**: `drive.file`, chiesto in modo incrementale quando l'utente sceglie
   Drive. Non `drive.appdata`: i backup restano **visibili** (il principio di
   ADR-05), e `drive.file` vede solo i file creati dall'app, quindi la retention
@@ -271,6 +276,8 @@ dispositivo che perde la corsa e non si sincronizza mai più.
   escluso dal payload. `status_rules` contiene solo built-in (il DAO non ha
   insert), quindi `UNIQUE(status_key)` non può confliggere; la soglia "in
   scadenza" effettiva vive però in `app_settings` e resta per dispositivo.
+  *Emendato (E1): vive in `status_rules.threshold_days`, colonna locale al
+  dispositivo.*
 
 ## D4 — Anti-loop
 
@@ -355,6 +362,7 @@ metadati e vincono, come devono.
 - **Invitare**: `permissions.create(role: writer, type: user, emailAddress,
   sendNotificationEmail: true)`; Drive manda la mail. L'app apre anche il
   foglio di condivisione di Android con un codice d'invito (l'id del file).
+  *Emendato (E7): foglio rinviato; "Copia codice" e "Copia link".*
 - **Unirsi**: il file si individua dal codice o da un URL Drive incollato
   (l'app ne estrae l'id) o, con P1, dalla selezione nel Picker. Dopo download e
   validazione:
@@ -477,7 +485,7 @@ requisiti chiusi da questo ADR. Tutto tranne F0 parte dopo l'accettazione.
 | R1 | Stamp monotono in `sync_write.dart` e insert centralizzati, con test (riga "dal futuro", insert) | HIGH | architect / high | nessuna |
 | C2 | `DriveBackupStorageClient`, scelta della destinazione, migrazione `from: 3`, gate dell'auto-backup, `kind` degli errori e `authorizationRequired`, restore che preserva le impostazioni del dispositivo, UI | HIGH | architect / high | C1, F0 |
 | C3 | Motore di sync: migrazione `from: 4` (`sync_state`, trigger, normalizzazione e seed delle built-in), ordine LWW, apply verbatim, ciclo, stub e purge FK-aware, payload e validazione, Unisci/Sostituisci, restore con nuovo `device_id` e cursori azzerati, `SyncTransport` con fake a sovrascrittura, test di convergenza con 2–3 dispositivi simulati | HIGH | architect / xhigh | R1, F0; C2 solo per il numero di schema |
-| C4 | `DriveSyncTransport` (file, `version`, download e upload, permessi) con lo scope deciso da S0 | STANDARD | implementer / medium | C1, C3, S0 |
+| C4 | `DriveSyncTransport` (file, `version`, download e upload, permessi) con lo scope deciso da S0 (*emendato, E4: fatto prima di S0*) | STANDARD | implementer / medium | C1, C3, S0 |
 | C5 | UI di condivisione e `SyncScheduler` (debounce sui cambi locali, al resume, periodico in foreground, verifica a 60 secondi, flush al passaggio in background, pausa durante il restore; nessun job in background, come `BackupScheduler`) | STANDARD | implementer / medium | C2, C4 |
 | C6 | Revisione end-to-end: audit degli invarianti, script di prova manuale a due dispositivi, anti-loop fra backup e sync | HIGH | architect / high | C5 |
 
@@ -508,6 +516,106 @@ aperte:
    destinazione di backup alla volta e retention locale dei tombstone a 90
    giorni: approvate con l'ADR.
 
+## Emendamenti dall'implementazione (C1–C6, 2026-12-13)
+
+Deviazioni dal testo sopra emerse nei task C1–C5 e decisioni prese nella
+revisione C6. Il testo delle sezioni precedenti resta com'era all'accettazione;
+dove non vale più rimanda qui.
+
+**E1 — Soglia "in scadenza" in `status_rules`, non in `app_settings`.** La
+soglia letta dall'app è `status_rules.threshold_days`
+(`app_settings.expiring_threshold_days` non è letta da nessuno). Resta per
+dispositivo (decisione 5) come **colonna locale** (`deviceLocalColumns` in
+`sync_schema.dart`): non è nel file, non entra nell'ordine LWW, l'applier non la
+scrive mai su una riga esistente, cambiarla non timbra i metadati e il trigger
+di cattura la ignora (`NEW.updated_at IS NOT OLD.updated_at`, raffinamento di
+D4.2). Conseguenza decisa in C6: il restore la **preserva** come le
+impostazioni (`PreservedDeviceState.statusThresholds`), perché D7 esclude dal
+ripristino la configurazione del dispositivo; prima di C6 la prendeva dallo
+snapshot.
+
+**E2 — `+1` è un secondo; nomi degli helper.** drift salva i `DateTime` in
+secondi unix, quindi lo stamp `MAX(:now, updated_at + 1)` avanza di un secondo,
+e gli helper rifiutano la codifica testuale. Gli insert centralizzati si
+chiamano `syncInsertable` (anche per il seed) e `insertSyncRow`. In C6
+`stampSyncMetadata`, `softDeleteRow` e `restoreRow` ricavano il nome SQL dalla
+tabella (`TableInfo` di una tabella `SyncColumns`) invece di riceverlo a parte,
+e `userColumnsOf` rifiuta un `deleted_at` in un companion di update: il
+tombstone cambia solo con soft delete e restore.
+
+**E3 — REST con `http`, non `googleapis`.** Backup e dispensa chiamano Drive v3
+direttamente: `AuthorizedHttpClient` ripete un 401 solo per richieste
+riproducibili, che `googleapis` non usa; gli header restano raggiungibili;
+nessuna dipendenza nuova. `DriveHttpException` e `isNetworkError` sono comuni ai
+due adapter (C4); la classificazione degli errori del backup è invariata.
+
+**E4 — C4 e C5 prima di S0; P2 come opzione di build.** S0 non è ancora stato
+eseguito. Il trasporto e la UI usano `drive.file`; P2 è disponibile solo come
+opzione di compilazione `--dart-define=SYNC_DRIVE_SCOPE=full`, **spenta per
+default**, che chiede `drive` per le sole operazioni della dispensa (il backup
+resta su `drive.file`). P1 (Picker) non è implementato. **La scelta fra P1, P2
+e P3 resta aperta** e va registrata dopo S0. Con P2 la cartella
+`Open Fridge Manager` può essere creata dalla dispensa con un token `drive`;
+che `drive.file` la veda poi per il backup (stessa app, scope diverso) è
+atteso ma non verificato: `docs/drive-checklist.md`, passo 16.
+
+**E5 — Secondo account con `drive.file`: 404.** Un account invitato che non ha
+creato il file non lo vede con `drive.file` finché non c'è il Picker: l'unione
+fallisce con "dispensa non accessibile" (`notFound`). È il limite atteso di D2,
+documentato in `docs/drive-setup.md`; oggi la condivisione affidabile è fra
+dispositivi dello stesso account.
+
+**E6 — File nel cestino = `notFound`.** Drive continua a servire un file
+cestinato a chi vi aveva accesso; per la dispensa il cestino del proprietario
+vale come eliminazione (D6), quindi `fetchVersion` lo tratta come assente e il
+sync va in pausa con i dati locali intatti.
+
+**E7 — Scheduler e UI (C5).** Debounce 15 s dopo un cambio locale; controllo
+periodico ogni 5 min solo in primo piano; verifica 60 s dopo un upload; al
+ritorno in primo piano un ciclo; al passaggio in background il debounce
+pendente parte subito. Dopo `authorizationRequired` i cicli automatici si
+fermano e il resume riprova al più ogni 15 min, finché l'utente non agisce.
+Nessun job in background. Il foglio di condivisione di Android è rinviato:
+l'invito passa dalla mail di Drive e da "Copia codice"/"Copia link".
+
+**E8 — Race residua sul purge.** Un membro purga un tombstone solo se la
+versione del file appena letta lo contiene con la stessa chiave, solo in un
+ciclo senza upload e non se l'ha appena applicato (deve averlo visto in due
+letture). Resta una finestra: un altro dispositivo che carica un file calcolato
+su una lettura precedente in cui il tombstone non c'era (e che non ha la riga)
+lo toglie dal file proprio mentre questo dispositivo lo purga; un terzo
+dispositivo con la riga ancora viva la farebbe risorgere. Richiede un tombstone
+di oltre 90 giorni entrato nel file da poco e due scritture concorrenti:
+accettato, con la cronologia delle revisioni di Drive come rete.
+
+**E9 — Decisioni della revisione C6.**
+
+- *Nessuna UI di Google in background.* `attemptLightweightAuthentication`
+  non è silenzioso su Android (vedi la tabella di *Cosa è verificato*). I
+  token per backup e sync vengono ora solo da `authorizationForScopes`: legato
+  all'account se c'è stata una connessione nello stesso processo, senza account
+  altrimenti. Rischio accettato in cambio: su un telefono con più account Google
+  la richiesta senza account potrebbe non sapere quale usare e rispondere
+  `null`; si vede come "Riconnetti", non come una finestra inattesa. Da
+  verificare a mano (passo 14 della checklist).
+- *Righe cancellate referenziate (D3).* Home, Inventario, Panoramica e
+  Dettaglio risolvono categorie e posizioni includendo quelle eliminate: un
+  prodotto in una posizione cancellata da un altro membro restava fuori da Home
+  e Inventario (pur contato) e il Dettaglio andava in assert sul dropdown. Ora
+  il prodotto resta visibile con "nome (eliminata)", i filtri offrono la riga
+  eliminata finché un prodotto la usa, e il salvataggio dal Dettaglio impone
+  una categoria e una posizione vive. La scansione non archivia mai un nuovo
+  lotto in una posizione o categoria eliminata (posizione predefinita della
+  categoria, lotto clonato, ultima posizione della sessione).
+- *Purge per chi non è membro: non agganciato.* `purgeLocalTombstones()`
+  esiste ma nessuno lo chiama. Agganciarlo cancellerebbe fisicamente tombstone
+  che possono ancora servire: chi esce da una dispensa, cancella righe e vi
+  rientra con Unisci dopo 90 giorni le vedrebbe risorgere dal file. Il costo di
+  non purgare è lo stato di prima di ADR-11 (ogni consumo lascia un tombstone,
+  qualche centinaio di byte). Se un giorno servirà, va agganciato solo al
+  database, al più una volta al giorno, e non dipendere dalla configurazione
+  Google.
+
 ## Consequences
 
 - (+) Il backup su Drive esiste (I6), off-site per costruzione e visibile
@@ -536,7 +644,10 @@ aperte:
 - (−) Con P2: schermata di app non verificata, tetto di 100 utenti, accesso
   dell'app all'intero Drive dei membri.
 - (−) Dopo F0 cambiare un'impostazione non programma più un backup.
+- (−) La scelta P1/P2/P3 è ancora aperta (E4); fino ad allora la condivisione
+  fra account diversi non funziona con la build di default (E5).
 - TODO: "ripristina e propaga" per riportare indietro la dispensa (HIGH);
+  spike S0 e scelta dello scope (E4);
   compattazione degli stub molto vecchi; opzione "solo Wi-Fi"; avviso per
   timestamp molto nel futuro; rivalutare i log per dispositivo se S0.6 è
   positivo e il volume lo giustifica.

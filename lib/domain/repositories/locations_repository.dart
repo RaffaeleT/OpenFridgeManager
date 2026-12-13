@@ -11,6 +11,12 @@ abstract interface class LocationsRepository {
   /// Watches the active locations, ordered for display.
   Stream<List<StorageLocation>> watchAll();
 
+  /// Watches every location, deleted ones included, ordered for display.
+  ///
+  /// For resolving the location of a product, which may be a deleted one
+  /// after a sync (ADR-11, D3); never to offer a choice.
+  Stream<List<StorageLocation>> watchAllIncludingDeleted();
+
   /// Returns the active location with [id], if any.
   Future<StorageLocation?> findById(String id);
 

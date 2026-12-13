@@ -71,7 +71,10 @@ abstract interface class GoogleAuthService implements AccessTokenSource {
   /// The account known to the plugin right now, or `null`.
   GoogleAccount? get currentAccount;
 
-  /// Silently restores a previous session; `null` when there is none.
+  /// Restores a previous session; `null` when there is none. **May show the
+  /// platform's account picker** (Android): call only from a user action.
+  /// Tokens for background work come from [silentAccessTokenFor], which
+  /// needs no session.
   Future<GoogleAccount?> restoreSession();
 
   /// Like [silentAccessToken], but for [scopes] instead of the default ones.

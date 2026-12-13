@@ -8,7 +8,7 @@ Con questo progetto intendo realizzare un'altra app di fridge management, ma con
 Flutter, storage locale
 UI: Material Design
 > 20260812: prima release su Android
-Sync dei dati su google drive dell'utente
+Backup su una cartella del dispositivo (SAF) o su Google Drive, e dispensa condivisa fra dispositivi e account tramite un file nel Google Drive del proprietario (opzionali, solo con una build configurata: [ADR-11](adr/0011-google-drive-backup-e-sync-condiviso.md), [`drive-setup.md`](drive-setup.md))
 
 # Caratteristiche UX/UI
 - lista stati:
@@ -50,7 +50,7 @@ Sync dei dati su google drive dell'utente
   - altra pagina: elenco filtrabile per location, stato, categoria
   - menu: tramite navigation rail
   - settings: 
-    - impostazioni account google drive, 
+    - backup (cartella del dispositivo o Google Drive) e condivisione della dispensa, 
     - gestione liste stati/categorie/locations
     - autorizzazione a salvare di default i nuovi prodotti in open food facts
   

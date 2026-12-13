@@ -2,9 +2,9 @@
 
 Questa pagina copre **solo** ciò che serve per produrre un `flutter build apk --release` (o `appbundle`) firmato correttamente. Per il setup completo dell'ambiente di sviluppo (Flutter, Android SDK, JDK, emulatore) vedi [`docs/dev-environment.md`](dev-environment.md), in particolare [§7 Firma dell'app](dev-environment.md#7-firma-dellapp-keystore-di-debug-e-di-release).
 
-> **Google Drive (opzionale).** Se vuoi abilitare il backup su Google Drive, la registrazione degli SHA-1 delle chiavi di firma e il `--dart-define=GOOGLE_SERVER_CLIENT_ID` da passare alla build sono descritti in [`docs/drive-setup.md`](drive-setup.md). Senza quella configurazione l'app compila e funziona normalmente con il solo backup SAF.
+> **Google Drive (opzionale).** Il backup su Google Drive e la dispensa condivisa ([ADR-11](adr/0011-google-drive-backup-e-sync-condiviso.md)) richiedono un progetto Google Cloud, la registrazione degli SHA-1 delle chiavi di firma e il `--dart-define=GOOGLE_SERVER_CLIENT_ID` da passare alla build: tutto in [`docs/drive-setup.md`](drive-setup.md). Senza quella configurazione l'app compila e funziona normalmente, con il solo backup SAF e senza la sezione Condivisione.
 
-> **Nessun servizio esterno da configurare per il backup SAF.** Dal refactoring del backup ([ADR-05](adr/0005-backup-saf-cartella-utente.md)) l'app non usa più Google Drive né alcun account: il backup scrive in una cartella che l'utente sceglie sul dispositivo tramite Storage Access Framework. Non esistono più progetto Google Cloud, OAuth client per fingerprint di firma, né dipendenze tra keystore e funzionamento del backup — la firma di release serve ora **solo** alla distribuzione.
+> **Nessun servizio esterno per il backup SAF.** Il backup su una cartella scelta dall'utente tramite Storage Access Framework ([ADR-05](adr/0005-backup-saf-cartella-utente.md)) non usa account né OAuth: per una build **senza** `GOOGLE_SERVER_CLIENT_ID` la firma di release serve solo alla distribuzione.
 
 ## Stato attuale della signing config
 
@@ -20,9 +20,9 @@ Questa pagina copre **solo** ciò che serve per produrre un `flutter build apk -
 
 Questo comportamento è intenzionale: un contributor o una CI che compila solo debug non deve essere bloccato dall'assenza di un keystore di release, ma un build release firmato con la chiave sbagliata **non deve mai passare inosservato**.
 
-## Perché la firma conta, ora che non c'è più Drive
+## Perché la firma conta
 
-Prima di [ADR-05](adr/0005-backup-saf-cartella-utente.md) il fingerprint SHA-1 della chiave di firma era registrato su Google Cloud come client OAuth Android, e una chiave non registrata faceva fallire il login Google — e con esso il backup — **solo nella build di release**. Era l'errore più comune di questo setup, e non esiste più: l'app non ha più alcuna identità presso Google, e il backup su una cartella scelta dall'utente funziona identicamente in debug e in release.
+Con Google Drive abilitato ([ADR-11](adr/0011-google-drive-backup-e-sync-condiviso.md)) il fingerprint SHA-1 di **ogni** chiave che firma un APK installato (debug, release, e quella di Play App Signing) deve essere registrato su Google Cloud come client OAuth Android: una chiave non registrata fa fallire il login Google — e con esso backup su Drive e dispensa condivisa — spesso **solo nella build di release**. È l'errore più comune di questo setup ([`docs/drive-setup.md`](drive-setup.md), *Problemi frequenti*). Il backup su una cartella SAF non ne dipende e funziona identicamente in debug e in release.
 
 Resta ciò che la firma significa per Android e per il Play Store:
 
@@ -94,6 +94,7 @@ Il fingerprint SHA-1 stampato deve coincidere con quello del keystore usato al p
 - [ ] `android/key.properties` presente e corretto (non nel repository)
 - [ ] Build release completata **senza** il warning sulla debug key
 - [ ] Backup e restore provati su un dispositivo **fisico** con l'**APK di release** (non di debug) installato: scelta della cartella, backup manuale, verifica del file con un file manager, restore. Il selettore SAF e la persistenza del grant non sono verificabili in emulatore in modo rappresentativo (vedi [ADR-05](adr/0005-backup-saf-cartella-utente.md))
+- [ ] Solo per build con `GOOGLE_SERVER_CLIENT_ID`: SHA-1 della chiave di release (e di Play App Signing) registrato come client OAuth Android, e prova manuale a due telefoni di [`docs/drive-checklist.md`](drive-checklist.md) superata sull'APK di release
 - [ ] Keystore di release e relative password salvati in un backup sicuro fuori dal repository
 - [ ] `url`/`comment` di `RemoteOffClient.buildUserAgent()` (`lib/data/off/off_client.dart`) aggiornati con l'homepage/contatto reali di questa app, sostituendo i placeholder marcati `TODO(release)` — Open Food Facts può limitare o bloccare le richieste di client non identificati o con dati segnaposto
 

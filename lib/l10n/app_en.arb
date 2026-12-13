@@ -1306,5 +1306,23 @@
   "backupRestoreConfirmShared": "You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.",
   "@backupRestoreConfirmShared": {
     "description": "Restore confirmation: extra paragraph for a pantry member"
+  },
+  "taxonomyDeletedName": "{name} (deleted)",
+  "@taxonomyDeletedName": {
+    "description": "A category or location another member of the shared pantry deleted while a product still uses it (ADR-11, D3): its last name, marked as deleted",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Garage"
+      }
+    }
+  },
+  "detailCategoryDeleted": "This category was deleted: choose another one.",
+  "@detailCategoryDeleted": {
+    "description": "Detail: validation message when saving a product whose category was deleted"
+  },
+  "detailLocationDeleted": "This location was deleted: choose another one.",
+  "@detailLocationDeleted": {
+    "description": "Detail: validation message when saving a product whose location was deleted"
   }
 }

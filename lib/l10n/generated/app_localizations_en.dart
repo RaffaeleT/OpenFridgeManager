@@ -967,4 +967,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupRestoreConfirmShared =>
       'You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.';
+
+  @override
+  String taxonomyDeletedName(String name) {
+    return '$name (deleted)';
+  }
+
+  @override
+  String get detailCategoryDeleted =>
+      'This category was deleted: choose another one.';
+
+  @override
+  String get detailLocationDeleted =>
+      'This location was deleted: choose another one.';
 }

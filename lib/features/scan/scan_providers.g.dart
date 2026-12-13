@@ -242,7 +242,7 @@ final class ScanSessionControllerProvider
 }
 
 String _$scanSessionControllerHash() =>
-    r'366cd90360f61714387a864261a2b5d1a08fab96';
+    r'05d1627b78d4fbd6cf533e582b330597caa3aec7';
 
 /// Builds the [ScanSessionController] for the mode-less scan screen (ADR-10),
 /// wired to the same barcode scanner the preview renders and to the category

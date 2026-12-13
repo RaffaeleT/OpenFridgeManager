@@ -471,6 +471,48 @@ void main() {
         expect(addButton.onPressed, isNotNull);
       },
     );
+
+    testWidgets(
+      'an auto-add never files the lot under a deleted default location '
+      '(ADR-11, D3: deleted by another member of the shared pantry)',
+      (tester) async {
+        final db = _openScanTestDatabase();
+        addTearDown(db.close);
+        final now = DateTime(2026, 8, 17, 12);
+        await db.locationsDao.insertLocation(
+          const LocationsCompanion(id: Value('loc_garage'), name: Value('G')),
+          deviceId: 'test-device',
+          now: now,
+        );
+        await db.categoriesDao.updateCategory(
+          'cat_dairy',
+          const CategoriesCompanion(defaultLocationId: Value('loc_garage')),
+          deviceId: 'test-device',
+          now: now,
+        );
+        await db.locationsDao.softDelete('loc_garage', deviceId: 'peer');
+        const barcode = '8001505005707';
+        final offClient = FakeOffClient()
+          ..productToReturn = const OffProduct(
+            barcode: barcode,
+            name: 'Whole milk',
+            categoriesTags: ['en:dairies'],
+          );
+        final scanner = await _pumpScanPage(
+          tester,
+          offClient: offClient,
+          db: db,
+        );
+
+        scanner.emit(barcode);
+        await tester.pumpAndSettle();
+
+        final added = await db.productItemsDao.findByBarcode(barcode);
+        expect(added, hasLength(1));
+        expect(added.single.categoryId, 'cat_dairy');
+        expect(added.single.locationId, 'loc_fridge');
+      },
+    );
   });
 }
 

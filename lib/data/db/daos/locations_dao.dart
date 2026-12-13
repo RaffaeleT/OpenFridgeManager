@@ -34,6 +34,16 @@ class LocationsDao extends DatabaseAccessor<AppDatabase>
   /// Returns every row, tombstones included. For the sync layer only.
   Future<List<Location>> getAllIncludingDeleted() => select(locations).get();
 
+  /// Watches every row, tombstones included, ordered for display.
+  ///
+  /// For **lookups by id** only, never to offer a choice: a live product may
+  /// reference a deleted row after a sync (ADR-11, D3, "cancella categoria
+  /// contro aggiungi prodotto"), and the UI shows it under its last name,
+  /// marked as deleted, instead of hiding the product.
+  Stream<List<Location>> watchAllIncludingDeleted() => (select(
+    locations,
+  )..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).watch();
+
   /// Returns the active location with [id], if any.
   Future<Location?> findById(String id) =>
       (select(locations)
@@ -83,7 +93,6 @@ class LocationsDao extends DatabaseAccessor<AppDatabase>
 
       final stamped = await stampSyncMetadata(
         this,
-        tableName: locations.actualTableName,
         table: locations,
         rowId: id,
         deviceId: deviceId,
@@ -111,7 +120,6 @@ class LocationsDao extends DatabaseAccessor<AppDatabase>
     }
     final affected = await softDeleteRow(
       this,
-      tableName: locations.actualTableName,
       table: locations,
       rowId: id,
       deviceId: deviceId,

@@ -174,6 +174,24 @@ class ScanSessionController extends ChangeNotifier {
   String? Function(String categoryId) defaultLocationIdForCategory = (_) =>
       null;
 
+  /// Whether [locationId] is a live (not deleted) location.
+  ///
+  /// A new lot must never be filed under a deleted location (ADR-11, D3): a
+  /// category's default location, the lot the session cloned or the one it
+  /// last used may have been deleted by another member of the shared pantry.
+  /// Set by the provider; defaults to "every location is live".
+  bool Function(String locationId) isActiveLocation = (_) => true;
+
+  /// Whether [categoryId] is a live (not deleted) category. See
+  /// [isActiveLocation].
+  bool Function(String categoryId) isActiveCategory = (_) => true;
+
+  String? _liveLocation(String? id) =>
+      id != null && isActiveLocation(id) ? id : null;
+
+  String? _liveCategory(String? id) =>
+      id != null && isActiveCategory(id) ? id : null;
+
   /// The last location a lot was filed under in this session.
   ///
   /// The `other` category has no `defaultLocationId` (it is the only built-in
@@ -378,8 +396,12 @@ class ScanSessionController extends ChangeNotifier {
     );
   }
 
+  /// The category's default location, else the session's last one, else the
+  /// fridge (built in, never deleted): the first of them that is still live.
   String _resolveLocationId(String categoryId) =>
-      defaultLocationIdForCategory(categoryId) ?? _sessionLocationId;
+      _liveLocation(defaultLocationIdForCategory(categoryId)) ??
+      _liveLocation(_sessionLocationId) ??
+      BuiltInLocationIds.fridge;
 
   /// The pending date a newly inserted lot may carry: only a floating one.
   ///
@@ -749,13 +771,15 @@ class ScanSessionController extends ChangeNotifier {
     // That is what lets `choosing` show no form at all.
     final template = _state.focus?.item ?? _state.candidates.firstOrNull;
     final name = template?.name ?? _state.draftName.trim();
+    // The template's category and location only while they are live: a
+    // clone of a lot left in a deleted one goes where a new product would.
     final categoryId =
-        template?.categoryId ??
-        _state.draftCategoryId ??
+        _liveCategory(template?.categoryId) ??
+        _liveCategory(_state.draftCategoryId) ??
         BuiltInCategoryIds.other;
     final locationId =
-        template?.locationId ??
-        _state.draftLocationId ??
+        _liveLocation(template?.locationId) ??
+        _liveLocation(_state.draftLocationId) ??
         _resolveLocationId(categoryId);
 
     _update((s) => s.copyWith(isSaving: true, clearError: true));
@@ -1031,7 +1055,8 @@ class ScanSessionController extends ChangeNotifier {
     (s) => s.copyWith(
       draftCategoryId: categoryId,
       draftLocationId:
-          s.draftLocationId ?? defaultLocationIdForCategory(categoryId),
+          s.draftLocationId ??
+          _liveLocation(defaultLocationIdForCategory(categoryId)),
     ),
   );
 
@@ -1055,8 +1080,10 @@ class ScanSessionController extends ChangeNotifier {
       return null;
     }
     final generation = _generation;
-    final categoryId = _state.draftCategoryId ?? BuiltInCategoryIds.other;
-    final locationId = _state.draftLocationId ?? _resolveLocationId(categoryId);
+    final categoryId =
+        _liveCategory(_state.draftCategoryId) ?? BuiltInCategoryIds.other;
+    final locationId =
+        _liveLocation(_state.draftLocationId) ?? _resolveLocationId(categoryId);
 
     _update((s) => s.copyWith(isSaving: true, clearError: true));
     final created = await _insertLot(

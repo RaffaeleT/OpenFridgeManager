@@ -165,6 +165,123 @@ final class WatchCategoriesProvider
 
 String _$watchCategoriesHash() => r'1e7a79f365f8c492c098097981cfd62edb2e2c0b';
 
+/// Watches every storage location, deleted ones included, ordered for
+/// display.
+///
+/// For resolving a product's location by id: after a sync a live product may
+/// sit in a location another member deleted (ADR-11, D3). Screens show it
+/// under its last name, marked as deleted, rather than hiding the product;
+/// the choices offered to the user still come from [watchLocations].
+
+@ProviderFor(watchLocationsIncludingDeleted)
+final watchLocationsIncludingDeletedProvider =
+    WatchLocationsIncludingDeletedProvider._();
+
+/// Watches every storage location, deleted ones included, ordered for
+/// display.
+///
+/// For resolving a product's location by id: after a sync a live product may
+/// sit in a location another member deleted (ADR-11, D3). Screens show it
+/// under its last name, marked as deleted, rather than hiding the product;
+/// the choices offered to the user still come from [watchLocations].
+
+final class WatchLocationsIncludingDeletedProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<StorageLocation>>,
+          List<StorageLocation>,
+          Stream<List<StorageLocation>>
+        >
+    with
+        $FutureModifier<List<StorageLocation>>,
+        $StreamProvider<List<StorageLocation>> {
+  /// Watches every storage location, deleted ones included, ordered for
+  /// display.
+  ///
+  /// For resolving a product's location by id: after a sync a live product may
+  /// sit in a location another member deleted (ADR-11, D3). Screens show it
+  /// under its last name, marked as deleted, rather than hiding the product;
+  /// the choices offered to the user still come from [watchLocations].
+  WatchLocationsIncludingDeletedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'watchLocationsIncludingDeletedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchLocationsIncludingDeletedHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<StorageLocation>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<StorageLocation>> create(Ref ref) {
+    return watchLocationsIncludingDeleted(ref);
+  }
+}
+
+String _$watchLocationsIncludingDeletedHash() =>
+    r'65561661df28cdf5ae399bee0f172fc9c28b6c01';
+
+/// Watches every product category, deleted ones included, ordered for
+/// display. See [watchLocationsIncludingDeleted].
+
+@ProviderFor(watchCategoriesIncludingDeleted)
+final watchCategoriesIncludingDeletedProvider =
+    WatchCategoriesIncludingDeletedProvider._();
+
+/// Watches every product category, deleted ones included, ordered for
+/// display. See [watchLocationsIncludingDeleted].
+
+final class WatchCategoriesIncludingDeletedProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ProductCategory>>,
+          List<ProductCategory>,
+          Stream<List<ProductCategory>>
+        >
+    with
+        $FutureModifier<List<ProductCategory>>,
+        $StreamProvider<List<ProductCategory>> {
+  /// Watches every product category, deleted ones included, ordered for
+  /// display. See [watchLocationsIncludingDeleted].
+  WatchCategoriesIncludingDeletedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'watchCategoriesIncludingDeletedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchCategoriesIncludingDeletedHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<ProductCategory>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<ProductCategory>> create(Ref ref) {
+    return watchCategoriesIncludingDeleted(ref);
+  }
+}
+
+String _$watchCategoriesIncludingDeletedHash() =>
+    r'be74633761d65b0257d9294e3996a4ac704e918a';
+
 /// Watches the active status rules, ordered for display.
 ///
 /// The same stream `ExpiryStatusService`'s callers observe (see ADR-02), so

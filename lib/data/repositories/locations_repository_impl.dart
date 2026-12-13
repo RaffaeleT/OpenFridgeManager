@@ -28,6 +28,11 @@ class LocationsRepositoryImpl implements LocationsRepository {
       _dao.watchAll().map((rows) => rows.map(locationFromRow).toList());
 
   @override
+  Stream<List<StorageLocation>> watchAllIncludingDeleted() => _dao
+      .watchAllIncludingDeleted()
+      .map((rows) => rows.map(locationFromRow).toList());
+
+  @override
   Future<StorageLocation?> findById(String id) async {
     final row = await _dao.findById(id);
     return row == null ? null : locationFromRow(row);

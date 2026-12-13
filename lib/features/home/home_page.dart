@@ -21,7 +21,9 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final entriesAsync = ref.watch(watchExpiringSoonProvider());
-    final locationsAsync = ref.watch(watchLocationsProvider);
+    // Deleted locations included: after a sync a live product may sit in a
+    // location another member deleted (ADR-11, D3), and it must stay visible.
+    final locationsAsync = ref.watch(watchLocationsIncludingDeletedProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navHome)),

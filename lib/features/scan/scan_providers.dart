@@ -94,6 +94,26 @@ Future<ScanSessionController> scanSessionController(
   };
   controller.defaultLocationIdForCategory = (categoryId) =>
       defaultLocationByCategoryId[categoryId];
+  final activeCategoryIds = {for (final category in categories) category.id};
+  controller.isActiveCategory = activeCategoryIds.contains;
+
+  // Live locations, followed with `listen` rather than `watch`: a sync may
+  // change the locations in the middle of a session (ADR-11), and watching
+  // them would rebuild the controller and lose the session. Until the first
+  // value arrives every location counts as live, the behavior before.
+  final activeLocationIds = <String>{};
+  var locationsKnown = false;
+  ref.listen(watchLocationsProvider, (_, next) {
+    final locations = next.value;
+    if (locations != null) {
+      activeLocationIds
+        ..clear()
+        ..addAll(locations.map((location) => location.id));
+      locationsKnown = true;
+    }
+  }, fireImmediately: true);
+  controller.isActiveLocation = (locationId) =>
+      !locationsKnown || activeLocationIds.contains(locationId);
 
   ref.onDispose(controller.dispose);
   return controller;

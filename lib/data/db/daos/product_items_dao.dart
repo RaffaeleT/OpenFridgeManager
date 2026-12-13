@@ -132,7 +132,6 @@ class ProductItemsDao extends DatabaseAccessor<AppDatabase>
 
       final stamped = await stampSyncMetadata(
         this,
-        tableName: productItems.actualTableName,
         table: productItems,
         rowId: id,
         deviceId: deviceId,
@@ -206,7 +205,6 @@ class ProductItemsDao extends DatabaseAccessor<AppDatabase>
   }) async {
     final affected = await softDeleteRow(
       this,
-      tableName: productItems.actualTableName,
       table: productItems,
       rowId: id,
       deviceId: deviceId,
@@ -223,7 +221,6 @@ class ProductItemsDao extends DatabaseAccessor<AppDatabase>
   }) async {
     final affected = await restoreRow(
       this,
-      tableName: productItems.actualTableName,
       table: productItems,
       rowId: id,
       deviceId: deviceId,

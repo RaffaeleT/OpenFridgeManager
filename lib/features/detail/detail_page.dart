@@ -7,6 +7,7 @@ import '../../domain/repositories/product_items_repository.dart';
 import '../../domain/services/expiry_status_service.dart';
 import '../../domain/services/service_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/taxonomy_labels.dart';
 import '../../shared/undo_snack_bar.dart';
 import '../../shared/widgets/expiry_text.dart';
 import '../../shared/widgets/fab_stack.dart';
@@ -126,8 +127,12 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final locationsAsync = ref.watch(watchLocationsProvider);
-    final categoriesAsync = ref.watch(watchCategoriesProvider);
+    // Deleted rows included (ADR-11, D3): after a sync the product may sit in
+    // a category or location another member deleted. It is shown under its
+    // last name, marked as deleted; editing offers it only as the current,
+    // disabled value, and saving requires choosing a live one.
+    final locationsAsync = ref.watch(watchLocationsIncludingDeletedProvider);
+    final categoriesAsync = ref.watch(watchCategoriesIncludingDeletedProvider);
     final rulesAsync = ref.watch(watchStatusRulesProvider);
     final locations = locationsAsync.value ?? const <StorageLocation>[];
     final categories = categoriesAsync.value ?? const <ProductCategory>[];
@@ -138,6 +143,26 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
         .where((l) => l.id == item.locationId)
         .cast<StorageLocation?>()
         .firstOrNull;
+    final currentCategory = categories
+        .where((c) => c.id == item.categoryId)
+        .cast<ProductCategory?>()
+        .firstOrNull;
+    final deletedLocationIds = {
+      for (final location in locations)
+        if (location.isDeleted) location.id,
+    };
+    final deletedCategoryIds = {
+      for (final category in categories)
+        if (category.isDeleted) category.id,
+    };
+    final categoryChoices = [
+      for (final category in categories)
+        if (!category.isDeleted || category.id == _categoryId) category,
+    ];
+    final locationChoices = [
+      for (final location in locations)
+        if (!location.isDeleted || location.id == _locationId) location,
+    ];
     const expiryStatusService = ExpiryStatusService();
     final status = expiryStatusService.resolve(
       expiryDate: item.expiryDate,
@@ -193,41 +218,54 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
           _field(
             label: l10n.detailFieldCategory,
             editing: _editing,
-            display:
-                categories
-                    .where((c) => c.id == item.categoryId)
-                    .cast<ProductCategory?>()
-                    .firstOrNull
-                    ?.name ??
-                '',
+            display: currentCategory == null
+                ? ''
+                : categoryLabel(l10n, currentCategory),
             child: DropdownButtonFormField<String>(
               key: const Key('detail_category'),
-              initialValue: _categoryId,
+              // Only a value among the items: a dropdown whose value matches
+              // no item asserts.
+              initialValue: categoryChoices.any((c) => c.id == _categoryId)
+                  ? _categoryId
+                  : null,
               items: [
-                for (final category in categories)
+                for (final category in categoryChoices)
                   DropdownMenuItem(
                     value: category.id,
-                    child: Text(category.name),
+                    enabled: !category.isDeleted,
+                    child: Text(categoryLabel(l10n, category)),
                   ),
               ],
               onChanged: (value) => setState(() => _categoryId = value),
+              // On the value that is saved, not on the field's.
+              validator: (_) => deletedCategoryIds.contains(_categoryId)
+                  ? l10n.detailCategoryDeleted
+                  : null,
             ),
           ),
           _field(
             label: l10n.detailFieldLocation,
             editing: _editing,
-            display: currentLocation?.name ?? '',
+            display: currentLocation == null
+                ? ''
+                : locationLabel(l10n, currentLocation),
             child: DropdownButtonFormField<String>(
               key: const Key('detail_location'),
-              initialValue: _locationId,
+              initialValue: locationChoices.any((l) => l.id == _locationId)
+                  ? _locationId
+                  : null,
               items: [
-                for (final location in locations)
+                for (final location in locationChoices)
                   DropdownMenuItem(
                     value: location.id,
-                    child: Text(location.name),
+                    enabled: !location.isDeleted,
+                    child: Text(locationLabel(l10n, location)),
                   ),
               ],
               onChanged: (value) => setState(() => _locationId = value),
+              validator: (_) => deletedLocationIds.contains(_locationId)
+                  ? l10n.detailLocationDeleted
+                  : null,
             ),
           ),
           _field(

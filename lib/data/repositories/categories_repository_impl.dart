@@ -28,6 +28,11 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
       _dao.watchAll().map((rows) => rows.map(categoryFromRow).toList());
 
   @override
+  Stream<List<ProductCategory>> watchAllIncludingDeleted() => _dao
+      .watchAllIncludingDeleted()
+      .map((rows) => rows.map(categoryFromRow).toList());
+
+  @override
   Future<ProductCategory?> findById(String id) async {
     final row = await _dao.findById(id);
     return row == null ? null : categoryFromRow(row);

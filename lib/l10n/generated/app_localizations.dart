@@ -1722,6 +1722,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are in a shared pantry: the restore takes this device back, not the pantry. The next sync brings back the newer versions from the pantry, and restored items the pantry has never seen are shared with it.'**
   String get backupRestoreConfirmShared;
+
+  /// A category or location another member of the shared pantry deleted while a product still uses it (ADR-11, D3): its last name, marked as deleted
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (deleted)'**
+  String taxonomyDeletedName(String name);
+
+  /// Detail: validation message when saving a product whose category was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'This category was deleted: choose another one.'**
+  String get detailCategoryDeleted;
+
+  /// Detail: validation message when saving a product whose location was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'This location was deleted: choose another one.'**
+  String get detailLocationDeleted;
 }
 
 class _AppLocalizationsDelegate

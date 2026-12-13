@@ -69,12 +69,16 @@ const Set<String> managedSyncColumns = {
   'source_device_id',
 };
 
+/// The tombstone column of every syncable table. Never written by an update
+/// companion: see [userColumnsOf].
+const String tombstoneColumn = 'deleted_at';
+
 /// Columns an insert always takes from [syncInsertable], never from the
 /// caller: the [managedSyncColumns] plus the tombstone, because a new local
 /// row is by definition alive.
 const Set<String> insertManagedSyncColumns = {
   ...managedSyncColumns,
-  'deleted_at',
+  tombstoneColumn,
 };
 
 /// Returns [row] with the sync metadata of a freshly inserted row.
@@ -129,22 +133,25 @@ Future<int> insertSyncRow<T extends SyncColumns, D>(
       );
 }
 
-/// Stamps the sync metadata on the row [rowId] of [tableName].
+/// Stamps the sync metadata on the row [rowId] of the syncable [table].
 ///
 /// Returns the number of affected rows. Callers write the user-facing columns
 /// with their own typed update statement and then call this inside the same
 /// transaction, so data and metadata always move together.
-Future<int> stampSyncMetadata(
+///
+/// The SQL table name is derived from [table] (ADR-11, C6): a separate name
+/// argument could disagree with the table drift is told was updated, so the
+/// stamp would land on one table while the streams of another were notified.
+Future<int> stampSyncMetadata<T extends SyncColumns, D>(
   DatabaseAccessor<AppDatabase> dao, {
-  required String tableName,
-  required ResultSetImplementation<dynamic, dynamic> table,
+  required TableInfo<T, D> table,
   required String rowId,
   required String deviceId,
   DateTime? now,
 }) {
   _requireIntegerDateTimes(dao);
   return dao.customUpdate(
-    'UPDATE $tableName SET $syncSetClause WHERE id = ?',
+    'UPDATE ${table.actualTableName} SET $syncSetClause WHERE id = ?',
     variables: [
       Variable<DateTime>(now ?? DateTime.now()),
       Variable<String>(deviceId),
@@ -155,7 +162,7 @@ Future<int> stampSyncMetadata(
   );
 }
 
-/// Soft deletes the row [rowId] of [tableName], returning the affected count.
+/// Soft deletes the row [rowId] of [table], returning the affected count.
 ///
 /// `deleted_at` records the wall-clock [now]; `updated_at` follows the
 /// monotonic rule, so it is never older than `deleted_at` and always newer than
@@ -165,10 +172,9 @@ Future<int> stampSyncMetadata(
 /// already deleted row affects nothing and leaves the original tombstone
 /// timestamp (and version) untouched, so a duplicated call — a double tap, a
 /// retried command — does not produce a spurious new revision to sync.
-Future<int> softDeleteRow(
+Future<int> softDeleteRow<T extends SyncColumns, D>(
   DatabaseAccessor<AppDatabase> dao, {
-  required String tableName,
-  required ResultSetImplementation<dynamic, dynamic> table,
+  required TableInfo<T, D> table,
   required String rowId,
   required String deviceId,
   DateTime? now,
@@ -176,7 +182,7 @@ Future<int> softDeleteRow(
   _requireIntegerDateTimes(dao);
   final timestamp = now ?? DateTime.now();
   return dao.customUpdate(
-    'UPDATE $tableName '
+    'UPDATE ${table.actualTableName} '
     'SET deleted_at = ?, $syncSetClause '
     'WHERE id = ? AND deleted_at IS NULL',
     variables: [
@@ -191,10 +197,9 @@ Future<int> softDeleteRow(
 }
 
 /// Clears the tombstone of the row [rowId], returning the affected row count.
-Future<int> restoreRow(
+Future<int> restoreRow<T extends SyncColumns, D>(
   DatabaseAccessor<AppDatabase> dao, {
-  required String tableName,
-  required ResultSetImplementation<dynamic, dynamic> table,
+  required TableInfo<T, D> table,
   required String rowId,
   required String deviceId,
   DateTime? now,
@@ -202,7 +207,7 @@ Future<int> restoreRow(
   _requireIntegerDateTimes(dao);
   final timestamp = now ?? DateTime.now();
   return dao.customUpdate(
-    'UPDATE $tableName '
+    'UPDATE ${table.actualTableName} '
     'SET deleted_at = NULL, $syncSetClause '
     'WHERE id = ? AND deleted_at IS NOT NULL',
     variables: [
@@ -218,9 +223,24 @@ Future<int> restoreRow(
 /// Strips the managed sync columns from [companion]'s column set.
 ///
 /// Used by DAOs to reject caller-supplied metadata before applying an update.
+///
+/// Throws an [ArgumentError] when [companion] sets `deleted_at` (ADR-11, C6).
+/// The tombstone is not a user column: it changes only through
+/// [softDeleteRow] and [restoreRow], whose `deleted_at IS [NOT] NULL` guards
+/// make a repeated delete or restore a no-op instead of a new revision to
+/// publish, and which keep `deleted_at` on the wall clock. An update that
+/// carried it would bypass both; refusing it loudly is safer than silently
+/// dropping it (the update would then stamp a revision with no change).
 Set<String> userColumnsOf<D>(UpdateCompanion<D> companion) {
-  return companion.toColumns(false).keys.toSet()
-    ..removeWhere(managedSyncColumns.contains);
+  final columns = companion.toColumns(false).keys.toSet();
+  if (columns.contains(tombstoneColumn)) {
+    throw ArgumentError.value(
+      companion,
+      'companion',
+      'deleted_at changes only through softDeleteRow/restoreRow',
+    );
+  }
+  return columns..removeWhere(managedSyncColumns.contains);
 }
 
 /// Throws if `DateTime` columns are not stored as unix-second integers.

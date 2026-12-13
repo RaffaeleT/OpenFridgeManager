@@ -543,6 +543,79 @@ void main() {
     });
   });
 
+  test('DAO updates refuse a deleted_at in the companion (ADR-11, C6): '
+      'the tombstone changes only through soft delete and restore', () async {
+    await db.productItemsDao.insertItem(
+      productFixture(id: 'p1'),
+      deviceId: 'device-a',
+      now: testNow,
+    );
+    await db.categoriesDao.insertCategory(
+      const CategoriesCompanion(id: Value('cat_x'), name: Value('X')),
+      deviceId: 'device-a',
+      now: testNow,
+    );
+    await db.locationsDao.insertLocation(
+      const LocationsCompanion(id: Value('loc_x'), name: Value('X')),
+      deviceId: 'device-a',
+      now: testNow,
+    );
+    final before = {
+      for (final (table, id) in const [
+        ('product_items', 'p1'),
+        ('categories', 'cat_x'),
+        ('locations', 'loc_x'),
+        ('status_rules', BuiltInStatusRuleIds.expiring),
+      ])
+        '$table/$id': await rawMeta(table, id),
+    };
+    final later = testNow.add(const Duration(hours: 1));
+
+    await expectLater(
+      db.productItemsDao.updateItem(
+        'p1',
+        ProductItemsCompanion(name: const Value('y'), deletedAt: Value(later)),
+        deviceId: 'device-a',
+        now: later,
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      db.categoriesDao.updateCategory(
+        'cat_x',
+        CategoriesCompanion(deletedAt: Value(later)),
+        deviceId: 'device-a',
+        now: later,
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      db.locationsDao.updateLocation(
+        'loc_x',
+        const LocationsCompanion(deletedAt: Value(null)),
+        deviceId: 'device-a',
+        now: later,
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      db.statusRulesDao.updateRule(
+        BuiltInStatusRuleIds.expiring,
+        StatusRulesCompanion(deletedAt: Value(later)),
+        deviceId: 'device-a',
+        now: later,
+      ),
+      throwsArgumentError,
+    );
+
+    // Nothing was written: no tombstone, no stamp, no new revision.
+    for (final entry in before.entries) {
+      final [table, id] = entry.key.split('/');
+      expect(await rawMeta(table, id), entry.value, reason: entry.key);
+    }
+    expect((await db.productItemsDao.findById('p1'))!.name, isNot('y'));
+  });
+
   test('update helpers refuse a text DateTime encoding', () async {
     final textDb = _TextDateTimesDatabase();
     addTearDown(textDb.close);

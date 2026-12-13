@@ -17,10 +17,21 @@ const String googleServerClientId = String.fromEnvironment(
 /// Not unit-tested: it is a thin shell over platform UI. Everything with logic
 /// lives in [AuthorizedHttpClient] and is tested against fakes.
 ///
-/// The plugin's silent calls (`attemptLightweightAuthentication`,
-/// `authorizationForScopes`) are the only ones used outside [connect];
-/// `authorizeScopes` and `authenticate` are reachable only through [connect],
-/// which the UI calls from a user action.
+/// # What may run without the user (ADR-11, D1; C6)
+///
+/// Only `authorizationForScopes`, the plugin's one call that is silent by
+/// contract: on Android it asks with `promptIfUnauthorized: false` and turns
+/// any needed resolution into `null`, never into an activity
+/// (`GoogleSignInPlugin.kt`, `authorize`). [silentAccessTokenFor] uses it and
+/// nothing else.
+///
+/// `attemptLightweightAuthentication` is **not** silent on Android, despite
+/// the name: in `google_sign_in_android` 7.2.20, when the first, auto-select
+/// attempt finds no credential it falls back to a Credential Manager request
+/// without the authorized-account filter and without auto-select, which shows
+/// the account bottom sheet. So it runs only in [connect] and
+/// [restoreSession], from a user action, together with `authenticate` and
+/// `authorizeScopes`.
 class GoogleSignInAuthService implements GoogleAuthService {
   /// Creates the service. [serverClientId] defaults to the compile-time
   /// `GOOGLE_SERVER_CLIENT_ID`; [signIn] to the plugin singleton.
@@ -53,6 +64,9 @@ class GoogleSignInAuthService implements GoogleAuthService {
     );
   }
 
+  /// INTERACTIVE on Android: may show the account bottom sheet (see the class
+  /// documentation). Call only from a user action; background code asks
+  /// [silentAccessTokenFor], which does not need a session.
   @override
   Future<GoogleAccount?> restoreSession() async {
     if (!isAvailable) {
@@ -94,20 +108,21 @@ class GoogleSignInAuthService implements GoogleAuthService {
   @override
   Future<String?> silentAccessToken() => silentAccessTokenFor(_scopes);
 
+  /// Never any UI. With the account of a [connect] made in this process the
+  /// request is bound to it; otherwise — every automatic backup or sync
+  /// after a restart — it is account-less: the platform answers with the
+  /// existing grant when it can tell which one, and `null` (reconnect from
+  /// Settings) when it would have to ask. Whether it can tell on a device with
+  /// several Google accounts is checked by hand (`docs/drive-checklist.md`,
+  /// step 14).
   @override
   Future<String?> silentAccessTokenFor(List<String> scopes) async {
     if (!isAvailable) {
       return null;
     }
-    if (_account == null) {
-      await restoreSession();
-    }
-    final account = _account;
-    if (account == null) {
-      return null;
-    }
-    final authorization = await account.authorizationClient
-        .authorizationForScopes(scopes);
+    await _ensureInitialized();
+    final client = _account?.authorizationClient ?? _signIn.authorizationClient;
+    final authorization = await client.authorizationForScopes(scopes);
     return authorization?.accessToken;
   }
 

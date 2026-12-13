@@ -72,7 +72,6 @@ class StatusRulesDao extends DatabaseAccessor<AppDatabase>
 
       final stamped = await stampSyncMetadata(
         this,
-        tableName: statusRules.actualTableName,
         table: statusRules,
         rowId: id,
         deviceId: deviceId,

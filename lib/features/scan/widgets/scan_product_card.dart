@@ -121,7 +121,12 @@ class _ScanProductCardState extends State<ScanProductCard> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               key: const Key('scan_category_field'),
-              initialValue: state.draftCategoryId,
+              // Only a value among the items (a dropdown whose value matches
+              // no item asserts): the draft may name a category deleted by
+              // another member of the shared pantry (ADR-11, D3).
+              initialValue: categories.any((c) => c.id == state.draftCategoryId)
+                  ? state.draftCategoryId
+                  : null,
               decoration: InputDecoration(labelText: l10n.scanCategoryLabel),
               items: [
                 for (final category in categories)
@@ -139,7 +144,9 @@ class _ScanProductCardState extends State<ScanProductCard> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               key: const Key('scan_location_field'),
-              initialValue: state.draftLocationId,
+              initialValue: locations.any((l) => l.id == state.draftLocationId)
+                  ? state.draftLocationId
+                  : null,
               decoration: InputDecoration(labelText: l10n.scanLocationLabel),
               items: [
                 for (final location in locations)

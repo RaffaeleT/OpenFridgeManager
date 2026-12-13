@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/inventory_query_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/taxonomy_labels.dart';
 import '../../shared/widgets/fab_stack.dart';
 import '../../shared/widgets/location_dot.dart';
 import '../../shared/widgets/status_dot.dart';
@@ -24,7 +25,10 @@ class OverviewPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final inventoryAsync = ref.watch(watchInventoryProvider);
-    final locationsAsync = ref.watch(watchLocationsProvider);
+    // Deleted locations included: one still holding a product after a sync
+    // (ADR-11, D3) gets a tile, marked as deleted, so the product can be
+    // reached from here like any other.
+    final locationsAsync = ref.watch(watchLocationsIncludingDeletedProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navOverview)),
@@ -33,9 +37,10 @@ class OverviewPage extends ConsumerWidget {
         error: (error, stackTrace) =>
             Center(child: Text(l10n.overviewErrorLoading)),
         data: (entries) {
-          final locations = locationsAsync.value ?? const <StorageLocation>[];
+          final allLocations =
+              locationsAsync.value ?? const <StorageLocation>[];
           final locationCounts = <String, int>{
-            for (final loc in locations) loc.id: 0,
+            for (final loc in allLocations) loc.id: 0,
           };
           for (final entry in entries) {
             locationCounts.update(
@@ -44,6 +49,11 @@ class OverviewPage extends ConsumerWidget {
               ifAbsent: () => 1,
             );
           }
+          final locations = [
+            for (final location in allLocations)
+              if (!location.isDeleted || (locationCounts[location.id] ?? 0) > 0)
+                location,
+          ];
           final statusCounts = <ProductStatus, int>{
             for (final status in ProductStatus.values) status: 0,
           };
@@ -75,7 +85,7 @@ class OverviewPage extends ConsumerWidget {
                   for (final location in locations)
                     _SummaryTile(
                       key: Key('overview_location_${location.id}'),
-                      label: location.name,
+                      label: locationLabel(l10n, location),
                       count: locationCounts[location.id] ?? 0,
                       indicator: LocationDot(location: location),
                       onTap: () {
