@@ -139,6 +139,42 @@ void main() {
       ]);
     });
 
+    test('marks the access coming from the folder, which the file cannot '
+        'revoke', () async {
+      final fileId = await createPantry();
+      final folder = server.files[fileId]!.parents.single;
+      server.share(folder, 'p-folder', 'b@example.com');
+      await membership().invite(fileId, 'c@example.com');
+      server.maxPageSize = 2;
+
+      final members = await membership().listMembers(fileId);
+
+      expect(members.map((m) => (m.email, m.fromFolder)), [
+        ('owner@example.com', false),
+        ('b@example.com', true),
+        ('c@example.com', false),
+      ]);
+      await expectLater(
+        membership().removeMember(fileId, 'p-folder'),
+        _fails(SyncTransportFailure.accessDenied),
+      );
+    });
+
+    test('lists the members when the folder cannot be read', () async {
+      final fileId = await createPantry();
+      final folder = server.files[fileId]!.parents.single;
+      server
+        ..share(folder, 'p-folder', 'b@example.com')
+        ..unreadablePermissions.add(folder);
+
+      final members = await membership().listMembers(fileId);
+
+      expect(members.map((m) => (m.email, m.fromFolder)), [
+        ('owner@example.com', false),
+        ('b@example.com', false),
+      ]);
+    });
+
     test('failures carry a kind', () async {
       final fileId = await createPantry();
       server

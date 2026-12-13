@@ -266,6 +266,12 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
         ],
         AsyncValue(:final value?) => [
           for (final person in value) _memberTile(member, person),
+          if (value.any((person) => person.fromFolder))
+            Text(
+              key: const Key('sharing_folder_access'),
+              l10n.sharingFolderAccessHint,
+              style: theme.textTheme.bodySmall,
+            ),
         ],
         _ => const [LinearProgressIndicator()],
       },
@@ -276,16 +282,19 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     final l10n = _l10n;
     final name =
         person.displayName ?? person.email ?? l10n.sharingMemberUnknown;
+    final details = [
+      if (person.isOwner)
+        l10n.sharingMemberRoleOwner
+      else if (person.displayName != null && person.email != null)
+        person.email!,
+      if (person.fromFolder) l10n.sharingMemberFromFolder,
+    ];
     return ListTile(
       key: Key('sharing_member_${person.permissionId}'),
       contentPadding: EdgeInsets.zero,
       title: Text(name),
-      subtitle: person.isOwner
-          ? Text(l10n.sharingMemberRoleOwner)
-          : person.displayName != null && person.email != null
-          ? Text(person.email!)
-          : null,
-      trailing: person.isOwner
+      subtitle: details.isEmpty ? null : Text(details.join('\n')),
+      trailing: person.isOwner || person.fromFolder
           ? null
           : IconButton(
               key: Key('sharing_remove_${person.permissionId}'),
@@ -533,8 +542,9 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
     if (!mounted) {
       return;
     }
-    if (result.isFailure) {
-      _unwrap(result);
+    final failure = result.failureOrNull;
+    if (failure != null) {
+      _say(_removalErrorMessage(_reasonOfFailure(failure)));
       return;
     }
     ref.invalidate(pantryMembersProvider(member.fileId));
@@ -611,6 +621,15 @@ class _SharingSectionState extends ConsumerState<SharingSection> {
       SyncFailureReason.unexpected => l10n.sharingErrorUnexpected,
     };
   }
+
+  /// The error of a failed removal: it is the removal that did not work, not
+  /// the pantry that cannot be reached.
+  String _removalErrorMessage(SyncFailureReason reason) => switch (reason) {
+    SyncFailureReason.network ||
+    SyncFailureReason.authorizationRequired => _errorMessage(reason),
+    SyncFailureReason.accessDenied => _l10n.sharingRemoveMemberRefused,
+    _ => _l10n.sharingRemoveMemberFailed,
+  };
 
   String _formatDate(DateTime instant) {
     final locale = Localizations.localeOf(context).toString();

@@ -1452,6 +1452,30 @@ abstract class AppLocalizations {
   /// **'This person will stop receiving changes. They keep the copy of the inventory already on their device.'**
   String get sharingRemoveMemberBody;
 
+  /// Settings/Sharing: member whose access is inherited from the folder
+  ///
+  /// In en, this message translates to:
+  /// **'Access from the Drive folder'**
+  String get sharingMemberFromFolder;
+
+  /// Settings/Sharing: shown under the members when some access comes from the folder
+  ///
+  /// In en, this message translates to:
+  /// **'Access inherited from the Drive folder that holds the pantry cannot be removed from the app: remove it on drive.google.com, in the sharing settings of the folder. Anyone with access to the folder can also see the backups saved on Drive.'**
+  String get sharingFolderAccessHint;
+
+  /// Settings/Sharing: removing a member was denied
+  ///
+  /// In en, this message translates to:
+  /// **'Drive refused to remove the access. If it comes from the folder that holds the pantry, remove it on drive.google.com.'**
+  String get sharingRemoveMemberRefused;
+
+  /// Settings/Sharing: removing a member failed
+  ///
+  /// In en, this message translates to:
+  /// **'The access could not be removed. Try again later.'**
+  String get sharingRemoveMemberFailed;
+
   /// Settings/Sharing: leave button
   ///
   /// In en, this message translates to:

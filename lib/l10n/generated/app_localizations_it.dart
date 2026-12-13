@@ -812,6 +812,21 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questa persona non riceverà più le modifiche. Conserva la copia dell\'inventario già presente sul suo dispositivo.';
 
   @override
+  String get sharingMemberFromFolder => 'Accesso dalla cartella di Drive';
+
+  @override
+  String get sharingFolderAccessHint =>
+      'L\'accesso ereditato dalla cartella di Drive che contiene la dispensa non si può rimuovere dall\'app: toglilo da drive.google.com, nella condivisione della cartella. Chi ha accesso alla cartella vede anche i backup salvati su Drive.';
+
+  @override
+  String get sharingRemoveMemberRefused =>
+      'Drive ha rifiutato di rimuovere l\'accesso. Se viene dalla cartella che contiene la dispensa, toglilo da drive.google.com.';
+
+  @override
+  String get sharingRemoveMemberFailed =>
+      'Non è stato possibile rimuovere l\'accesso. Riprova più tardi.';
+
+  @override
   String get sharingLeave => 'Esci';
 
   @override

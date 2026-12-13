@@ -31,7 +31,8 @@ class FakeDriveFile {
   /// Drive's `File.version`: bumped by every modification.
   int version = 1;
 
-  /// Grants besides the owner's, by permission id.
+  /// Grants made on this file itself, besides the owner's, by permission id.
+  /// Those of the parent folders are inherited.
   final Map<String, Map<String, Object?>> permissions =
       <String, Map<String, Object?>>{};
 
@@ -45,6 +46,7 @@ class FakeDriveFile {
     'name': name,
     'mimeType': mimeType,
     'trashed': trashed,
+    'parents': parents,
     'size': isFolder ? null : '${bytes.length}',
     'capabilities': <String, Object?>{
       'canAddChildren': canAddChildren,
@@ -111,6 +113,9 @@ class FakeDriveServer {
   /// When set, every request throws this, as a dropped connection would.
   Object? networkFailure;
 
+  /// Ids whose permission list is answered with a 403.
+  final Set<String> unreadablePermissions = <String>{};
+
   /// Upper bound on `pageSize`, to exercise pagination with few files.
   int maxPageSize = 100;
 
@@ -147,6 +152,21 @@ class FakeDriveServer {
     parents: <String>[parent],
     bytes: Uint8List.fromList(bytes),
   );
+
+  /// Shares [id] with [email] from Drive itself, under [permissionId].
+  void share(String id, String permissionId, String email) {
+    files[id]!.permissions[permissionId] = <String, Object?>{
+      'id': permissionId,
+      'type': 'user',
+      'role': 'writer',
+      'emailAddress': email,
+    };
+  }
+
+  /// Grants [file] gets from its parent folders.
+  Map<String, Map<String, Object?>> _inherited(FakeDriveFile file) => {
+    for (final parent in file.parents) ...?files[parent]?.permissions,
+  };
 
   /// Non-trashed children of [parentId].
   List<FakeDriveFile> childrenOf(String parentId) => files.values
@@ -275,6 +295,9 @@ class FakeDriveServer {
         file.version += 1;
         return _json(permission);
       case ('GET', 0):
+        if (unreadablePermissions.contains(fileId)) {
+          return _error(403, 'insufficientFilePermissions', 'Forbidden');
+        }
         final all = <Map<String, Object?>>[
           <String, Object?>{
             'id': 'owner',
@@ -283,7 +306,7 @@ class FakeDriveServer {
             'emailAddress': 'owner@example.com',
             'displayName': 'Owner',
           },
-          ...file.permissions.values,
+          ...{..._inherited(file), ...file.permissions}.values,
         ];
         final size = maxPageSize;
         final start = int.parse(
@@ -296,6 +319,10 @@ class FakeDriveServer {
               : null),
         });
       case ('DELETE', 1):
+        // Assumed answer: the real one was never observed.
+        if (_inherited(file).containsKey(rest.single)) {
+          return _error(403, 'cannotDeletePermission', 'Inherited permission.');
+        }
         if (file.permissions.remove(rest.single) == null) {
           return _error(404, 'notFound', 'Permission not found.');
         }

@@ -54,6 +54,7 @@ class DrivePantryMember {
     required this.type,
     this.email,
     this.displayName,
+    this.fromFolder = false,
   });
 
   /// Drive permission id, for [DrivePantryMembership.removeMember].
@@ -71,6 +72,10 @@ class DrivePantryMember {
 
   /// Name, when Drive discloses it.
   final String? displayName;
+
+  /// Whether the access also comes from the Drive folder holding the file: it
+  /// cannot be revoked from the file.
+  final bool fromFolder;
 
   /// Whether this is the owner, who cannot be removed.
   bool get isOwner => role == 'owner';
@@ -196,16 +201,13 @@ class DrivePantryMembership {
     });
   }
 
-  /// Everyone with access to the file, the owner included.
+  /// Everyone with access to the file, the owner included. Those who also have
+  /// access to its folder are marked [DrivePantryMember.fromFolder].
   Future<List<DrivePantryMember>> listMembers(String fileId) {
     return _rest.run('list the pantry members', (client) async {
-      final entries = await _list(
-        client,
-        DrivePantryRest.files([DrivePantryRest.checkId(fileId), 'permissions']),
-        key: 'permissions',
-        query: {'fields': 'nextPageToken,permissions($_memberFields)'},
-      );
-      return entries.map(_member).toList();
+      final entries = await _permissions(client, fileId);
+      final fromFolder = await _folderGrants(client, fileId);
+      return [for (final entry in entries) _member(entry, fromFolder)];
     });
   }
 
@@ -246,6 +248,47 @@ class DrivePantryMembership {
         ),
       );
     });
+  }
+
+  /// The permissions of the file or folder [id].
+  Future<List<Map<String, Object?>>> _permissions(
+    http.Client client,
+    String id,
+  ) => _list(
+    client,
+    DrivePantryRest.files([DrivePantryRest.checkId(id), 'permissions']),
+    key: 'permissions',
+    query: {'fields': 'nextPageToken,permissions($_memberFields)'},
+  );
+
+  /// Permission ids, owner aside, of the folders holding [fileId]; a grantee
+  /// has the same id on every file. Empty when they cannot be read: the member
+  /// list is worth showing anyway.
+  Future<Set<String>> _folderGrants(http.Client client, String fileId) async {
+    try {
+      final file = await _rest.sendForJson(
+        client,
+        http.Request(
+          'GET',
+          DrivePantryRest.files([fileId], {'fields': 'parents'}),
+        ),
+      );
+      final parents = file['parents'];
+      final grants = <String>{};
+      if (parents is List) {
+        for (final folderId in parents.whereType<String>()) {
+          for (final entry in await _permissions(client, folderId)) {
+            final grant = _member(entry);
+            if (!grant.isOwner) {
+              grants.add(grant.permissionId);
+            }
+          }
+        }
+      }
+      return grants;
+    } on Object {
+      return const <String>{};
+    }
   }
 
   /// Every entry of the list under [key], following `nextPageToken`.
@@ -312,7 +355,10 @@ class DrivePantryMembership {
     );
   }
 
-  static DrivePantryMember _member(Map<String, Object?> permission) {
+  static DrivePantryMember _member(
+    Map<String, Object?> permission, [
+    Set<String> folderGrants = const <String>{},
+  ]) {
     final id = permission['id'];
     final role = permission['role'];
     final type = permission['type'];
@@ -327,6 +373,7 @@ class DrivePantryMembership {
       type: type,
       email: email is String ? email : null,
       displayName: displayName is String ? displayName : null,
+      fromFolder: role != 'owner' && folderGrants.contains(id),
     );
   }
 }

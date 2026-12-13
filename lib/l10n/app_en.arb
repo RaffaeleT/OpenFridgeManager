@@ -1096,6 +1096,22 @@
   "@sharingRemoveMemberBody": {
     "description": "Settings/Sharing: remove member dialog body"
   },
+  "sharingMemberFromFolder": "Access from the Drive folder",
+  "@sharingMemberFromFolder": {
+    "description": "Settings/Sharing: member whose access is inherited from the folder"
+  },
+  "sharingFolderAccessHint": "Access inherited from the Drive folder that holds the pantry cannot be removed from the app: remove it on drive.google.com, in the sharing settings of the folder. Anyone with access to the folder can also see the backups saved on Drive.",
+  "@sharingFolderAccessHint": {
+    "description": "Settings/Sharing: shown under the members when some access comes from the folder"
+  },
+  "sharingRemoveMemberRefused": "Drive refused to remove the access. If it comes from the folder that holds the pantry, remove it on drive.google.com.",
+  "@sharingRemoveMemberRefused": {
+    "description": "Settings/Sharing: removing a member was denied"
+  },
+  "sharingRemoveMemberFailed": "The access could not be removed. Try again later.",
+  "@sharingRemoveMemberFailed": {
+    "description": "Settings/Sharing: removing a member failed"
+  },
   "sharingLeave": "Leave",
   "@sharingLeave": {
     "description": "Settings/Sharing: leave button"

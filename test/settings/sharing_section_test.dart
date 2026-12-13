@@ -34,6 +34,7 @@ class _FakeMembership implements DrivePantryMembership {
   bool ownedByMe = true;
   SyncTransportFailure? readFailure;
   SyncTransportFailure? trashFailure;
+  SyncTransportFailure? removeFailure;
   final List<DrivePantryMember> members = <DrivePantryMember>[
     const DrivePantryMember(
       permissionId: 'owner',
@@ -101,6 +102,10 @@ class _FakeMembership implements DrivePantryMembership {
   @override
   Future<void> removeMember(String fileId, String permissionId) async {
     calls++;
+    final failure = removeFailure;
+    if (failure != null) {
+      throw SyncTransportException(failure);
+    }
     removed.add(permissionId);
     members.removeWhere((m) => m.permissionId == permissionId);
   }
@@ -179,7 +184,11 @@ void main() {
     clipboard = null;
   });
 
-  Future<void> pump(WidgetTester tester, {bool available = true}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    bool available = true,
+    List<String>? scopes,
+  }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -201,6 +210,7 @@ void main() {
         syncTransportProvider.overrideWithValue(transport),
         drivePantryMembershipProvider.overrideWithValue(membership),
         backupDestinationControllerProvider.overrideWithValue(backup),
+        if (scopes != null) pantryScopesProvider.overrideWithValue(scopes),
       ],
     );
     await tester.pumpWidget(
@@ -387,6 +397,69 @@ void main() {
     await tap(tester, 'sharing_confirm_ok');
     expect(membership.removed, ['p2']);
     expect(find.text('anna@example.com'), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('access from the Drive folder has no remove button and is '
+      'explained', (tester) async {
+    membership.members.add(
+      const DrivePantryMember(
+        permissionId: 'p3',
+        role: 'writer',
+        type: 'user',
+        email: 'bruno@example.com',
+        fromFolder: true,
+      ),
+    );
+    await pump(tester);
+    await tap(tester, 'sharing_create');
+
+    expect(find.byKey(const Key('sharing_remove_p2')), findsOneWidget);
+    expect(find.byKey(const Key('sharing_remove_p3')), findsNothing);
+    expect(find.text('Access from the Drive folder'), findsOneWidget);
+    expect(find.byKey(const Key('sharing_folder_access')), findsOneWidget);
+    expect(find.textContaining('also see the backups'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('a failed removal never says the pantry is not accessible', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tap(tester, 'sharing_create');
+    expect(find.byKey(const Key('sharing_folder_access')), findsNothing);
+
+    for (final (failure, message) in [
+      (SyncTransportFailure.accessDenied, 'Drive refused to remove'),
+      (SyncTransportFailure.notFound, 'access could not be removed'),
+      (SyncTransportFailure.unexpected, 'access could not be removed'),
+      (SyncTransportFailure.network, 'could not be reached'),
+      (SyncTransportFailure.authorizationRequired, 'needs to be reconnected'),
+    ]) {
+      membership.removeFailure = failure;
+
+      await tap(tester, 'sharing_remove_p2');
+      await tap(tester, 'sharing_confirm_ok');
+
+      expect(
+        find.textContaining(message),
+        findsOneWidget,
+        reason: failure.name,
+      );
+      expect(find.textContaining('no longer accessible'), findsNothing);
+    }
+    expect(find.text('anna@example.com'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('with the full drive scope the drive.file limit is not '
+      'mentioned', (tester) async {
+    await pump(tester, scopes: pantryScopesFor('full'));
+
+    await joinWithCode(tester, 'a-file-id-nobody-shared');
+
+    expect(find.textContaining('no longer accessible'), findsOneWidget);
+    expect(find.textContaining('may not be able to open it'), findsNothing);
     await finish(tester);
   });
 

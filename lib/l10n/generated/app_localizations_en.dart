@@ -803,6 +803,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'This person will stop receiving changes. They keep the copy of the inventory already on their device.';
 
   @override
+  String get sharingMemberFromFolder => 'Access from the Drive folder';
+
+  @override
+  String get sharingFolderAccessHint =>
+      'Access inherited from the Drive folder that holds the pantry cannot be removed from the app: remove it on drive.google.com, in the sharing settings of the folder. Anyone with access to the folder can also see the backups saved on Drive.';
+
+  @override
+  String get sharingRemoveMemberRefused =>
+      'Drive refused to remove the access. If it comes from the folder that holds the pantry, remove it on drive.google.com.';
+
+  @override
+  String get sharingRemoveMemberFailed =>
+      'The access could not be removed. Try again later.';
+
+  @override
   String get sharingLeave => 'Leave';
 
   @override
