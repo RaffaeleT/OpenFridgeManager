@@ -51,19 +51,20 @@ class CategoriesDao extends DatabaseAccessor<AppDatabase>
           .getSingleOrNull();
 
   /// Inserts a user-created category.
+  ///
+  /// The sync metadata are stamped by `insertSyncRow`; any value [category]
+  /// carries for them is ignored.
   Future<void> insertCategory(
     CategoriesCompanion category, {
     required String deviceId,
     DateTime? now,
   }) {
-    final timestamp = now ?? DateTime.now();
-    return into(categories).insert(
-      category.copyWith(
-        updatedAt: Value(timestamp),
-        syncVersion: const Value(1),
-        sourceDeviceId: Value(deviceId),
-        deletedAt: const Value(null),
-      ),
+    return insertSyncRow(
+      this,
+      table: categories,
+      row: category,
+      deviceId: deviceId,
+      now: now,
     );
   }
 

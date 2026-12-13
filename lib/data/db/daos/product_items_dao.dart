@@ -79,24 +79,26 @@ class ProductItemsDao extends DatabaseAccessor<AppDatabase>
           ))
           .get();
 
-  /// Inserts [item], stamping the sync metadata.
+  /// Inserts [item], stamping the sync metadata through `insertSyncRow`.
   ///
   /// [deviceId] identifies this installation and is recorded as the origin of
-  /// the write. `addedAt` defaults to the insertion time when not supplied.
+  /// the write; any sync metadata [item] carries is ignored. `addedAt`
+  /// defaults to the insertion time when not supplied, so it equals the
+  /// inserted `updatedAt`.
   Future<void> insertItem(
     ProductItemsCompanion item, {
     required String deviceId,
     DateTime? now,
   }) {
     final timestamp = now ?? DateTime.now();
-    return into(productItems).insert(
-      item.copyWith(
-        updatedAt: Value(timestamp),
-        addedAt: item.addedAt.present ? item.addedAt : Value(timestamp),
-        syncVersion: const Value(1),
-        sourceDeviceId: Value(deviceId),
-        deletedAt: const Value(null),
-      ),
+    return insertSyncRow(
+      this,
+      table: productItems,
+      row: item.addedAt.present
+          ? item
+          : item.copyWith(addedAt: Value(timestamp)),
+      deviceId: deviceId,
+      now: timestamp,
     );
   }
 

@@ -65,21 +65,24 @@ class ProductItemsRepositoryImpl implements ProductItemsRepository {
     NewProductItem data, {
     DateTime? now,
   }) async {
-    final companion = ProductItemsCompanion.insert(
-      id: id,
-      name: data.name,
+    // The sync metadata are deliberately absent: the DAO stamps them. An
+    // absent `addedAt` defaults, in the DAO, to the same instant as the
+    // inserted `updatedAt`.
+    final companion = ProductItemsCompanion(
+      id: Value(id),
+      name: Value(data.name),
       brand: Value(data.brand),
       barcode: Value(data.barcode),
-      categoryId: data.categoryId,
-      locationId: data.locationId,
+      categoryId: Value(data.categoryId),
+      locationId: Value(data.locationId),
       quantity: Value(data.quantity),
       unit: Value(data.unit),
       expiryDate: Value(data.expiryDate),
-      addedAt: data.addedAt ?? now ?? DateTime.now(),
+      addedAt: data.addedAt == null
+          ? const Value.absent()
+          : Value(data.addedAt!),
       imagePath: Value(data.imagePath),
       notes: Value(data.notes),
-      updatedAt: now ?? DateTime.now(),
-      sourceDeviceId: deviceId,
     );
     await _dao.insertItem(companion, deviceId: deviceId, now: now);
     final inserted = await _dao.findById(id);

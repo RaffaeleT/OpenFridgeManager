@@ -42,19 +42,20 @@ class LocationsDao extends DatabaseAccessor<AppDatabase>
           .getSingleOrNull();
 
   /// Inserts a user-created location.
+  ///
+  /// The sync metadata are stamped by `insertSyncRow`; any value [location]
+  /// carries for them is ignored.
   Future<void> insertLocation(
     LocationsCompanion location, {
     required String deviceId,
     DateTime? now,
   }) {
-    final timestamp = now ?? DateTime.now();
-    return into(locations).insert(
-      location.copyWith(
-        updatedAt: Value(timestamp),
-        syncVersion: const Value(1),
-        sourceDeviceId: Value(deviceId),
-        deletedAt: const Value(null),
-      ),
+    return insertSyncRow(
+      this,
+      table: locations,
+      row: location,
+      deviceId: deviceId,
+      now: now,
     );
   }
 

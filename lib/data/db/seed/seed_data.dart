@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../sync_write.dart';
 import 'builtin_taxonomies.dart';
 
 /// Populates the built-in taxonomies and the settings singleton.
@@ -20,6 +21,15 @@ import 'builtin_taxonomies.dart';
 /// job for an explicit migration step that can be reasoned about, not for a
 /// blanket overwrite on open.
 ///
+/// # Sync metadata
+///
+/// The taxonomy rows get their metadata from `syncInsertable`, the same single
+/// definition local inserts use, with the seed's own timestamp and device.
+/// Those values are what ADR-11 (D5) replaces with the built-in revision and
+/// the `builtin` sentinel device in task C3, together with the migration that
+/// normalizes already seeded rows; until then the seed keeps its historical
+/// values so fresh and upgraded installs stay identical.
+///
 /// The whole seed runs inside a single transaction so a crash midway cannot
 /// leave a partially seeded database (e.g. locations present but no fallback
 /// category, which would make every product insert fail its foreign key).
@@ -34,42 +44,48 @@ Future<void> seedBuiltInData(
     await db.batch((batch) {
       batch.insertAll(db.locations, [
         for (final location in builtInLocations)
-          LocationsCompanion.insert(
-            id: location.id,
-            name: location.name,
-            colorKey: Value(location.colorKey),
-            isBuiltIn: const Value(true),
-            sortOrder: Value(location.sortOrder),
+          syncInsertable(
+            LocationsCompanion(
+              id: Value(location.id),
+              name: Value(location.name),
+              colorKey: Value(location.colorKey),
+              isBuiltIn: const Value(true),
+              sortOrder: Value(location.sortOrder),
+            ),
             updatedAt: timestamp,
-            sourceDeviceId: deviceId,
+            deviceId: deviceId,
           ),
       ], mode: InsertMode.insertOrIgnore);
 
       batch.insertAll(db.categories, [
         for (final category in builtInCategories)
-          CategoriesCompanion.insert(
-            id: category.id,
-            name: category.name,
-            offTag: Value(category.offTag),
-            isBuiltIn: const Value(true),
-            sortOrder: Value(category.sortOrder),
-            defaultLocationId: Value(category.defaultLocationId),
+          syncInsertable(
+            CategoriesCompanion(
+              id: Value(category.id),
+              name: Value(category.name),
+              offTag: Value(category.offTag),
+              isBuiltIn: const Value(true),
+              sortOrder: Value(category.sortOrder),
+              defaultLocationId: Value(category.defaultLocationId),
+            ),
             updatedAt: timestamp,
-            sourceDeviceId: deviceId,
+            deviceId: deviceId,
           ),
       ], mode: InsertMode.insertOrIgnore);
 
       batch.insertAll(db.statusRules, [
         for (final rule in builtInStatusRules)
-          StatusRulesCompanion.insert(
-            id: rule.id,
-            statusKey: rule.statusKey,
-            name: rule.name,
-            thresholdDays: Value(rule.thresholdDays),
-            isBuiltIn: const Value(true),
-            sortOrder: Value(rule.sortOrder),
+          syncInsertable(
+            StatusRulesCompanion(
+              id: Value(rule.id),
+              statusKey: Value(rule.statusKey),
+              name: Value(rule.name),
+              thresholdDays: Value(rule.thresholdDays),
+              isBuiltIn: const Value(true),
+              sortOrder: Value(rule.sortOrder),
+            ),
             updatedAt: timestamp,
-            sourceDeviceId: deviceId,
+            deviceId: deviceId,
           ),
       ], mode: InsertMode.insertOrIgnore);
 

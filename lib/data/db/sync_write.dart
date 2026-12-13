@@ -1,32 +1,65 @@
 /// Centralized write helpers that stamp the sync metadata on every mutation.
 ///
-/// These exist so that `updated_at`, `sync_version` and `source_device_id` are
-/// maintained in exactly one place. Any DAO that mutates a syncable table goes
-/// through here; no caller and no DAO sets those columns by hand.
+/// These exist so that `updated_at`, `sync_version`, `source_device_id` and
+/// (on insert) `deleted_at` are maintained in exactly one place. Every local
+/// insert, update, soft delete and restore of a syncable table goes through
+/// here; no caller and no DAO sets those columns by hand.
 ///
-/// # Why the version is incremented in SQL
+/// Rows received from a sync peer are **not** written through these helpers:
+/// ADR-11 (D4) reserves them for local changes, and the sync applier writes
+/// remote rows verbatim with their own metadata.
 ///
-/// `sync_version` is bumped with a `sync_version = sync_version + 1` expression
-/// evaluated by SQLite, not by reading the current value into Dart and writing
-/// it back. The read-modify-write variant has a lost-update race: two
-/// concurrent mutations of the same row could both read version 4 and both
-/// write 5, so the row would end up having changed twice while advertising a
-/// single change. A sync peer comparing versions would then consider itself up
-/// to date and silently drop one of the two edits.
+/// # Monotonic `updated_at` (ADR-11, D3)
 ///
-/// Doing the arithmetic inside the UPDATE makes the increment atomic with the
-/// write itself, under SQLite's row-level locking.
+/// A local modification sets `updated_at = MAX(:now, updated_at + 1)` instead
+/// of plain `:now`. `updated_at` is the primary key of the last-writer-wins
+/// order, so the rule guarantees that **a modification always dominates the
+/// version it was made on**, whatever the clocks say:
+///
+/// * a row received "from the future" (written by a device whose clock runs
+///   ahead) and then edited here still ends up with a strictly larger
+///   `updated_at`, so the local edit is not undone by the next sync;
+/// * several modifications within the same second (the storage resolution, see
+///   below) remain strictly increasing instead of colliding on one value.
+///
+/// The price is that, after a burst of edits or after editing a row from the
+/// future, `updated_at` may run ahead of this device's wall clock; it catches
+/// up as soon as the wall clock passes it. An insert has no previous version
+/// to dominate and uses `:now`.
+///
+/// The `+ 1` is one **second**: drift stores `DateTime` columns as unix
+/// seconds in an `INTEGER` (its default, there is no `build.yaml` overriding
+/// it). The arithmetic would be meaningless on the ISO-8601 text encoding, so
+/// the update helpers refuse to run if the database is configured that way.
+///
+/// # Why the arithmetic happens in SQL
+///
+/// Both `sync_version = sync_version + 1` and the `MAX` above are evaluated by
+/// SQLite inside the UPDATE, not by reading the current values into Dart and
+/// writing them back. The read-modify-write variant has a lost-update race: two
+/// concurrent mutations of the same row could both read version 4 (or the same
+/// `updated_at`) and both write 5, so the row would end up having changed twice
+/// while advertising a single change. Doing the arithmetic inside the UPDATE
+/// makes it atomic with the write itself, under SQLite's write serialization.
+///
+/// `sync_version` is kept and still incremented, but since ADR-11 it is purely
+/// diagnostic: it does not take part in the merge order.
 library;
 
 import 'package:drift/drift.dart';
 
 import 'app_database.dart';
+import 'tables/sync_columns.dart';
 
 /// The `SET` fragment shared by every metadata-stamping update.
 ///
-/// Bound parameters, in order: `updated_at`, `source_device_id`.
+/// Bound parameters, in order: `updated_at` (the caller's `now`),
+/// `source_device_id`. The `MAX` makes the stamp monotonic per row, see the
+/// library documentation.
 const String syncSetClause =
-    'updated_at = ?, sync_version = sync_version + 1, source_device_id = ?';
+    'updated_at = MAX(?, updated_at + 1), '
+    'sync_version = sync_version + 1, '
+    'source_device_id = ?';
 
 /// Columns whose value is owned by these helpers and never taken from a caller,
 /// so that a stale or forged timestamp/version cannot enter the database.
@@ -35,6 +68,66 @@ const Set<String> managedSyncColumns = {
   'sync_version',
   'source_device_id',
 };
+
+/// Columns an insert always takes from [syncInsertable], never from the
+/// caller: the [managedSyncColumns] plus the tombstone, because a new local
+/// row is by definition alive.
+const Set<String> insertManagedSyncColumns = {
+  ...managedSyncColumns,
+  'deleted_at',
+};
+
+/// Returns [row] with the sync metadata of a freshly inserted row.
+///
+/// Any value [row] carries for the [insertManagedSyncColumns] is discarded and
+/// replaced by: `updated_at` = [updatedAt], `source_device_id` = [deviceId],
+/// `sync_version` = 1, `deleted_at` = `NULL`. Every other column is passed
+/// through untouched.
+///
+/// This is the single definition of insert metadata. [insertSyncRow] uses it
+/// for local inserts; the built-in seed uses it directly, inside its batch,
+/// with the timestamp and device the seed is defined to carry (ADR-11, D5).
+Insertable<D> syncInsertable<D>(
+  Insertable<D> row, {
+  required DateTime updatedAt,
+  required String deviceId,
+}) {
+  final columns = Map<String, Expression>.of(row.toColumns(true))
+    ..removeWhere((name, _) => insertManagedSyncColumns.contains(name));
+  columns['updated_at'] = Variable<DateTime>(updatedAt);
+  columns['source_device_id'] = Variable<String>(deviceId);
+  columns['sync_version'] = const Variable<int>(1);
+  columns['deleted_at'] = const Variable<DateTime>(null);
+  return RawValuesInsertable<D>(columns);
+}
+
+/// Inserts [row] into the syncable [table] as a local change.
+///
+/// The metadata are stamped by [syncInsertable] with `updated_at` = [now]
+/// (defaulting to the current time) and the origin [deviceId]; whatever [row]
+/// carries for those columns is ignored. Restricting [table] to
+/// [SyncColumns] tables keeps non-syncable tables (settings, OFF cache) from
+/// being routed through here by mistake.
+///
+/// Returns the SQLite rowid of the new row. A primary-key collision throws, as
+/// a plain insert does: a local insert never overwrites an existing row.
+Future<int> insertSyncRow<T extends SyncColumns, D>(
+  DatabaseAccessor<AppDatabase> dao, {
+  required TableInfo<T, D> table,
+  required Insertable<D> row,
+  required String deviceId,
+  DateTime? now,
+}) {
+  return dao
+      .into(table)
+      .insert(
+        syncInsertable(
+          row,
+          updatedAt: now ?? DateTime.now(),
+          deviceId: deviceId,
+        ),
+      );
+}
 
 /// Stamps the sync metadata on the row [rowId] of [tableName].
 ///
@@ -49,6 +142,7 @@ Future<int> stampSyncMetadata(
   required String deviceId,
   DateTime? now,
 }) {
+  _requireIntegerDateTimes(dao);
   return dao.customUpdate(
     'UPDATE $tableName SET $syncSetClause WHERE id = ?',
     variables: [
@@ -63,6 +157,10 @@ Future<int> stampSyncMetadata(
 
 /// Soft deletes the row [rowId] of [tableName], returning the affected count.
 ///
+/// `deleted_at` records the wall-clock [now]; `updated_at` follows the
+/// monotonic rule, so it is never older than `deleted_at` and always newer than
+/// the version being deleted.
+///
 /// The `deleted_at IS NULL` guard makes the operation idempotent: deleting an
 /// already deleted row affects nothing and leaves the original tombstone
 /// timestamp (and version) untouched, so a duplicated call — a double tap, a
@@ -75,6 +173,7 @@ Future<int> softDeleteRow(
   required String deviceId,
   DateTime? now,
 }) {
+  _requireIntegerDateTimes(dao);
   final timestamp = now ?? DateTime.now();
   return dao.customUpdate(
     'UPDATE $tableName '
@@ -100,6 +199,7 @@ Future<int> restoreRow(
   required String deviceId,
   DateTime? now,
 }) {
+  _requireIntegerDateTimes(dao);
   final timestamp = now ?? DateTime.now();
   return dao.customUpdate(
     'UPDATE $tableName '
@@ -121,4 +221,18 @@ Future<int> restoreRow(
 Set<String> userColumnsOf<D>(UpdateCompanion<D> companion) {
   return companion.toColumns(false).keys.toSet()
     ..removeWhere(managedSyncColumns.contains);
+}
+
+/// Throws if `DateTime` columns are not stored as unix-second integers.
+///
+/// [syncSetClause] adds one to `updated_at` in SQL, which is only meaningful
+/// on the integer encoding. Switching drift to `store_date_time_values_as_text`
+/// would silently corrupt the merge order; failing loudly is the safer outcome.
+void _requireIntegerDateTimes(DatabaseAccessor<AppDatabase> dao) {
+  if (dao.typeMapping.storeDateTimesAsText) {
+    throw StateError(
+      'sync_write.dart requires DateTime columns stored as unix seconds '
+      '(drift default); store_date_time_values_as_text is not supported.',
+    );
+  }
 }

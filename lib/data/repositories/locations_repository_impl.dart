@@ -37,12 +37,10 @@ class LocationsRepositoryImpl implements LocationsRepository {
   Future<String> add({required String name, String? colorKey}) async {
     final id = const Uuid().v4();
     await _dao.insertLocation(
-      LocationsCompanion.insert(
-        id: id,
-        name: name,
+      LocationsCompanion(
+        id: Value(id),
+        name: Value(name),
         colorKey: Value(colorKey),
-        updatedAt: DateTime.now(),
-        sourceDeviceId: deviceId,
       ),
       deviceId: deviceId,
     );

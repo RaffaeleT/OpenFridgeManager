@@ -47,13 +47,11 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
   }) async {
     final id = const Uuid().v4();
     await _dao.insertCategory(
-      CategoriesCompanion.insert(
-        id: id,
-        name: name,
+      CategoriesCompanion(
+        id: Value(id),
+        name: Value(name),
         offTag: Value(offTag),
         defaultLocationId: Value(defaultLocationId),
-        updatedAt: DateTime.now(),
-        sourceDeviceId: deviceId,
       ),
       deviceId: deviceId,
     );

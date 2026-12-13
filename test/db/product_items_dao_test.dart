@@ -155,7 +155,10 @@ void main() {
       final item = await db.productItemsDao.findById('p1');
       expect(item!.syncVersion, 2);
       expect(item.sourceDeviceId, 'device-a');
-      expect(item.updatedAt, testNow);
+      // Inserted and updated at the same `testNow`: the monotonic stamp
+      // (ADR-11, D3) moves the update one second past the insert, and in any
+      // case nowhere near the forged 1990 value.
+      expect(item.updatedAt, testNow.add(const Duration(seconds: 1)));
       expect(item.name, 'forged');
     });
   });
