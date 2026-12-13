@@ -167,6 +167,7 @@ class SimDevice {
     required SimClock clock,
     Duration skew = Duration.zero,
     String? account,
+    SyncTransport? transport,
   }) async {
     // Several devices means several `AppDatabase` instances by design, each
     // on its own in-memory executor: drift's debug warning about sharing an
@@ -180,6 +181,7 @@ class SimDevice {
       AppDatabase.forTesting(NativeDatabase.memory()),
     );
     device.transport = store.transportFor(account ?? name);
+    device._otherTransport = transport;
     await device.db.appSettingsDao.ensureSettings();
     await device.db.customStatement(
       'UPDATE app_settings SET device_id = ? WHERE id = 1',
@@ -207,6 +209,9 @@ class SimDevice {
   /// This device's view of the store.
   late FakeSyncTransport transport;
 
+  /// When given to [create], what the engine uses instead of [transport].
+  SyncTransport? _otherTransport;
+
   /// The engine over [db].
   late SyncEngine engine;
 
@@ -219,7 +224,7 @@ class SimDevice {
   void _buildEngine() {
     engine = SyncEngine(
       database: db,
-      transport: transport,
+      transport: _otherTransport ?? transport,
       gate: gate,
       clock: now,
     );

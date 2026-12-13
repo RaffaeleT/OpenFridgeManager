@@ -26,6 +26,9 @@ class FakeGoogleAuthService implements GoogleAuthService {
   /// Number of calls to [connect].
   int connectCalls = 0;
 
+  /// Scopes passed to the last [connect]; `null` when it used the default.
+  List<String>? connectScopes;
+
   @override
   GoogleAccount? get currentAccount => _current;
 
@@ -33,13 +36,23 @@ class FakeGoogleAuthService implements GoogleAuthService {
   Future<GoogleAccount?> restoreSession() async => _current;
 
   @override
-  Future<GoogleAccount?> connect() async {
+  Future<GoogleAccount?> connect({List<String>? scopes}) async {
     connectCalls++;
+    connectScopes = scopes;
     return _current = account;
   }
 
   @override
   Future<String?> silentAccessToken() async => _current == null ? null : token;
+
+  /// Scopes of every [silentAccessTokenFor] call, in order.
+  final List<List<String>> silentScopes = <List<String>>[];
+
+  @override
+  Future<String?> silentAccessTokenFor(List<String> scopes) {
+    silentScopes.add(scopes);
+    return silentAccessToken();
+  }
 
   @override
   Future<void> clearAccessToken(String accessToken) async {

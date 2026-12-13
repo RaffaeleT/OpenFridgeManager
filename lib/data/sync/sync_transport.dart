@@ -5,8 +5,8 @@
 /// nothing else: the design deliberately does not assume a conditional
 /// (compare-and-swap) update, so an upload simply overwrites whatever is
 /// there, and concurrent writers are reconciled by the state-based merge
-/// itself (D3, "Scritture concorrenti"). `DriveSyncTransport` (task C4)
-/// implements this over the Drive API; tests use an in-memory fake with the
+/// itself (D3, "Scritture concorrenti"). `DriveSyncTransport` implements this
+/// over the Drive API; tests of the engine use an in-memory fake with the
 /// same overwrite semantics.
 ///
 /// # Versions

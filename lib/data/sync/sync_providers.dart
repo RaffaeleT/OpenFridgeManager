@@ -1,6 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../backup/backup_providers.dart';
 import '../db/database_providers.dart';
+import '../google/google_auth_providers.dart';
+import '../google/google_auth_service.dart';
+import '../google/google_scopes.dart';
+import 'drive_pantry_membership.dart';
+import 'drive_sync_transport.dart';
 import 'sync_engine.dart';
 import 'sync_gate.dart';
 import 'sync_transport.dart';
@@ -17,14 +23,41 @@ part 'sync_providers.g.dart';
 @Riverpod(keepAlive: true)
 SyncGate syncGate(Ref ref) => SyncGate();
 
-/// The transport the shared pantry file is reached through, or `null` when
-/// none is available in this build.
-///
-/// `null` until task C4 provides `DriveSyncTransport` (and, after it, in any
-/// build without Google configured, like the Drive backup destination). With
-/// no transport there is no [syncEngineProvider] and nothing syncs.
+/// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
+/// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+/// A provider so that tests can exercise both.
 @Riverpod(keepAlive: true)
-SyncTransport? syncTransport(Ref ref) => null;
+List<String> pantryScopes(Ref ref) => pantryScopesFor(syncDriveScopeOption);
+
+/// The transport the shared pantry file is reached through, or `null` when
+/// Google is not configured in this build, like the Drive backup destination.
+/// With no transport there is no [syncEngineProvider] and nothing syncs.
+@Riverpod(keepAlive: true)
+SyncTransport? syncTransport(Ref ref) {
+  final auth = ref.watch(googleAuthServiceProvider);
+  if (!auth.isAvailable) {
+    return null;
+  }
+  return DriveSyncTransport(
+    tokens: ScopedAccessTokenSource(auth, ref.watch(pantryScopesProvider)),
+    httpClientFactory: ref.watch(driveHttpClientFactoryProvider),
+  );
+}
+
+/// The membership operations of the shared pantry (ADR-11, D6), or `null`
+/// when Google is not configured in this build.
+@Riverpod(keepAlive: true)
+DrivePantryMembership? drivePantryMembership(Ref ref) {
+  final auth = ref.watch(googleAuthServiceProvider);
+  if (!auth.isAvailable) {
+    return null;
+  }
+  return DrivePantryMembership(
+    auth: auth,
+    scopes: ref.watch(pantryScopesProvider),
+    httpClientFactory: ref.watch(driveHttpClientFactoryProvider),
+  );
+}
 
 /// The [SyncEngine] of the open database, or `null` without a transport.
 ///

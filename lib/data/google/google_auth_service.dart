@@ -74,16 +74,37 @@ abstract interface class GoogleAuthService implements AccessTokenSource {
   /// Silently restores a previous session; `null` when there is none.
   Future<GoogleAccount?> restoreSession();
 
-  /// INTERACTIVE. Signs in if needed and requests the scopes, showing the
-  /// platform UI. Call only from a user action. Returns `null` if the user
-  /// cancels.
-  Future<GoogleAccount?> connect();
+  /// Like [silentAccessToken], but for [scopes] instead of the default ones.
+  Future<String?> silentAccessTokenFor(List<String> scopes);
+
+  /// INTERACTIVE. Signs in if needed and requests [scopes] (the default ones
+  /// when omitted), showing the platform UI. Call only from a user action.
+  /// Returns `null` if the user cancels.
+  Future<GoogleAccount?> connect({List<String>? scopes});
 
   /// Signs out locally, keeping the granted authorization.
   Future<void> signOut();
 
   /// Signs out and revokes the authorization granted to the app.
   Future<void> disconnect();
+}
+
+/// The silent tokens of a [GoogleAuthService] for a specific set of scopes.
+class ScopedAccessTokenSource implements AccessTokenSource {
+  /// Creates a source of tokens for [scopes].
+  const ScopedAccessTokenSource(this._auth, this.scopes);
+
+  final GoogleAuthService _auth;
+
+  /// The scopes each token is asked for.
+  final List<String> scopes;
+
+  @override
+  Future<String?> silentAccessToken() => _auth.silentAccessTokenFor(scopes);
+
+  @override
+  Future<void> clearAccessToken(String accessToken) =>
+      _auth.clearAccessToken(accessToken);
 }
 
 /// Conveniences over any [GoogleAuthService].

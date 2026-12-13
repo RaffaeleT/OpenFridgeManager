@@ -72,32 +72,75 @@ final class SyncGateProvider
 
 String _$syncGateHash() => r'768d1fd0cf0d264cb227bca2fcc79c5a331be5b2';
 
+/// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
+/// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+/// A provider so that tests can exercise both.
+
+@ProviderFor(pantryScopes)
+final pantryScopesProvider = PantryScopesProvider._();
+
+/// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
+/// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+/// A provider so that tests can exercise both.
+
+final class PantryScopesProvider
+    extends $FunctionalProvider<List<String>, List<String>, List<String>>
+    with $Provider<List<String>> {
+  /// The OAuth scopes of the shared pantry: `drive.file`, or `drive` in builds
+  /// made with `--dart-define=SYNC_DRIVE_SCOPE=full` (see [pantryScopesFor]).
+  /// A provider so that tests can exercise both.
+  PantryScopesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pantryScopesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pantryScopesHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<String> create(Ref ref) {
+    return pantryScopes(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<String>>(value),
+    );
+  }
+}
+
+String _$pantryScopesHash() => r'2bbc24b27454a15040ef3842093d54d073f25ea9';
+
 /// The transport the shared pantry file is reached through, or `null` when
-/// none is available in this build.
-///
-/// `null` until task C4 provides `DriveSyncTransport` (and, after it, in any
-/// build without Google configured, like the Drive backup destination). With
-/// no transport there is no [syncEngineProvider] and nothing syncs.
+/// Google is not configured in this build, like the Drive backup destination.
+/// With no transport there is no [syncEngineProvider] and nothing syncs.
 
 @ProviderFor(syncTransport)
 final syncTransportProvider = SyncTransportProvider._();
 
 /// The transport the shared pantry file is reached through, or `null` when
-/// none is available in this build.
-///
-/// `null` until task C4 provides `DriveSyncTransport` (and, after it, in any
-/// build without Google configured, like the Drive backup destination). With
-/// no transport there is no [syncEngineProvider] and nothing syncs.
+/// Google is not configured in this build, like the Drive backup destination.
+/// With no transport there is no [syncEngineProvider] and nothing syncs.
 
 final class SyncTransportProvider
     extends $FunctionalProvider<SyncTransport?, SyncTransport?, SyncTransport?>
     with $Provider<SyncTransport?> {
   /// The transport the shared pantry file is reached through, or `null` when
-  /// none is available in this build.
-  ///
-  /// `null` until task C4 provides `DriveSyncTransport` (and, after it, in any
-  /// build without Google configured, like the Drive backup destination). With
-  /// no transport there is no [syncEngineProvider] and nothing syncs.
+  /// Google is not configured in this build, like the Drive backup destination.
+  /// With no transport there is no [syncEngineProvider] and nothing syncs.
   SyncTransportProvider._()
     : super(
         from: null,
@@ -131,7 +174,63 @@ final class SyncTransportProvider
   }
 }
 
-String _$syncTransportHash() => r'f334bf1ddae4ee0b39ae79376842b2cc07983684';
+String _$syncTransportHash() => r'917fd0cea535d08e6ebae04830ad2b5c978661a7';
+
+/// The membership operations of the shared pantry (ADR-11, D6), or `null`
+/// when Google is not configured in this build.
+
+@ProviderFor(drivePantryMembership)
+final drivePantryMembershipProvider = DrivePantryMembershipProvider._();
+
+/// The membership operations of the shared pantry (ADR-11, D6), or `null`
+/// when Google is not configured in this build.
+
+final class DrivePantryMembershipProvider
+    extends
+        $FunctionalProvider<
+          DrivePantryMembership?,
+          DrivePantryMembership?,
+          DrivePantryMembership?
+        >
+    with $Provider<DrivePantryMembership?> {
+  /// The membership operations of the shared pantry (ADR-11, D6), or `null`
+  /// when Google is not configured in this build.
+  DrivePantryMembershipProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'drivePantryMembershipProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$drivePantryMembershipHash();
+
+  @$internal
+  @override
+  $ProviderElement<DrivePantryMembership?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  DrivePantryMembership? create(Ref ref) {
+    return drivePantryMembership(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DrivePantryMembership? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DrivePantryMembership?>(value),
+    );
+  }
+}
+
+String _$drivePantryMembershipHash() =>
+    r'4921692d481ec38816376f7bd65c045187723207';
 
 /// The [SyncEngine] of the open database, or `null` without a transport.
 ///

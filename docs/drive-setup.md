@@ -14,8 +14,9 @@ compila l'app. Non è qualcosa che l'utente finale debba fare.
 > client id*, che Google lega alla coppia (package name, firma dell'APK). È lo
 > stesso meccanismo che impedisce a un'app malevola di spacciarsi per questa.
 
-> **Stato**: autenticazione (C1) e backup su Drive (C2) di ADR-11 sono nel
-> codice; la dispensa condivisa (C3–C5) non ancora.
+> **Stato**: autenticazione (C1), backup su Drive (C2), motore di sync (C3) e
+> trasporto su Drive (C4) di ADR-11 sono nel codice; l'interfaccia della
+> dispensa condivisa (C5) non ancora.
 
 ## Cosa configurare, in sintesi
 
@@ -215,9 +216,20 @@ OAuth sono valutate sulla firma dell'APK installato.
 
 ## Se lo spike S0 sceglie lo scope `drive` (possibilità, non un passo da fare ora)
 
-Il backup usa sempre `drive.file`. Solo se lo spike S0 di ADR-11 porta a P2 (la
-condivisione della dispensa fra account diversi richiede lo scope `drive`),
-cambierà questo:
+Il backup usa sempre `drive.file`. Anche la dispensa condivisa usa `drive.file`,
+a meno di compilare con l'opzione (spenta per default) che serve a provare P2
+nello spike S0.4:
+
+```powershell
+flutter build apk --release `
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=<client-id-web>.apps.googleusercontent.com `
+  --dart-define=SYNC_DRIVE_SCOPE=full
+```
+
+Con `SYNC_DRIVE_SCOPE=full` le sole operazioni della dispensa chiedono lo scope
+`https://www.googleapis.com/auth/drive`, che va aggiunto in *Data Access* (§3).
+Solo se lo spike S0 di ADR-11 porta a P2 (la condivisione fra account diversi
+richiede lo scope `drive`), valgono queste conseguenze:
 
 - `drive` è uno scope **restricted**: andrebbe aggiunto alla schermata di
   consenso, ma verrebbe richiesto in modo incrementale solo a chi attiva la

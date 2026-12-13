@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../google/authorized_http_client.dart';
+import '../google/drive_http_exception.dart';
 import '../google/google_auth_service.dart';
 import 'backup_snapshot.dart';
 import 'backup_storage_client.dart';
@@ -235,12 +236,7 @@ class DriveBackupFolderResolver {
           return knownFolderId;
         }
       }
-      final appFolder = await _findOrCreate(
-        drive,
-        parentId: 'root',
-        name: appFolderName,
-        role: appFolderRole,
-      );
+      final appFolder = await _appFolder(drive);
       return _findOrCreate(
         drive,
         parentId: appFolder,
@@ -250,10 +246,31 @@ class DriveBackupFolderResolver {
     });
   }
 
-  Future<String> _findOrCreate(
+  /// Returns the id of a usable app folder ([appFolderName]), creating it
+  /// when none is found. The shared pantry file lives directly in it.
+  Future<String> ensureAppFolder() {
+    return _rest.run('prepare the app folder', _appFolder);
+  }
+
+  /// Ids of the usable app folders of this account, oldest first. Creates
+  /// nothing.
+  Future<List<String>> findAppFolders() {
+    return _rest.run(
+      'look for the app folder',
+      (drive) => _findByRole(drive, parentId: 'root', role: appFolderRole),
+    );
+  }
+
+  Future<String> _appFolder(_DriveSession drive) => _findOrCreate(
+    drive,
+    parentId: 'root',
+    name: appFolderName,
+    role: appFolderRole,
+  );
+
+  Future<List<String>> _findByRole(
     _DriveSession drive, {
     required String parentId,
-    required String name,
     required String role,
   }) async {
     final matches = await drive.listFiles(
@@ -265,11 +282,21 @@ class DriveBackupFolderResolver {
       fields: _folderFields,
       orderBy: 'createdTime',
     );
-    for (final folder in matches) {
-      final id = folder['id'];
-      if (id is String && _isUsableFolder(folder)) {
-        return id;
-      }
+    return [
+      for (final folder in matches)
+        if (folder['id'] case final String id when _isUsableFolder(folder)) id,
+    ];
+  }
+
+  Future<String> _findOrCreate(
+    _DriveSession drive, {
+    required String parentId,
+    required String name,
+    required String role,
+  }) async {
+    final matches = await _findByRole(drive, parentId: parentId, role: role);
+    if (matches.isNotEmpty) {
+      return matches.first;
     }
     final created = await drive.createFolder(<String, Object?>{
       'name': name,
@@ -304,91 +331,19 @@ bool _isUsableFolder(Map<String, Object?> file) {
 String _quote(String value) =>
     "'${value.replaceAll(r'\', r'\\').replaceAll("'", r"\'")}'";
 
-/// An HTTP answer from Drive that is not a success, with Drive's `reason`s.
-class _DriveHttpException implements Exception {
-  _DriveHttpException(
-    this.statusCode,
-    this.message, {
-    this.reasons = const <String>{},
-    this.wwwAuthenticate,
-  });
-
-  /// Parses Drive's error body (`{"error": {"message", "errors": [{reason}],
-  /// "details": [{reason}]}}`), tolerating anything else.
-  factory _DriveHttpException.fromResponse(
-    int statusCode,
-    String body,
-    Map<String, String> headers,
-  ) {
-    var message = body.length > 300 ? '${body.substring(0, 300)}…' : body;
-    final reasons = <String>{};
-    try {
-      final decoded = jsonDecode(body);
-      final error = decoded is Map ? decoded['error'] : null;
-      if (error is Map) {
-        if (error['message'] is String) {
-          message = error['message'] as String;
-        }
-        for (final key in const ['errors', 'details']) {
-          final entries = error[key];
-          if (entries is List) {
-            for (final entry in entries) {
-              if (entry is Map && entry['reason'] is String) {
-                reasons.add(entry['reason'] as String);
-              }
-            }
-          }
-        }
-      }
-    } on FormatException {
-      // Not JSON: keep the raw (truncated) body as the message.
-    }
-    return _DriveHttpException(
-      statusCode,
-      message,
-      reasons: reasons,
-      wwwAuthenticate: headers['www-authenticate'],
-    );
+/// How a Drive answer reads as a backup storage error.
+BackupStorageErrorKind? _kindOf(DriveHttpException error) {
+  if (error.isAuthorizationFailure) {
+    return BackupStorageErrorKind.authorizationRequired;
   }
-
-  final int statusCode;
-  final String message;
-  final Set<String> reasons;
-  final String? wwwAuthenticate;
-
-  /// Reasons for a 403 that a new authorization fixes: the token lacks a
-  /// scope. `insufficientFilePermissions` (the *user* may not write) is
-  /// deliberately absent.
-  static const Set<String> _scopeReasons = {
-    'insufficientPermissions',
-    'insufficientScopes',
-    'ACCESS_TOKEN_SCOPE_INSUFFICIENT',
-    'authError',
-  };
-
-  BackupStorageErrorKind? get kind {
-    if (statusCode == 401) {
-      return BackupStorageErrorKind.authorizationRequired;
-    }
-    if (statusCode == 403) {
-      if (reasons.any(_scopeReasons.contains) ||
-          (wwwAuthenticate?.contains('insufficient_scope') ?? false)) {
-        return BackupStorageErrorKind.authorizationRequired;
-      }
-      if (reasons.contains('storageQuotaExceeded')) {
-        return BackupStorageErrorKind.quotaExceeded;
-      }
-      return null;
-    }
-    if (statusCode == 404) {
-      return BackupStorageErrorKind.notFound;
-    }
-    return null;
+  if (error.statusCode == 403 &&
+      error.reasons.contains('storageQuotaExceeded')) {
+    return BackupStorageErrorKind.quotaExceeded;
   }
-
-  @override
-  String toString() =>
-      'HTTP $statusCode${reasons.isEmpty ? '' : ' $reasons'}: $message';
+  if (error.statusCode == 404) {
+    return BackupStorageErrorKind.notFound;
+  }
+  return null;
 }
 
 /// Runs Drive operations on a fresh authorized client and translates every
@@ -423,9 +378,13 @@ class _DriveRest {
         ),
         stack,
       );
-    } on _DriveHttpException catch (e, stack) {
+    } on DriveHttpException catch (e, stack) {
       Error.throwWithStackTrace(
-        BackupStorageException('Failed to $what: $e', cause: e, kind: e.kind),
+        BackupStorageException(
+          'Failed to $what: $e',
+          cause: e,
+          kind: _kindOf(e),
+        ),
         stack,
       );
     } on FileSystemException catch (e, stack) {
@@ -441,7 +400,7 @@ class _DriveRest {
         BackupStorageException(
           'Failed to $what: $e',
           cause: e,
-          kind: _isNetworkError(e) ? BackupStorageErrorKind.network : null,
+          kind: isNetworkError(e) ? BackupStorageErrorKind.network : null,
         ),
         stack,
       );
@@ -450,13 +409,6 @@ class _DriveRest {
     }
   }
 }
-
-/// Whether [error] means the request got no HTTP answer at all.
-bool _isNetworkError(Object error) =>
-    error is http.ClientException ||
-    error is SocketException ||
-    error is TlsException ||
-    error is TimeoutException;
 
 /// The Drive v3 calls, over one authorized client.
 class _DriveSession {
@@ -484,7 +436,7 @@ class _DriveSession {
     if (response.statusCode == 200) {
       return _decodeObject(response.body);
     }
-    final error = _DriveHttpException.fromResponse(
+    final error = DriveHttpException.fromResponse(
       response.statusCode,
       response.body,
       response.headers,
@@ -555,7 +507,7 @@ class _DriveSession {
         response.statusCode == 404) {
       return;
     }
-    throw _DriveHttpException.fromResponse(
+    throw DriveHttpException.fromResponse(
       response.statusCode,
       response.body,
       response.headers,
@@ -569,7 +521,7 @@ class _DriveSession {
     );
     if (response.statusCode != 200) {
       final body = await response.stream.bytesToString();
-      throw _DriveHttpException.fromResponse(
+      throw DriveHttpException.fromResponse(
         response.statusCode,
         body,
         response.headers,
@@ -642,7 +594,7 @@ class _DriveSession {
         if (status == 200 || status == 201) {
           return _decodeObject(body);
         }
-        failure = _DriveHttpException.fromResponse(
+        failure = DriveHttpException.fromResponse(
           status,
           body,
           response.headers,
@@ -658,7 +610,7 @@ class _DriveSession {
           throw failure;
         }
       } on Exception catch (e) {
-        if (e is _DriveHttpException || !_isNetworkError(e)) {
+        if (e is DriveHttpException || !isNetworkError(e)) {
           rethrow;
         }
         failure = e;
@@ -692,7 +644,7 @@ class _DriveSession {
       body: jsonEncode(metadata),
     );
     if (response.statusCode != 200) {
-      throw _DriveHttpException.fromResponse(
+      throw DriveHttpException.fromResponse(
         response.statusCode,
         response.body,
         response.headers,
@@ -719,7 +671,7 @@ class _DriveSession {
       return (created: _decodeObject(response.body), offset: length);
     }
     if (response.statusCode != 308) {
-      throw _DriveHttpException.fromResponse(
+      throw DriveHttpException.fromResponse(
         response.statusCode,
         response.body,
         response.headers,
@@ -739,7 +691,7 @@ class _DriveSession {
 
   static Map<String, Object?> _expectJson(http.Response response) {
     if (response.statusCode != 200) {
-      throw _DriveHttpException.fromResponse(
+      throw DriveHttpException.fromResponse(
         response.statusCode,
         response.body,
         response.headers,

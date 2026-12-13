@@ -26,6 +26,14 @@ class FakeDriveFile {
   Uint8List bytes;
   bool trashed = false;
   bool canAddChildren = true;
+  bool ownedByMe = true;
+
+  /// Drive's `File.version`: bumped by every modification.
+  int version = 1;
+
+  /// Grants besides the owner's, by permission id.
+  final Map<String, Map<String, Object?>> permissions =
+      <String, Map<String, Object?>>{};
 
   /// Monotonic creation counter, standing in for `createdTime`.
   final int createdOrder;
@@ -38,7 +46,17 @@ class FakeDriveFile {
     'mimeType': mimeType,
     'trashed': trashed,
     'size': isFolder ? null : '${bytes.length}',
-    'capabilities': <String, Object?>{'canAddChildren': canAddChildren},
+    'capabilities': <String, Object?>{
+      'canAddChildren': canAddChildren,
+      'canEdit': true,
+      'canShare': ownedByMe,
+    },
+    'version': '$version',
+    'ownedByMe': ownedByMe,
+    'owners': [
+      <String, Object?>{'emailAddress': 'owner@example.com'},
+    ],
+    'createdTime': DateTime.utc(2026, 12, 1, 0, createdOrder).toIso8601String(),
   };
 }
 
@@ -56,8 +74,9 @@ enum UploadFault {
 
 /// An in-memory Google Drive v3, served through a [MockClient].
 ///
-/// Implements exactly the REST calls `DriveBackupStorageClient` and
-/// `DriveBackupFolderResolver` emit — and fails the test loudly on anything
+/// Implements exactly the REST calls `DriveBackupStorageClient`,
+/// `DriveBackupFolderResolver`, `DriveSyncTransport` and
+/// `DrivePantryMembership` emit — and fails the test loudly on anything
 /// else, including a query clause it does not understand — so the tests prove
 /// the adapter speaks the protocol, not merely that it calls *something*.
 ///
@@ -178,7 +197,8 @@ class FakeDriveServer {
     }
 
     final path = url.path;
-    if (path == '/upload/drive/v3/files') {
+    if (path == '/upload/drive/v3/files' ||
+        path.startsWith('/upload/drive/v3/files/')) {
       if (url.queryParameters['upload_id'] != null) {
         return _sessionPut(request);
       }
@@ -193,9 +213,17 @@ class FakeDriveServer {
     }
     const prefix = '/drive/v3/files/';
     if (path.startsWith(prefix)) {
-      final id = path.substring(prefix.length);
+      final segments = path.substring(prefix.length).split('/');
+      final id = segments.first;
+      if (segments.length > 1 && segments[1] == 'permissions') {
+        return _permissions(request, id, segments.skip(2).toList());
+      }
+      if (segments.length > 1) {
+        throw StateError('Unexpected ${request.method} $path');
+      }
       return switch (request.method) {
         'GET' => _get(id, url.queryParameters),
+        'PATCH' => _patch(id, request),
         'DELETE' => _delete(id),
         _ => throw StateError('Unexpected ${request.method} $path'),
       };
@@ -212,6 +240,70 @@ class FakeDriveServer {
       return http.Response.bytes(file.bytes, 200);
     }
     return _json(file.toJson());
+  }
+
+  http.Response _patch(String id, http.Request request) {
+    final file = files[id];
+    if (file == null) {
+      return _error(404, 'notFound', 'File not found: $id.');
+    }
+    final body = jsonDecode(request.body) as Map<String, Object?>;
+    if (body.keys.any((key) => key != 'trashed')) {
+      throw StateError('Unexpected metadata update $body');
+    }
+    file
+      ..trashed = body['trashed']! as bool
+      ..version += 1;
+    return _json(file.toJson());
+  }
+
+  http.Response _permissions(
+    http.Request request,
+    String fileId,
+    List<String> rest,
+  ) {
+    final file = files[fileId];
+    if (file == null) {
+      return _error(404, 'notFound', 'File not found: $fileId.');
+    }
+    switch ((request.method, rest.length)) {
+      case ('POST', 0):
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        final id = 'perm${_nextId++}';
+        final permission = <String, Object?>{'id': id, ...body};
+        file.permissions[id] = permission;
+        file.version += 1;
+        return _json(permission);
+      case ('GET', 0):
+        final all = <Map<String, Object?>>[
+          <String, Object?>{
+            'id': 'owner',
+            'type': 'user',
+            'role': 'owner',
+            'emailAddress': 'owner@example.com',
+            'displayName': 'Owner',
+          },
+          ...file.permissions.values,
+        ];
+        final size = maxPageSize;
+        final start = int.parse(
+          request.url.queryParameters['pageToken'] ?? '0',
+        );
+        return _json(<String, Object?>{
+          'permissions': all.skip(start).take(size).toList(),
+          'nextPageToken': ?(start + size < all.length
+              ? '${start + size}'
+              : null),
+        });
+      case ('DELETE', 1):
+        if (file.permissions.remove(rest.single) == null) {
+          return _error(404, 'notFound', 'Permission not found.');
+        }
+        file.version += 1;
+        return http.Response('', 204);
+      default:
+        throw StateError('Unexpected ${request.method} ${request.url.path}');
+    }
   }
 
   http.Response _delete(String id) {
@@ -258,9 +350,17 @@ class FakeDriveServer {
       throw StateError('Only resumable uploads are expected');
     }
     final metadata = jsonDecode(request.body) as Map<String, Object?>;
+    final segments = request.url.pathSegments;
+    final updatedId = segments.length > 4 ? segments[4] : null;
+    if (request.method != (updatedId == null ? 'POST' : 'PATCH')) {
+      throw StateError('Unexpected ${request.method} ${request.url.path}');
+    }
+    if (updatedId != null && !files.containsKey(updatedId)) {
+      return _error(404, 'notFound', 'File not found: $updatedId.');
+    }
     final total = int.parse(request.headers['X-Upload-Content-Length']!);
     final id = 'session${sessionsStarted++}';
-    _sessions[id] = _Session(metadata, total);
+    _sessions[id] = _Session(metadata, total, updatedId);
     return http.Response(
       '',
       200,
@@ -325,12 +425,20 @@ class FakeDriveServer {
         headers: {'range': 'bytes=0-${session.received.length - 1}'},
       );
     }
-    final file = _add(
-      name: session.metadata['name']! as String,
-      mimeType: session.metadata['mimeType']! as String,
-      parents: (session.metadata['parents']! as List).cast<String>(),
-      bytes: Uint8List.fromList(session.received),
-    );
+    final bytes = Uint8List.fromList(session.received);
+    final updatedId = session.updatedId;
+    final file = updatedId == null
+        ? _add(
+            name: session.metadata['name']! as String,
+            mimeType: session.metadata['mimeType']! as String,
+            parents: (session.metadata['parents']! as List).cast<String>(),
+            appProperties: (session.metadata['appProperties'] as Map?)
+                ?.cast<String, String>(),
+            bytes: bytes,
+          )
+        : (files[updatedId]!
+            ..bytes = bytes
+            ..version += 1);
     session.created = file;
     return _json(file.toJson());
   }
@@ -400,7 +508,10 @@ class FakeDriveServer {
 }
 
 class _Session {
-  _Session(this.metadata, this.total);
+  _Session(this.metadata, this.total, this.updatedId);
+
+  /// The file being overwritten, or `null` for a new one.
+  final String? updatedId;
 
   final Map<String, Object?> metadata;
   final int total;

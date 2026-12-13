@@ -65,7 +65,8 @@ class GoogleSignInAuthService implements GoogleAuthService {
   }
 
   @override
-  Future<GoogleAccount?> connect() async {
+  Future<GoogleAccount?> connect({List<String>? scopes}) async {
+    final requested = scopes ?? _scopes;
     if (!isAvailable) {
       throw StateError('GOOGLE_SERVER_CLIENT_ID is not configured.');
     }
@@ -77,10 +78,10 @@ class GoogleSignInAuthService implements GoogleAuthService {
         if (!_signIn.supportsAuthenticate()) {
           throw StateError('Programmatic Google sign-in is not supported.');
         }
-        account = await _signIn.authenticate(scopeHint: _scopes);
+        account = await _signIn.authenticate(scopeHint: requested);
       }
       _account = account;
-      await account.authorizationClient.authorizeScopes(_scopes);
+      await account.authorizationClient.authorizeScopes(requested);
       return currentAccount;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
@@ -91,7 +92,10 @@ class GoogleSignInAuthService implements GoogleAuthService {
   }
 
   @override
-  Future<String?> silentAccessToken() async {
+  Future<String?> silentAccessToken() => silentAccessTokenFor(_scopes);
+
+  @override
+  Future<String?> silentAccessTokenFor(List<String> scopes) async {
     if (!isAvailable) {
       return null;
     }
@@ -103,7 +107,7 @@ class GoogleSignInAuthService implements GoogleAuthService {
       return null;
     }
     final authorization = await account.authorizationClient
-        .authorizationForScopes(_scopes);
+        .authorizationForScopes(scopes);
     return authorization?.accessToken;
   }
 
