@@ -128,8 +128,9 @@ class _ChoosingPanel extends StatelessWidget {
         : DateFormat.yMMMd().format(firstExpiry);
     final isSaving = state.isSaving;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -370,8 +371,13 @@ class _NeedsInfoPanelState extends State<_NeedsInfoPanel> {
       _nameController.text = state.draftName;
     }
 
-    return Padding(
+    // Scrollable (like `_FocusedPanel`): with the soft keyboard up the panel
+    // can be shorter than the name field + expanded card + AGGIUNGI button,
+    // which would otherwise overflow off-screen and make it impossible to
+    // register a new product.
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -385,8 +391,18 @@ class _NeedsInfoPanelState extends State<_NeedsInfoPanel> {
             key: const Key('scan_needs_info_name'),
             controller: _nameController,
             autofocus: true,
+            // `done` closes the keyboard; it also commits, but only when it
+            // is safe: a non-empty name and no save already in flight
+            // (`commitDraft` itself does not validate the name).
+            textInputAction: TextInputAction.done,
             decoration: InputDecoration(labelText: l10n.scanNameLabel),
             onChanged: controller.updateDraftName,
+            onSubmitted: (_) {
+              final current = controller.state;
+              if (!current.isSaving && current.draftName.trim().isNotEmpty) {
+                controller.commitDraft();
+              }
+            },
           ),
           const SizedBox(height: 8),
           Align(
@@ -429,4 +445,3 @@ class _NeedsInfoPanelState extends State<_NeedsInfoPanel> {
     );
   }
 }
-

@@ -17,6 +17,13 @@ import 'scan_camera_preview.dart';
 /// expanded on demand; a fresh [collapsed] signal (e.g. a reset back to
 /// "awaiting barcode") takes the decision back from the user (see
 /// [didUpdateWidget]).
+///
+/// While the soft keyboard is visible the strip is forced to its collapsed
+/// 48dp height regardless of the automatic signal or the user's manual
+/// choice: the keyboard already eats a large part of the body, and a half
+/// body camera on top would leave the panel (e.g. the `needsInfo` form) with
+/// almost no room. The user's choice is kept and applies again once the
+/// keyboard is dismissed.
 class ScanCameraSection extends StatefulWidget {
   /// Creates the collapsible camera section wrapping [scanner] above
   /// [panel].
@@ -61,7 +68,8 @@ class ScanCameraSection extends StatefulWidget {
   State<ScanCameraSection> createState() => _ScanCameraSectionState();
 }
 
-class _ScanCameraSectionState extends State<ScanCameraSection> {
+class _ScanCameraSectionState extends State<ScanCameraSection>
+    with WidgetsBindingObserver {
   /// The user's manual toggle choice for the *current* [widget.collapsed]
   /// signal, if any. `null` means "no manual choice yet, follow the
   /// automatic signal". Reset to `null` whenever the automatic signal
@@ -72,12 +80,36 @@ class _ScanCameraSectionState extends State<ScanCameraSection> {
   bool? _userOverride;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The keyboard opening/closing changes the view's insets; rebuild so
+  /// [build] re-reads them (see there for why `MediaQuery` is not used).
+  @override
+  void didChangeMetrics() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant ScanCameraSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.collapsed != widget.collapsed) {
       _userOverride = null;
     }
   }
+
+  bool _isCollapsedFor(bool keyboardVisible) =>
+      keyboardVisible || (_userOverride ?? widget.collapsed);
 
   bool get _isCollapsed => _userOverride ?? widget.collapsed;
 
@@ -93,6 +125,11 @@ class _ScanCameraSectionState extends State<ScanCameraSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // Read from the view, not from `MediaQuery`: this widget sits in the
+    // `Scaffold` body, whose `MediaQuery` already has the bottom view inset
+    // consumed (the body is resized instead), so it would always read 0 here.
+    final keyboardVisible = View.of(context).viewInsets.bottom > 0;
+    final collapsed = _isCollapsedFor(keyboardVisible);
     // `LayoutBuilder` wraps the whole `Column`, not just the camera strip: a
     // `Column` only gives its *flexible* (`Expanded`) children a bounded
     // height, so a `LayoutBuilder` placed directly as the strip's own slot
@@ -111,43 +148,49 @@ class _ScanCameraSectionState extends State<ScanCameraSection> {
         final expandedHeight = constraints.maxHeight / 2;
         return Column(
           children: [
-            AnimatedContainer(
-              duration: ScanCameraSection._animationDuration,
-              curve: ScanCameraSection._animationCurve,
-              height: _isCollapsed
-                  ? ScanCameraSection.collapsedHeight
-                  : expandedHeight,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _canToggle ? _toggle : null,
-                child: ClipRect(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ScanCameraPreview(
-                        scanner: widget.scanner,
-                        onRetry: widget.scanner.start,
-                      ),
-                      if (_canToggle)
-                        Positioned(
-                          right: 4,
-                          top: 0,
-                          bottom: 0,
-                          child: IconButton(
-                            key: const Key('scan_camera_toggle_button'),
-                            icon: Icon(
-                              _isCollapsed
-                                  ? Icons.expand_more
-                                  : Icons.expand_less,
-                            ),
-                            color: Colors.white,
-                            tooltip: _isCollapsed
-                                ? l10n.scanCameraExpand
-                                : l10n.scanCameraCollapse,
-                            onPressed: _toggle,
-                          ),
+            // Capped at the live half-height: when the keyboard shrinks the
+            // body mid-animation, the strip would otherwise still be taller
+            // than the new body for a few frames and overflow the Column.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: expandedHeight),
+              child: AnimatedContainer(
+                duration: ScanCameraSection._animationDuration,
+                curve: ScanCameraSection._animationCurve,
+                height: collapsed
+                    ? ScanCameraSection.collapsedHeight
+                    : expandedHeight,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _canToggle ? _toggle : null,
+                  child: ClipRect(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ScanCameraPreview(
+                          scanner: widget.scanner,
+                          onRetry: widget.scanner.start,
                         ),
-                    ],
+                        if (_canToggle)
+                          Positioned(
+                            right: 4,
+                            top: 0,
+                            bottom: 0,
+                            child: IconButton(
+                              key: const Key('scan_camera_toggle_button'),
+                              icon: Icon(
+                                collapsed
+                                    ? Icons.expand_more
+                                    : Icons.expand_less,
+                              ),
+                              color: Colors.white,
+                              tooltip: collapsed
+                                  ? l10n.scanCameraExpand
+                                  : l10n.scanCameraCollapse,
+                              onPressed: _toggle,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
