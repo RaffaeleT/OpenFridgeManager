@@ -4,4 +4,4 @@
 - l'item viene aggiunto automaticamente prima che venga scritta la data di scadenza: dopo aver aggiunto la data di scadenza non c'è modo di sapere se l'item ha preso la data o meno, non c'è un feedback (es.: un toast "la data è stata registrata")
 - Inventory: i filtri in alto non hanno una label, non si capisce a che proprietà si riferiscano
 - possibilità di condivisione del "database" con altri utenti: git? jsonl in onedrive/googledrive?
-  - il backup non permette di salvare in GoogleDrive (Can't Use this folder - to protect your privacy choose another folder)
+  - il backup non permette di salvare in GoogleDrive (nella finestra dell'app "Files" le cartelle si possono sfogliare ma in alto compare il banner "Can't Use this folder - to protect your privacy choose another folder")
